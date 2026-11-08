@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-labelledby="heroTitle heroDesc">
+  <title id="heroTitle">滴答清单 · 个人版</title>
+  <desc id="heroDesc">左侧是标题与说明：照着滴答清单桌面版重做的本地任务管理器，数据只存本机；右侧是应用真实任务行的示意：圆形优先级复选框、任务标题、日期、标签与优先级旗。</desc>
+
+  <defs>
+    <clipPath id="frameClip">
+      <rect x="636" y="52" width="500" height="276" rx="16"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1200" height="380" rx="24" fill="#0F1218"/>
+  <rect x="0.5" y="0.5" width="1199" height="379" rx="23.5" fill="none" stroke="#1E242E"/>
+
+  <!-- 标题区 -->
+  <g id="title-block">
+    <g transform="translate(64 76)">
+      <circle cx="8" cy="8" r="7.5" fill="none" stroke="#4772FA" stroke-width="1.6"/>
+      <path d="M4.6 8.4 7 10.7 11.6 5.8" fill="none" stroke="#4772FA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="26" y="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="17" font-weight="500" fill="#7F8794" letter-spacing="0.6">本地优先 · 单人自用 · 无账号无联网</text>
+    </g>
+
+    <text x="64" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="66" font-weight="700" fill="#F2F4F8" letter-spacing="-1">滴答清单</text>
+
+    <g transform="translate(354 122)">
+      <rect width="104" height="42" rx="21" fill="#4772FA" fill-opacity="0.16" stroke="#4772FA" stroke-opacity="0.55"/>
+      <text x="52" y="28" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="20" font-weight="600" fill="#8FB0FF">个人版</text>
+    </g>
+
+    <text x="64" y="216" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="25" font-weight="500" fill="#C7CDD8">把任务、日程、专注和习惯收进一个应用</text>
+    <text x="64" y="254" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="21" fill="#7F8794">照着滴答清单桌面版重做，数据只写进你自己的硬盘</text>
+
+    <line x1="64" y1="292" x2="560" y2="292" stroke="#20262F"/>
+
+    <text x="64" y="326" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#5F6773" letter-spacing="0.4">NODE · 零依赖 · 单文件数据 · 深色模式 · Ctrl+K</text>
+  </g>
+
+  <!-- 右侧：真实任务行示意 -->
+  <g id="app-fragment">
+    <rect x="636" y="52" width="500" height="276" rx="16" fill="#151A21" stroke="#242B36"/>
+    <g clip-path="url(#frameClip)">
+      <rect x="636" y="52" width="500" height="40" fill="#11151B"/>
+      <circle cx="660" cy="72" r="4" fill="#2E3742"/>
+      <circle cx="676" cy="72" r="4" fill="#2E3742"/>
+      <circle cx="692" cy="72" r="4" fill="#2E3742"/>
+      <rect x="636" y="92" width="96" height="236" fill="#11151B"/>
+
+      <!-- 侧栏：清单色点 -->
+      <g id="sidebar">
+        <circle cx="656" cy="116" r="3.5" fill="#4772FA"/>
+        <rect x="668" y="112" width="44" height="7" rx="3.5" fill="#3B434F"/>
+        <circle cx="656" cy="146" r="3.5" fill="#2FBF71"/>
+        <rect x="668" y="142" width="36" height="7" rx="3.5" fill="#2A313B"/>
+        <circle cx="656" cy="176" r="3.5" fill="#9B6BF2"/>
+        <rect x="668" y="172" width="40" height="7" rx="3.5" fill="#2A313B"/>
+        <circle cx="656" cy="206" r="3.5" fill="#FF8A3D"/>
+        <rect x="668" y="202" width="32" height="7" rx="3.5" fill="#2A313B"/>
+        <circle cx="656" cy="236" r="3.5" fill="#00B8D9"/>
+        <rect x="668" y="232" width="38" height="7" rx="3.5" fill="#2A313B"/>
+      </g>
+
+      <!-- 第一行：高优先级，已过期 -->
+      <g id="row-1">
+        <circle cx="762" cy="120" r="8" fill="none" stroke="#D93939" stroke-width="1.6"/>
+        <text x="784" y="126" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="19" fill="#DDE3EC">提交上季度报销单</text>
+        <text x="1066" y="126" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="16" fill="#D93939">周五</text>
+        <path d="M1094 112h11l-2 4.4 2 4.4h-11z" fill="#D93939"/>
+      </g>
+
+      <!-- 第二行：今天，选中态 -->
+      <g id="row-2">
+        <rect x="748" y="140" width="378" height="34" rx="7" fill="#1E2530"/>
+        <circle cx="762" cy="157" r="8" fill="none" stroke="#F5A623" stroke-width="1.6"/>
+        <text x="784" y="163" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="19" fill="#F2F4F8">整理项目进度并同步</text>
+        <text x="1066" y="163" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="16" fill="#F5A623">今天 10:00</text>
+        <path d="M1094 149h11l-2 4.4 2 4.4h-11z" fill="#F5A623"/>
+      </g>
+
+      <!-- 第三行：低优先级 + 标签 -->
+      <g id="row-3">
+        <circle cx="762" cy="194" r="8" fill="none" stroke="#4A90E2" stroke-width="1.6"/>
+        <text x="784" y="200" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="19" fill="#DDE3EC">阅读《深度工作》</text>
+        <rect x="1044" y="184" width="42" height="19" rx="4" fill="#1B222C" stroke="#2A313B"/>
+        <text x="1065" y="198" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="14" fill="#8A93A0">#阅读</text>
+        <path d="M1094 186h11l-2 4.4 2 4.4h-11z" fill="#4A90E2"/>
+      </g>
+
+      <!-- 第四行：已完成 -->
+      <g id="row-4">
+        <circle cx="762" cy="231" r="8" fill="#3A424E"/>
+        <path d="M758.4 231.4 761 234 766 228.6" fill="none" stroke="#151A21" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="784" y="237" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="19" fill="#5C6573">站会同步进展</text>
+        <line x1="784" y1="231" x2="866" y2="231" stroke="#4A525F" stroke-width="1.2"/>
+        <text x="1066" y="237" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="16" fill="#4F5763">今天 09:00</text>
+      </g>
+
+      <!-- 快速添加：自然语言 -->
+      <g id="quick-add">
+        <rect x="748" y="262" width="378" height="36" rx="8" fill="#1A212B" stroke="#232B36"/>
+        <path d="M766 274v12M760 280h12" stroke="#5F6773" stroke-width="1.6" stroke-linecap="round"/>
+        <text x="786" y="285" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif" font-size="16" fill="#69727F">明天下午3点 开会 #工作</text>
+        <rect x="1028" y="270" width="80" height="20" rx="4" fill="#16212F"/>
+        <text x="1068" y="284" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#5C7BB5">11/9 15:00</text>
+      </g>
+    </g>
+  </g>
+</svg>

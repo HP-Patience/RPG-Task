@@ -1,0 +1,17 @@
+# 个人数据，不入库
+data/store.json
+data/backups/
+data/port.txt
+data/import-preview.json
+data/store-before-*.json
+
+# 依赖与系统文件
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 本地工具与预览产物
+.workbuddy-ai/
+_preview.html

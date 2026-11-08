@@ -1,0 +1,570 @@
+// 状态与数据操作
+import { uid, startOfDay, endOfDay, addDays, isSameDay, dayKey, clamp } from './util.js';
+
+const API = '/api/state';
+
+export const S = {
+  state: null,
+  listeners: new Map(),
+
+  async init() {
+    const res = await fetch(API, { cache: 'no-store' });
+    this.state = await res.json();
+    this.migrate();
+    return this.state;
+  },
+
+  migrate() {
+    const st = this.state;
+    st.tasks = st.tasks || [];
+    st.projects = st.projects || [];
+    st.tags = st.tags || [];
+    st.habits = st.habits || [];
+    st.pomodoros = st.pomodoros || [];
+    for (const t of st.tasks) {
+      if (!Array.isArray(t.tags)) t.tags = [];
+      if (!Array.isArray(t.reminders)) t.reminders = [];
+      if (typeof t.status !== 'number') t.status = t.status === 2 ? 2 : 0;
+      if (typeof t.priority !== 'number') t.priority = 0;
+      if (t.sortOrder == null) t.sortOrder = t.createdTime || Date.now();
+    }
+  },
+
+  /* ------------------------------- 事件 ------------------------------- */
+  on(evt, fn) {
+    if (!this.listeners.has(evt)) this.listeners.set(evt, new Set());
+    this.listeners.get(evt).add(fn);
+    return () => this.listeners.get(evt).delete(fn);
+  },
+
+  emit(evt, payload) {
+    const set = this.listeners.get(evt);
+    if (set) set.forEach((fn) => fn(payload));
+  },
+
+  /* ------------------------------- 持久化 ----------------------------- */
+  _saveTimer: null,
+  _dirty: false,
+
+  touch(reason = 'change') {
+    this.state.updatedAt = Date.now();
+    this._dirty = true;
+    this.emit(reason);
+    clearTimeout(this._saveTimer);
+    this._saveTimer = setTimeout(() => this.save(), 350);
+  },
+
+  async save() {
+    if (!this._dirty) return;
+    this._dirty = false;
+    try {
+      await fetch(API, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.state)
+      });
+      this.emit('saved');
+    } catch (err) {
+      this._dirty = true;
+      console.error('保存失败', err);
+      this.emit('save-error', err);
+    }
+  },
+
+  flush() {
+    if (!this._dirty) return;
+    clearTimeout(this._saveTimer);
+    try {
+      fetch(API, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.state),
+        keepalive: true
+      });
+      this._dirty = false;
+    } catch (_) {}
+  },
+
+  /* ------------------------------- 选择器 ----------------------------- */
+  get settings() {
+    return this.state.settings;
+  },
+
+  projects(includeClosed = true) {
+    return this.state.projects
+      .filter((p) => includeClosed || !p.closed)
+      .slice()
+      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  },
+
+  project(id) {
+    return this.state.projects.find((p) => p.id === id) || null;
+  },
+
+  tasksAll() {
+    return this.state.tasks.filter((t) => !t.deleted);
+  },
+
+  tasks(includeCompleted = false) {
+    return this.state.tasks.filter((t) => !t.deleted && (includeCompleted || t.status !== 2));
+  },
+
+  rootTasks(includeCompleted = false) {
+    return this.tasks(includeCompleted).filter((t) => !t.parentId);
+  },
+
+  task(id) {
+    return this.state.tasks.find((t) => t.id === id) || null;
+  },
+
+  children(parentId) {
+    return this.state.tasks
+      .filter((t) => !t.deleted && t.parentId === parentId)
+      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  },
+
+  byProject(projectId, includeCompleted = false) {
+    return this.rootTasks(includeCompleted).filter((t) => t.projectId === projectId);
+  },
+
+  todayTasks(includeCompleted = false) {
+    const end = endOfDay().getTime();
+    return this.rootTasks(includeCompleted).filter((t) => t.dueDate && t.dueDate <= end);
+  },
+
+  weekTasks(includeCompleted = false) {
+    const start = startOfDay().getTime();
+    const end = endOfDay(addDays(new Date(), 6)).getTime();
+    return this.rootTasks(includeCompleted).filter((t) => t.dueDate && t.dueDate >= start && t.dueDate <= end);
+  },
+
+  completedTasks() {
+    return this.state.tasks
+      .filter((t) => !t.deleted && t.status === 2 && !t.parentId)
+      .sort((a, b) => (b.completedTime || 0) - (a.completedTime || 0));
+  },
+
+  trashTasks() {
+    return this.state.tasks.filter((t) => t.deleted && !t.parentId).sort((a, b) => (b.modifiedTime || 0) - (a.modifiedTime || 0));
+  },
+
+  tagNames() {
+    const set = new Set(this.state.tags.map((t) => t.name));
+    for (const t of this.tasksAll()) for (const g of t.tags || []) set.add(g);
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'zh'));
+  },
+
+  tagColor(name) {
+    const t = this.state.tags.find((x) => x.name === name);
+    return t ? t.color : '#8a8f99';
+  },
+
+  tasksWithTag(name, includeCompleted = false) {
+    return this.rootTasks(includeCompleted).filter((t) => (t.tags || []).includes(name));
+  },
+
+  inboxId() {
+    const inbox = this.state.projects.find((p) => p.isInbox);
+    return inbox ? inbox.id : 'inbox';
+  },
+
+  countFor(view) {
+    switch (view.type) {
+      case 'smart':
+        if (view.id === 'inbox') return this.byProject(this.inboxId()).length;
+        if (view.id === 'today') return this.todayTasks().length;
+        if (view.id === 'week') return this.weekTasks().length;
+        if (view.id === 'calendar') return this.weekTasks().length;
+        if (view.id === 'matrix') return this.tasks().length;
+        return 0;
+      case 'project':
+        return this.byProject(view.id).length;
+      case 'tag':
+        return this.tasksWithTag(view.id).length;
+      case 'filter':
+        return this.applyFilter(view.id).length;
+      default:
+        return 0;
+    }
+  },
+
+  /* ------------------------------- 任务操作 --------------------------- */
+  nextSortOrder(projectId, dueDate) {
+    const pool = this.state.tasks.filter((t) => t.projectId === projectId && !t.parentId);
+    const max = pool.reduce((m, t) => Math.max(m, t.sortOrder || 0), 0);
+    return max + 1000;
+  },
+
+  addTask(partial) {
+    const now = Date.now();
+    const projectId = partial.projectId || this.inboxId();
+    const task = Object.assign(
+      {
+        id: uid('t'),
+        projectId,
+        parentId: null,
+        title: '',
+        content: '',
+        priority: 0,
+        status: 0,
+        allDay: true,
+        startDate: null,
+        dueDate: null,
+        repeat: null,
+        reminders: [],
+        tags: [],
+        sortOrder: this.nextSortOrder(projectId),
+        createdTime: now,
+        modifiedTime: now,
+        completedTime: null,
+        deleted: false,
+        pinnedTime: null
+      },
+      partial
+    );
+    if (task.parentId) task.sortOrder = this.nextSortOrder(projectId);
+    this.state.tasks.push(task);
+    this.touch();
+    return task;
+  },
+
+  updateTask(id, patch, opts = {}) {
+    const t = this.task(id);
+    if (!t) return null;
+    Object.assign(t, patch, { modifiedTime: Date.now() });
+    this.touch(opts.reason || 'change');
+    return t;
+  },
+
+  toggleTask(id) {
+    const t = this.task(id);
+    if (!t) return;
+    if (t.status === 2) {
+      t.status = 0;
+      t.completedTime = null;
+    } else {
+      // 重复任务：留一条已完成的历史副本，原任务滚动到下一次
+      if (t.repeat) {
+        const next = nextRepeatDate(t.dueDate || Date.now(), t.repeat, t.allDay);
+        if (next) {
+          const history = Object.assign({}, t, {
+            id: uid('t'),
+            status: 2,
+            completedTime: Date.now(),
+            repeat: null,
+            reminders: [],
+            modifiedTime: Date.now()
+          });
+          this.state.tasks.push(history);
+          t.dueDate = next;
+          if (t.startDate) t.startDate = next;
+          t.modifiedTime = Date.now();
+          this.touch();
+          return { repeated: true, next };
+        }
+      }
+      t.status = 2;
+      t.completedTime = Date.now();
+    }
+    t.modifiedTime = Date.now();
+    this.touch();
+    return { repeated: false };
+  },
+
+  removeTask(id) {
+    const t = this.task(id);
+    if (!t) return;
+    t.deleted = true;
+    t.modifiedTime = Date.now();
+    this.touch();
+  },
+
+  restoreTask(id) {
+    const t = this.task(id);
+    if (!t) return;
+    t.deleted = false;
+    t.modifiedTime = Date.now();
+    this.touch();
+  },
+
+  purgeTask(id) {
+    const kids = this.state.tasks.filter((t) => t.parentId === id).map((t) => t.id);
+    const ids = new Set([id, ...kids]);
+    this.state.tasks = this.state.tasks.filter((t) => !ids.has(t.id));
+    this.touch();
+  },
+
+  moveToProject(id, projectId) {
+    const t = this.task(id);
+    if (!t) return;
+    t.projectId = projectId;
+    t.sortOrder = this.nextSortOrder(projectId);
+    t.modifiedTime = Date.now();
+    this.touch();
+  },
+
+  reorder(dragId, targetId, after = false) {
+    const drag = this.task(dragId);
+    const target = this.task(targetId);
+    if (!drag || !target || dragId === targetId) return;
+    const siblings = this.state.tasks
+      .filter((t) => !t.deleted && t.projectId === target.projectId && (t.parentId || null) === (target.parentId || null))
+      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+    const list = siblings.filter((t) => t.id !== dragId);
+    const idx = list.findIndex((t) => t.id === targetId);
+    if (idx < 0) return;
+    drag.projectId = target.projectId;
+    drag.parentId = target.parentId || null;
+    list.splice(after ? idx + 1 : idx, 0, drag);
+    list.forEach((t, i) => (t.sortOrder = (i + 1) * 1000));
+    drag.modifiedTime = Date.now();
+    this.touch();
+  },
+
+  /* ------------------------------- 清单 ------------------------------- */
+  addProject(name, color, opts = {}) {
+    const maxOrder = this.state.projects.reduce((m, p) => Math.max(m, p.sortOrder || 0), 0);
+    const p = Object.assign(
+      {
+        id: uid('p'),
+        name: name || '新清单',
+        color: color || '#4772FA',
+        isInbox: false,
+        viewMode: 'list',
+        sortOrder: maxOrder + 1000,
+        closed: false
+      },
+      opts
+    );
+    this.state.projects.push(p);
+    this.touch();
+    return p;
+  },
+
+  updateProject(id, patch) {
+    const p = this.project(id);
+    if (!p) return;
+    Object.assign(p, patch);
+    this.touch();
+  },
+
+  removeProject(id) {
+    const p = this.project(id);
+    if (!p || p.isInbox) return;
+    this.state.projects = this.state.projects.filter((x) => x.id !== id);
+    for (const t of this.state.tasks) {
+      if (t.projectId === id) {
+        t.deleted = true;
+        t.modifiedTime = Date.now();
+      }
+    }
+    this.touch();
+  },
+
+  reorderProjects(dragId, targetId) {
+    const list = this.projects().filter((p) => !p.isInbox);
+    const drag = list.find((p) => p.id === dragId);
+    if (!drag) return;
+    const rest = list.filter((p) => p.id !== dragId);
+    const idx = rest.findIndex((p) => p.id === targetId);
+    rest.splice(idx < 0 ? rest.length : idx, 0, drag);
+    rest.forEach((p, i) => (p.sortOrder = (i + 1) * 1000));
+    this.touch();
+  },
+
+  /* ------------------------------- 标签 ------------------------------- */
+  addTag(name, color = '#8a8f99') {
+    const n = String(name || '').trim().replace(/^#/, '');
+    if (!n) return null;
+    let tag = this.state.tags.find((t) => t.name === n);
+    if (!tag) {
+      tag = { id: uid('g'), name: n, color };
+      this.state.tags.push(tag);
+      this.touch();
+    }
+    return tag;
+  },
+
+  removeTag(name) {
+    this.state.tags = this.state.tags.filter((t) => t.name !== name);
+    for (const t of this.state.tasks) t.tags = (t.tags || []).filter((g) => g !== name);
+    this.touch();
+  },
+
+  /* ------------------------------- 过滤器 ----------------------------- */
+  addFilter(name, rule) {
+    const f = { id: uid('f'), name: name || '新过滤器', rule: rule || { priorities: [], tags: [], range: 'any', keyword: '' } };
+    this.state.filters.push(f);
+    this.touch();
+    return f;
+  },
+
+  updateFilter(id, patch) {
+    const f = this.state.filters.find((x) => x.id === id);
+    if (!f) return;
+    Object.assign(f, patch);
+    this.touch();
+  },
+
+  removeFilter(id) {
+    this.state.filters = this.state.filters.filter((f) => f.id !== id);
+    this.touch();
+  },
+
+  applyFilter(id) {
+    const f = this.state.filters.find((x) => x.id === id);
+    if (!f) return [];
+    const r = f.rule || {};
+    const today = startOfDay().getTime();
+    const weekEnd = endOfDay(addDays(new Date(), 6)).getTime();
+    return this.rootTasks().filter((t) => {
+      if (r.priorities && r.priorities.length && !r.priorities.includes(t.priority)) return false;
+      if (r.tags && r.tags.length && !r.tags.some((g) => (t.tags || []).includes(g))) return false;
+      if (r.projectId && t.projectId !== r.projectId) return false;
+      if (r.keyword) {
+        const k = r.keyword.toLowerCase();
+        if (!(t.title + ' ' + (t.content || '')).toLowerCase().includes(k)) return false;
+      }
+      if (r.range === 'today' && !(t.dueDate && t.dueDate <= endOfDay().getTime())) return false;
+      if (r.range === 'week' && !(t.dueDate && t.dueDate >= today && t.dueDate <= weekEnd)) return false;
+      if (r.range === 'nodate' && t.dueDate) return false;
+      if (r.range === 'overdue' && !(t.dueDate && t.dueDate < today)) return false;
+      return true;
+    });
+  },
+
+  /* ------------------------------- 习惯 ------------------------------- */
+  addHabit(partial) {
+    const h = Object.assign(
+      {
+        id: uid('h'),
+        name: '新习惯',
+        icon: '⭐',
+        color: '#4772FA',
+        goal: 1,
+        step: 1,
+        unit: '次',
+        repeatDays: [0, 1, 2, 3, 4, 5, 6],
+        records: {},
+        createdTime: Date.now(),
+        archived: false,
+        sortOrder: this.state.habits.length * 1000,
+        encouragement: ''
+      },
+      partial
+    );
+    this.state.habits.push(h);
+    this.touch();
+    return h;
+  },
+
+  updateHabit(id, patch) {
+    const h = this.state.habits.find((x) => x.id === id);
+    if (!h) return;
+    Object.assign(h, patch);
+    this.touch();
+  },
+
+  removeHabit(id) {
+    this.state.habits = this.state.habits.filter((h) => h.id !== id);
+    this.touch();
+  },
+
+  toggleCheckIn(id, date = new Date()) {
+    const h = this.state.habits.find((x) => x.id === id);
+    if (!h) return;
+    const k = dayKey(date);
+    h.records = h.records || {};
+    if (h.records[k]) delete h.records[k];
+    else h.records[k] = h.goal || 1;
+    this.touch();
+  },
+
+  habitStreak(h) {
+    const today = startOfDay();
+    let n = 0;
+    for (let i = 0; i < 366; i++) {
+      const d = addDays(today, -i);
+      const k = dayKey(d);
+      if (h.records && h.records[k]) n++;
+      else if (i === 0) continue; // 今天没打卡不算断
+      else break;
+    }
+    return n;
+  },
+
+  /* ------------------------------- 番茄 ------------------------------- */
+  addPomodoro(rec) {
+    this.state.pomodoros.push(
+      Object.assign({ id: uid('pm'), startTime: Date.now(), duration: 25, type: 'focus', taskId: null, projectId: null, completed: true }, rec)
+    );
+    this.touch();
+  },
+
+  todayPomodoros() {
+    return this.state.pomodoros.filter((p) => isSameDay(p.startTime, Date.now()));
+  }
+};
+
+/* --------------------------- 重复规则 --------------------------- */
+export const REPEAT_LABELS = {
+  DAILY: '每天',
+  WEEKDAY: '每个工作日',
+  WEEKLY: '每周',
+  BIWEEKLY: '每两周',
+  MONTHLY: '每月',
+  YEARLY: '每年'
+};
+
+export function repeatText(rule) {
+  if (!rule) return '';
+  if (rule.custom) return rule.custom;
+  const { freq, interval, byDay } = rule;
+  const iv = interval || 1;
+  if (freq === 'DAILY') return iv === 1 ? '每天' : `每 ${iv} 天`;
+  if (freq === 'WEEKDAY') return '每个工作日';
+  if (freq === 'WEEKLY') {
+    const days = (byDay && byDay.length ? byDay : []).map((d) => '日一二三四五六'[d]).join('、');
+    const base = iv === 2 ? '每两周' : '每周';
+    return days ? `${base}周${days}` : base;
+  }
+  if (freq === 'MONTHLY') return iv === 1 ? '每月' : `每 ${iv} 个月`;
+  if (freq === 'YEARLY') return '每年';
+  return '重复';
+}
+
+export function nextRepeatDate(from, rule, allDay = true) {
+  if (!rule) return null;
+  const base = new Date(from || Date.now());
+  const iv = Math.max(1, rule.interval || 1);
+  const { freq, byDay } = rule;
+  if (freq === 'DAILY') return addDays(base, iv).getTime();
+  if (freq === 'WEEKDAY') {
+    let d = addDays(base, 1);
+    while (d.getDay() === 0 || d.getDay() === 6) d = addDays(d, 1);
+    return d.getTime();
+  }
+  if (freq === 'WEEKLY') {
+    if (byDay && byDay.length) {
+      const sorted = byDay.slice().sort((a, b) => a - b);
+      for (let i = 1; i <= 14; i++) {
+        const d = addDays(base, i);
+        if (sorted.includes(d.getDay())) return d.getTime();
+      }
+    }
+    return addDays(base, 7 * iv).getTime();
+  }
+  if (freq === 'MONTHLY') {
+    const d = new Date(base);
+    const day = d.getDate();
+    d.setMonth(d.getMonth() + iv);
+    if (d.getDate() < day) d.setDate(0);
+    return d.getTime();
+  }
+  if (freq === 'YEARLY') {
+    const d = new Date(base);
+    d.setFullYear(d.getFullYear() + iv);
+    return d.getTime();
+  }
+  return null;
+}
