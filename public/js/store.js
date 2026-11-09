@@ -22,6 +22,9 @@ export const S = {
     st.habits = st.habits || [];
     st.pomodoros = st.pomodoros || [];
     st.countdowns = st.countdowns || [];
+    if (st.settings.detailStyle == null) st.settings.detailStyle = 'popover';
+    if (st.settings.dateFormat == null) st.settings.dateFormat = 'task';
+    if (st.settings.showDetail == null) st.settings.showDetail = true;
     for (const t of st.tasks) {
       if (!Array.isArray(t.tags)) t.tags = [];
       if (!Array.isArray(t.reminders)) t.reminders = [];
@@ -107,7 +110,19 @@ export const S = {
   },
 
   tasks(includeCompleted = false) {
-    return this.state.tasks.filter((t) => !t.deleted && (includeCompleted || t.status !== 2));
+    return this.state.tasks.filter(
+      (t) => !t.deleted && String(t.title || '').trim() && (includeCompleted || t.status !== 2)
+    );
+  },
+
+  /* 空标题不算任务：清掉所有没有标题的（子任务同理） */
+  pruneEmpty() {
+    const empty = this.state.tasks.filter((t) => !String(t.title || '').trim());
+    if (!empty.length) return 0;
+    const ids = new Set(empty.map((t) => t.id));
+    this.state.tasks = this.state.tasks.filter((t) => !ids.has(t.id) && !ids.has(t.parentId));
+    this.touch();
+    return empty.length;
   },
 
   rootTasks(includeCompleted = false) {
@@ -141,12 +156,14 @@ export const S = {
 
   completedTasks() {
     return this.state.tasks
-      .filter((t) => !t.deleted && t.status === 2 && !t.parentId)
+      .filter((t) => !t.deleted && t.status === 2 && !t.parentId && String(t.title || '').trim())
       .sort((a, b) => (b.completedTime || 0) - (a.completedTime || 0));
   },
 
   trashTasks() {
-    return this.state.tasks.filter((t) => t.deleted && !t.parentId).sort((a, b) => (b.modifiedTime || 0) - (a.modifiedTime || 0));
+    return this.state.tasks
+      .filter((t) => t.deleted && !t.parentId && String(t.title || '').trim())
+      .sort((a, b) => (b.modifiedTime || 0) - (a.modifiedTime || 0));
   },
 
   tagNames() {

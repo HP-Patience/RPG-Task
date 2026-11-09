@@ -41,6 +41,7 @@ const P = {
   upload: '<path d="M12 15V4M12 4 8 8M12 4l4 4M4.5 19.5h15"/>',
   star: '<path d="m12 4 2.4 5 5.6.7-4 3.9 1 5.4-5-2.7-5 2.7 1-5.4-4-3.9 5.6-.7z"/>',
   minus: '<path d="M5 12h14"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3.3-3.3a4 4 0 0 0-5.7-5.7L11.6 6.7"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.3 3.3a4 4 0 0 0 5.7 5.7l1.7-1.7"/>',
   target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>',
   arrowUp: '<path d="M12 19V5M12 5 6 11M12 5l6 6"/>',
   cornerDown: '<path d="M5 5v6a3 3 0 0 0 3 3h11M15 10l4 4-4 4"/>',
@@ -60,6 +61,11 @@ const P = {
   sortAsc: '<path d="M7 20V4M7 4 4 7.5M7 4l3 3.5M13 7h8M13 12h6M13 17h4"/>',
   rows: '<rect x="3.5" y="5" width="17" height="5" rx="1.6"/><rect x="3.5" y="14" width="17" height="5" rx="1.6"/>',
   cloud: '<path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.7 1.2A3.4 3.4 0 0 1 17 18Z"/>',
+  user: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20.2a7.4 7.4 0 0 1 14.4 0"/>',
+  external: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
+  comment: '<path d="M4 5.5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  layout: '<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9.5 4v16"/>',
+  printer: '<path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7" rx="1.8"/><path d="M7 16h10v4H7z"/>',
   fire: '<path d="M12 21c3.6 0 6-2.3 6-5.5 0-3.6-3.2-5.2-3.8-8.5-2 1.5-2.7 3.4-2.5 5-1-.4-1.7-1.3-1.9-2.5C8.3 11 6 12.6 6 15.5 6 18.7 8.4 21 12 21Z"/>'
 };
 

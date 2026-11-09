@@ -1,9 +1,11 @@
 param(
-  [Parameter(Mandatory=$true)][ValidateSet('shot','click','dblclick','invoke','type','key','tree','crop')]
+  [Parameter(Mandatory=$true)][ValidateSet('shot','click','rclick','move','dblclick','invoke','type','key','tree','crop')]
   [string]$Action,
   [string]$Path = "$env:TEMP\dida_ref\shot.png",
   [int]$X = 0,
   [int]$Y = 0,
+  [int]$X2 = 0,
+  [int]$Y2 = 0,
   [string]$Name = "",
   [string]$Text = "",
   [string]$ProcName = "TickTick",
@@ -38,6 +40,8 @@ public class DidaWin {
   public struct RECT { public int Left, Top, Right, Bottom; }
   public const uint LEFTDOWN = 0x0002;
   public const uint LEFTUP = 0x0004;
+  public const uint RIGHTDOWN = 0x0008;
+  public const uint RIGHTUP = 0x0010;
 }
 "@
 }
@@ -58,7 +62,7 @@ function Focus-App($h) {
   [DidaWin]::AttachThreadInput($t2, $t1, $true) | Out-Null
   [DidaWin]::SetForegroundWindow($h) | Out-Null
   [DidaWin]::AttachThreadInput($t2, $t1, $false) | Out-Null
-  Start-Sleep -Milliseconds 200
+  Start-Sleep -Milliseconds 150
 }
 
 switch ($Action) {
@@ -85,8 +89,26 @@ switch ($Action) {
     [DidaWin]::mouse_event([DidaWin]::LEFTDOWN, 0, 0, 0, [IntPtr]::Zero)
     Start-Sleep -Milliseconds 60
     [DidaWin]::mouse_event([DidaWin]::LEFTUP, 0, 0, 0, [IntPtr]::Zero)
-    Start-Sleep -Milliseconds 500
+    Start-Sleep -Milliseconds 450
     Write-Output "OK click $X,$Y"
+  }
+  'rclick' {
+    $h = Get-AppWindow
+    Focus-App $h
+    [DidaWin]::SetCursorPos($X, $Y) | Out-Null
+    Start-Sleep -Milliseconds 100
+    [DidaWin]::mouse_event([DidaWin]::RIGHTDOWN, 0, 0, 0, [IntPtr]::Zero)
+    Start-Sleep -Milliseconds 60
+    [DidaWin]::mouse_event([DidaWin]::RIGHTUP, 0, 0, 0, [IntPtr]::Zero)
+    Start-Sleep -Milliseconds 450
+    Write-Output "OK rclick $X,$Y"
+  }
+  'move' {
+    $h = Get-AppWindow
+    Focus-App $h
+    [DidaWin]::SetCursorPos($X, $Y) | Out-Null
+    Start-Sleep -Milliseconds 400
+    Write-Output "OK move $X,$Y"
   }
   'dblclick' {
     $h = Get-AppWindow

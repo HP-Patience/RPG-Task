@@ -63,7 +63,7 @@ export function renderMatrix(container, ctx) {
   container.querySelectorAll('[data-qadd]').forEach((b) =>
     b.addEventListener('click', (e) => {
       e.stopPropagation();
-      const t = S.addTask({ title: '', projectId: ctx.view.type === 'project' ? ctx.view.id : S.inboxId(), priority: +b.dataset.qadd });
+      const t = S.addTask({ title: '', projectId: ctx.view.type === 'project' ? ctx.view.id : S.inboxId(), priority: +b.dataset.qadd, draft: true });
       ctx.refreshAll();
       ctx.openTask(t.id, { focusTitle: true });
     })
@@ -76,7 +76,7 @@ export function renderMatrix(container, ctx) {
         {
           label: '在此象限新建任务', icon: 'plus',
           onClick: () => {
-            const t = S.addTask({ title: '', projectId: ctx.view.type === 'project' ? ctx.view.id : S.inboxId(), priority: q });
+            const t = S.addTask({ title: '', projectId: ctx.view.type === 'project' ? ctx.view.id : S.inboxId(), priority: q, draft: true });
             ctx.refreshAll();
             ctx.openTask(t.id, { focusTitle: true });
           }

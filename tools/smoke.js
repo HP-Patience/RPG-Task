@@ -43,7 +43,7 @@
     const card = document.getElementById('detail-card');
     ok('详情浮层出现', !card.classList.contains('hidden') && !!card.querySelector('.dc-title'));
     const cr = card.getBoundingClientRect();
-    ok('详情为右侧面板', cr.width > 300 && cr.right > window.innerWidth - 20, cr.width + '@' + Math.round(cr.left));
+    ok('详情为弹窗浮层', cr.width > 380 && cr.height > 200 && cr.left > 0 && cr.top > 0, Math.round(cr.width) + 'x' + Math.round(cr.height) + '@' + Math.round(cr.left) + ',' + Math.round(cr.top));
     const ta = card.querySelector('.dc-title');
     ta.value = '改过的标题';
     ta.dispatchEvent(new Event('input', { bubbles: true }));
@@ -82,10 +82,10 @@
     DIDA.setView({ type: 'smart', id: 'calendar' });
     await sleep(200);
     ok('月视图渲染', document.querySelectorAll('.cal-cell').length >= 28, document.querySelectorAll('.cal-cell').length);
-    ok('视图切换条', document.querySelectorAll('.cal-switch button').length === 5, document.querySelectorAll('.cal-switch button').length);
+    ok('视图切换条', document.querySelectorAll('.cal-switch [data-mode]').length === 7, document.querySelectorAll('.cal-switch [data-mode]').length);
     q('[data-mode="week"]').click();
     await sleep(250);
-    ok('周视图渲染', document.querySelectorAll('.wk-col').length === 7, document.querySelectorAll('.wk-col').length);
+    ok('周视图渲染', document.querySelectorAll('.wk2-col').length === 7, document.querySelectorAll('.wk2-col').length);
     q('[data-mode="agenda"]').click();
     await sleep(250);
     ok('日程视图渲染', document.querySelectorAll('.ag-day').length >= 1, document.querySelectorAll('.ag-day').length);
@@ -101,13 +101,13 @@
     // 番茄
     DIDA.setView({ type: 'smart', id: 'pomodoro' });
     await sleep(200);
-    ok('番茄环形渲染', !!document.querySelector('.pomo-ring .prog'));
-    ok('番茄概览 4 格', document.querySelectorAll('.pomo-right .stat-cell').length === 4, document.querySelectorAll('.pomo-right .stat-cell').length);
+    ok('番茄环形渲染', !!document.querySelector('.pomo-ring2 .prog2'));
+    ok('番茄时间线渲染', document.querySelectorAll('.pomo-tl .tl-h').length >= 10, document.querySelectorAll('.pomo-tl .tl-h').length);
     q('[data-act="toggle"]').click();
     await sleep(1400);
-    ok('番茄倒计时运行', q('.pomo-time .t').textContent !== '25:00', q('.pomo-time .t').textContent);
-    q('[data-act="reset"]').click();
-    await sleep(100);
+    ok('番茄倒计时运行', q('.pomo-time2 .t').textContent !== '25:00', q('.pomo-time2 .t').textContent);
+    DIDA.setView({ type: 'smart', id: 'today' });
+    await sleep(120);
 
     // 习惯
     DIDA.setView({ type: 'smart', id: 'habits' });
@@ -131,12 +131,15 @@
     // 搜索 / 指令菜单 / 设置
     DIDA.openSearch();
     await sleep(150);
-    const si = document.querySelector('.search-head input');
+    const si = document.querySelector('.sc-head input');
     si.value = '评审';
     si.dispatchEvent(new Event('input', { bubbles: true }));
     await sleep(200);
-    ok('搜索有结果', document.querySelectorAll('[data-task]').length >= 1, document.querySelectorAll('[data-task]').length);
-    document.querySelector('[data-close]').click();
+    ok('搜索有结果', document.querySelectorAll('.sc-body [data-task]').length >= 1, document.querySelectorAll('.sc-body [data-task]').length);
+    document.querySelector('.sc-tabs [data-tab="list"]').click();
+    await sleep(120);
+    ok('搜索切到清单', document.querySelectorAll('.sc-tabs [data-tab="list"].on').length === 1);
+    document.querySelector('.search-panel [data-close]').click();
     await sleep(100);
 
     DIDA.openPalette();

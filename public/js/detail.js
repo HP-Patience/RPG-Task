@@ -1,7 +1,7 @@
 // 任务详情：浮层卡片
 import { icon, checkIcon } from './icons.js';
 import { S, repeatText } from './store.js';
-import { esc, fmtDateTime, fmtFullDate, renderMarkdown, fmtTime, WEEK_CN } from './util.js';
+import { esc, fmtDateTime, fmtFullDate, renderMarkdown, fmtTime, WEEK_CN, startOfDay } from './util.js';
 import { datePicker, menu, toast, promptDialog, confirmDialog } from './ui.js';
 import { dateLabel } from './renderers.js';
 
@@ -27,9 +27,12 @@ export function renderDetail(card, ctx) {
 
   card.innerHTML = `
     <div class="dc-top">
-      <div class="check ${done ? 'done' : ''}${t.priority ? ' p' + t.priority : ''}" data-check
-        style="${done ? 'background:var(--text-3);border-color:var(--text-3);color:#fff' : ''}">${checkIcon(12)}</div>
-      <div class="dc-chip" data-prop="date">${icon('calendar', 15)}${esc(dateChipText(t))}</div>
+      <div class="dc-tab${t.dueDate ? ' has-date' : ''}">
+        <div class="check ${done ? 'done' : ''}${t.priority ? ' p' + t.priority : ''}" data-check
+          style="${done ? 'background:var(--text-3);border-color:var(--text-3);color:#fff' : ''}">${checkIcon(11)}</div>
+        <span class="dc-sep"></span>
+        <div class="dc-date${dateClass(t)}" data-prop="date">${icon('calendar', 15)}${esc(dateChipText(t))}</div>
+      </div>
       <span class="spacer"></span>
       <button class="icon-btn" data-prop="priority" title="优先级" style="${t.priority ? `color:${PRIO_COLOR[t.priority]}` : ''}">${icon('flag', 18)}</button>
       <button class="icon-btn" data-act="more" title="更多">${icon('more', 18)}</button>
@@ -88,10 +91,9 @@ export function renderDetail(card, ctx) {
         <span>${esc(proj ? nameOf(proj.name) : '收集箱')}</span>
       </button>
       <span class="spacer"></span>
-      <button class="icon-btn" data-act="pin" title="${t.pinnedTime ? '取消置顶' : '置顶'}" style="${t.pinnedTime ? 'color:var(--accent)' : ''}">${icon('star', 17)}</button>
-      <button class="icon-btn" data-act="dup" title="复制">${icon('note', 17)}</button>
-      <button class="icon-btn" data-act="del" title="删除">${icon('trash', 17)}</button>
-      <button class="icon-btn" data-act="close" title="关闭">${icon('close', 17)}</button>
+      <button class="icon-btn dc-font" data-act="font" title="字号">A</button>
+      <button class="icon-btn" data-act="comment" title="评论">${icon('comment', 17)}</button>
+      <button class="icon-btn" data-act="more" title="更多">${icon('more', 17)}</button>
     </div>`;
 
   /* 标题 */
@@ -100,10 +102,20 @@ export function renderDetail(card, ctx) {
   autosize(ta);
   ta.addEventListener('input', () => {
     autosize(ta);
-    S.updateTask(t.id, { title: ta.value }, { reason: 'quiet' });
+    const v = ta.value;
+    const patch = { title: v };
+    if (v.trim()) patch.draft = false;
+    S.updateTask(t.id, patch, { reason: 'quiet' });
     ctx.refreshList();
   });
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ta.blur(); } });
+  ta.addEventListener('blur', () => {
+    if (!ta.value.trim()) {
+      S.removeTask(t.id);
+      ctx.closeTask();
+      ctx.refreshAll();
+    }
+  });
 
   /* 完成 */
   card.querySelector('[data-check]').addEventListener('click', () => {
@@ -189,20 +201,76 @@ export function renderDetail(card, ctx) {
   renderNotes(card, t, ctx);
 
   /* 底部 */
-  card.querySelector('[data-act="close"]').onclick = () => ctx.closeTask();
-  card.querySelector('[data-act="pin"]').onclick = () => {
-    S.updateTask(t.id, { pinnedTime: t.pinnedTime ? null : Date.now() });
-    ctx.refreshAll();
+  card.querySelector('[data-act="font"]').onclick = (e) =>
+    menu(e.currentTarget, [
+      { label: '小号字', checked: S.settings.detailFont === 's', onClick: () => { S.settings.detailFont = 's'; S.touch(); applyFont(); } },
+      { label: '默认', checked: !S.settings.detailFont || S.settings.detailFont === 'm', onClick: () => { S.settings.detailFont = 'm'; S.touch(); applyFont(); } },
+      { label: '大号字', checked: S.settings.detailFont === 'l', onClick: () => { S.settings.detailFont = 'l'; S.touch(); applyFont(); } }
+    ], { align: 'right' });
+  card.querySelector('[data-act="comment"]').onclick = () => toast('本地版没有评论功能');
+  const applyFont = () => {
+    card.dataset.font = S.settings.detailFont || 'm';
   };
-  card.querySelector('[data-act="dup"]').onclick = () => ctx.duplicateTask(t.id);
-  card.querySelector('[data-act="del"]').onclick = async () => {
-    if (await confirmDialog({ title: '删除任务', message: `确定删除「${t.title}」？可以在垃圾桶中找回。`, okText: '删除', danger: true })) {
-      S.removeTask(t.id);
-      ctx.closeTask();
-      ctx.refreshAll();
-    }
-  };
-  card.querySelector('[data-act="more"]').onclick = (e) => ctx.taskMenu(t.id, e.currentTarget);
+  applyFont();
+  card.querySelector('[data-act="more"]').onclick = (e) => detailMoreMenu(e.currentTarget, t, ctx);
+}
+
+/* 详情底部「…」的完整菜单（对齐原版） */
+function detailMoreMenu(anchor, t, ctx) {
+  const items = [
+    { label: '添加子任务', icon: 'list', onClick: () => cardFocusSub(ctx) },
+    { label: t.pinnedTime ? '取消置顶' : '置顶', icon: 'arrowUp', onClick: () => { S.updateTask(t.id, { pinnedTime: t.pinnedTime ? null : Date.now() }); ctx.refreshAll(); } },
+    { label: '放弃', icon: 'close', onClick: () => { S.removeTask(t.id); ctx.closeTask(); ctx.refreshAll(); } },
+    { label: '标签', icon: 'tag', sub: true, onClick: (a) => openTags(a, t, ctx) },
+    { label: '上传附件', icon: 'folder', onClick: () => toast('本地版不支持附件') },
+    { label: '开始专注', icon: 'timer', sub: true, onClick: () => { S.settings.pomodoroTaskId = t.id; ctx.setView({ type: 'smart', id: 'pomodoro' }); } },
+    { sep: true },
+    { label: '任务动态', icon: 'refresh', onClick: () => toast('本地版暂不记录操作历史') },
+    { label: '保存为模板', icon: 'note', onClick: () => { S.settings.templates = S.settings.templates || []; S.settings.templates.push({ title: t.title, content: t.content, priority: t.priority }); S.touch(); toast('已保存为模板'); } },
+    { label: '创建副本', icon: 'plus', onClick: () => ctx.duplicateTask(t.id) },
+    { label: '复制链接', icon: 'external', onClick: () => { navigator.clipboard?.writeText(`dida://task/${t.id}`); toast('已复制任务链接'); } },
+    { label: '打开便签', icon: 'layout', onClick: () => toast('本地版没有桌面便签') },
+    { label: '转换为笔记', icon: 'note', onClick: () => toast('本地版不支持笔记类型') },
+    { sep: true },
+    { label: '导出', icon: 'download', onClick: () => exportTask(t) },
+    { label: '打印', icon: 'printer', onClick: () => window.print() },
+    { sep: true },
+    { label: '删除', icon: 'trash', danger: true, onClick: async () => {
+      if (await confirmDialog({ title: '删除任务', message: `确定删除「${t.title}」？可以在垃圾桶中找回。`, okText: '删除', danger: true })) {
+        S.removeTask(t.id); ctx.closeTask(); ctx.refreshAll();
+      }
+    } }
+  ];
+  menu(anchor, items, { align: 'right', width: 176 });
+}
+
+function exportTask(t) {
+  const lines = [`# ${t.title}`, ''];
+  if (t.dueDate) lines.push(`- 日期：${fmtDateTime(t.dueDate)}`);
+  if (t.priority) lines.push(`- 优先级：${['', '低', '中', '高'][t.priority]}`);
+  if (t.tags && t.tags.length) lines.push(`- 标签：${t.tags.map((x) => '#' + x).join(' ')}`);
+  lines.push('', t.content || '');
+  const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${t.title.replace(/[/\\?%*:|"<>]/g, '-')}.md`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('已导出 Markdown');
+}
+
+function cardFocusSub(ctx) {
+  const el = document.querySelector('.dc-body [data-subadd]');
+  if (el) el.focus();
+}
+
+function dateClass(t) {
+  if (!t.dueDate) return '';
+  const d = new Date(t.dueDate);
+  const diff = Math.round((startOfDay(d) - startOfDay()) / 86400000);
+  if (diff < 0) return ' overdue';
+  if (diff === 0) return ' today';
+  return '';
 }
 
 function dateChipText(t) {

@@ -44,13 +44,40 @@ export function menu(anchor, items, opts = {}) {
       box.appendChild(l);
       continue;
     }
+    if (it.icons) {
+      const row = document.createElement('div');
+      row.className = 'menu-icons';
+      row.innerHTML = it.icons
+        .map((b) => `<button class="${b.active ? 'on' : ''}" title="${esc(b.title || '')}" data-i="${it.icons.indexOf(b)}">${icon(b.ico, 19)}</button>`)
+        .join('');
+      row.querySelectorAll('button').forEach((btn, i) =>
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeMenu();
+          it.icons[i].run();
+        })
+      );
+      box.appendChild(row);
+      continue;
+    }
     const row = document.createElement('div');
     row.className = 'menu-item' + (it.danger ? ' danger' : '');
     row.innerHTML = `${it.icon ? icon(it.icon, 16) : '<span style="width:16px"></span>'}<span>${esc(it.label)}</span>${
-      it.checked ? `<span class="m-check">${icon('check', 15)}</span>` : it.hint ? `<span class="m-hint">${esc(it.hint)}</span>` : ''
+      it.checked
+        ? `<span class="m-check">${icon('check', 15)}</span>`
+        : it.sub
+          ? `<span class="m-arrow">${icon('chevronRight', 14)}</span>`
+          : it.hint
+            ? `<span class="m-hint">${esc(it.hint)}</span>`
+            : ''
     }`;
     row.addEventListener('click', (e) => {
       e.stopPropagation();
+      // 二级菜单：不移除父菜单，贴着右侧再开一层
+      if (it.sub) {
+        it.onClick(row);
+        return;
+      }
       closeMenu();
       it.onClick && it.onClick();
     });
@@ -81,6 +108,10 @@ document.addEventListener('mousedown', (e) => {
 });
 window.addEventListener('resize', closeMenu);
 document.addEventListener('scroll', closeMenu, true);
+// 供外部（如详情面板）在关闭前判断菜单归属
+export function isMenuOpen() {
+  return !!openMenuEl;
+}
 
 /* -------------------------------- 弹窗 -------------------------------- */
 export function modal({ title, body, footer, width, onMount, className = '' }) {
