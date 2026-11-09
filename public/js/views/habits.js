@@ -1,7 +1,7 @@
 // 习惯打卡
 import { icon } from '../icons.js';
 import { S } from '../store.js';
-import { esc, startOfDay, addDays, dayKey, isSameDay, weekStartDate, WEEK_CN, PROJECT_COLORS } from '../util.js';
+import { esc, startOfDay, addDays, dayKey, isSameDay, weekStartDate, WEEK_CN, PROJECT_COLORS, hexToRgba } from '../util.js';
 import { menu, promptDialog, confirmDialog, modal, toast } from '../ui.js';
 
 const ICONS = ['⭐', '🏃', '📖', '💧', '🧘', '💪', '🌙', '🥗', '🎸', '✍️', '🧹', '☀️'];
@@ -39,7 +39,7 @@ export function renderHabits(container, ctx) {
                     <div class="habit-ico" style="background:${h.color}1a;color:${h.color}">${esc(h.icon || '⭐')}</div>
                     <div style="flex:1;min-width:0">
                       <div class="habit-name">${esc(h.name)}</div>
-                      <div class="habit-sub">${streak} 天 · ${total} 次</div>
+                      <div class="habit-sub">${streak} 天 · ${total} 次${h.checkMode === 'auto' || h.checkMode === 'manual' ? ` · 目标 ${h.goal}${h.unit || '次'}` : ''}</div>
                     </div>
                     <button class="row-more" data-more style="opacity:0">${icon('more', 15)}</button>
                   </div>
@@ -47,8 +47,12 @@ export function renderHabits(container, ctx) {
                     ${days
                       .map((d) => {
                         const k = dayKey(d);
-                        const on = !!(h.records || {})[k];
-                        return `<div class="hd${on ? ' on' : ''}" data-day="${k}" title="${k}" style="${on ? `background:${h.color}` : ''}">${on ? icon('check', 14) : ''}</div>`;
+                        const val = S.habitValue(h, k);
+                        const on = val > 0;
+                        const full = val >= (h.goal || 1);
+                        const showNum = on && (h.checkMode === 'auto' || h.checkMode === 'manual') && val < (h.goal || 1);
+                        return `<div class="hd${on ? ' on' : ''}${full ? ' full' : ''}" data-day="${k}" title="${k} · ${val}/${h.goal || 1}"
+                          style="${on ? `background:${full ? h.color : hexToRgba(h.color, 0.35)};color:#fff` : ''}">${on ? (showNum ? val : icon('check', 14)) : ''}</div>`;
                       })
                       .join('')}
                   </div>
@@ -100,14 +104,27 @@ export function renderHabits(container, ctx) {
       ctx.refreshList();
     });
     card.querySelectorAll('[data-day]').forEach((cell) =>
-      cell.addEventListener('click', (e) => {
+      cell.addEventListener('click', async (e) => {
         e.stopPropagation();
         const h = S.state.habits.find((x) => x.id === id);
         const k = cell.dataset.day;
-        h.records = h.records || {};
-        if (h.records[k]) delete h.records[k];
-        else h.records[k] = h.goal || 1;
-        S.touch();
+        if ((h.checkMode || 'all') === 'manual') {
+          const cur = S.habitValue(h, k);
+          const v = await promptDialog({
+            title: `记录「${h.name}」`,
+            value: String(cur || ''),
+            placeholder: `完成量（目标 ${h.goal}${h.unit || '次'}）`,
+            okText: '记录'
+          });
+          if (v === null) return;
+          const num = Math.max(0, parseInt(v, 10) || 0);
+          h.records = h.records || {};
+          if (num) h.records[k] = num;
+          else delete h.records[k];
+          S.touch();
+        } else {
+          S.toggleCheckIn(id, new Date(k + 'T00:00:00'));
+        }
         selectedHabit = id;
         ctx.refreshList();
       })
@@ -128,6 +145,33 @@ export function renderHabits(container, ctx) {
     card.addEventListener('mouseenter', () => (card.querySelector('[data-more]').style.opacity = '1'));
     card.addEventListener('mouseleave', () => (card.querySelector('[data-more]').style.opacity = '0'));
   });
+
+  // 月历点格子补记
+  container.querySelectorAll('.habit-cal [data-ts]').forEach((cell) =>
+    cell.addEventListener('click', async () => {
+      if (!cur) return;
+      const date = new Date(+cell.dataset.ts);
+      if ((cur.checkMode || 'all') === 'manual') {
+        const k = dayKey(date);
+        const now = S.habitValue(cur, k);
+        const v = await promptDialog({
+          title: `补记「${cur.name}」${date.getMonth() + 1}月${date.getDate()}日`,
+          value: String(now || ''),
+          placeholder: `完成量（目标 ${cur.goal}${cur.unit || '次'}）`,
+          okText: '记录'
+        });
+        if (v === null) return;
+        const num = Math.max(0, parseInt(v, 10) || 0);
+        cur.records = cur.records || {};
+        if (num) cur.records[k] = num;
+        else delete cur.records[k];
+        S.touch();
+      } else {
+        S.toggleCheckIn(cur.id, date);
+      }
+      ctx.refreshList();
+    })
+  );
 
   container.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => editHabit(null, ctx)));
 }
@@ -153,9 +197,12 @@ function monthCells(h) {
   for (let i = 0; i < startPad; i++) cells.push('<div></div>');
   for (let d = 1; d <= daysInMonth; d++) {
     const dt = new Date(now.getFullYear(), now.getMonth(), d);
-    const on = !!(h.records || {})[dayKey(dt)];
+    const val = S.habitValue(h, dayKey(dt));
+    const on = val > 0;
+    const full = val >= (h.goal || 1);
+    const showNum = on && !full && (h.checkMode === 'auto' || h.checkMode === 'manual');
     const isToday = dt.toDateString() === now.toDateString();
-    cells.push(`<div class="hcell${isToday ? ' today' : ''}"><span class="hn">${d}</span><span class="hdot${on ? ' on' : ''}" style="${on ? `background:${h.color}` : ''}">${on ? icon('check', 11) : ''}</span></div>`);
+    cells.push(`<div class="hcell${isToday ? ' today' : ''}" data-ts="${dt.getTime()}" title="${dayKey(dt)}"><span class="hn">${d}</span><span class="hdot${on ? ' on' : ''}" style="${on ? `background:${full ? h.color : hexToRgba(h.color, 0.35)}` : ''}">${on ? (showNum ? `<i>${val}</i>` : icon('check', 11)) : ''}</span></div>`);
   }
   return cells.join('');
 }
@@ -164,6 +211,7 @@ function editHabit(id, ctx) {
   const h = id ? S.state.habits.find((x) => x.id === id) : null;
   let iconv = h ? h.icon : ICONS[0];
   let color = h ? h.color : PROJECT_COLORS[0];
+  let cmode = h ? h.checkMode || 'all' : 'all';
   const m = modal({
     title: h ? '编辑习惯' : '添加习惯',
     width: 460,
@@ -177,6 +225,24 @@ function editHabit(id, ctx) {
       <div class="row">
         <div class="field" style="flex:1;margin:0"><label>目标</label><input class="input" id="h-goal" type="number" min="1" value="${h ? h.goal : 1}" /></div>
         <div class="field" style="flex:1;margin:0"><label>单位</label><input class="input" id="h-unit" value="${esc(h ? h.unit : '次')}" /></div>
+      </div>
+      <div class="field"><label>打卡时</label>
+        <div class="hmodes" id="h-modes">
+          <button data-m="auto" class="${h && h.checkMode === 'auto' ? 'on' : ''}">
+            <b>自动记录</b><span>每点一次记一个固定量，如喝完一杯水</span></button>
+          <button data-m="manual" class="${h && h.checkMode === 'manual' ? 'on' : ''}">
+            <b>手动记录</b><span>每次输入完成量，如背了几页单词</span></button>
+          <button data-m="all" class="${!h || h.checkMode === 'all' ? 'on' : ''}">
+            <b>完成全部</b><span>点一次直接完成目标，如早睡</span></button>
+        </div>
+      </div>
+      <div class="field"><label>分组</label>
+        <select class="input" id="h-group">
+          <option value="morning" ${h && h.group === 'morning' ? 'selected' : ''}>上午</option>
+          <option value="afternoon" ${h && h.group === 'afternoon' ? 'selected' : ''}>下午</option>
+          <option value="evening" ${h && h.group === 'evening' ? 'selected' : ''}>晚上</option>
+          <option value="anytime" ${!h || !h.group || h.group === 'anytime' ? 'selected' : ''}>其他</option>
+        </select>
       </div>`,
     footer: `<button class="btn" data-cancel>取消</button><button class="btn primary" data-save>保存</button>`
   });
@@ -185,6 +251,12 @@ function editHabit(id, ctx) {
     m.box.querySelectorAll('#h-colors .swatch').forEach((b) => (b.style.borderColor = b.dataset.c === color ? 'var(--text)' : 'transparent'));
   };
   m.box.querySelectorAll('#h-icons .swatch').forEach((b) => b.addEventListener('click', () => { iconv = b.dataset.i; paint(); }));
+  m.box.querySelectorAll('#h-modes button').forEach((b) =>
+    b.addEventListener('click', () => {
+      cmode = b.dataset.m;
+      m.box.querySelectorAll('#h-modes button').forEach((x) => x.classList.toggle('on', x === b));
+    })
+  );
   m.box.querySelectorAll('#h-colors .swatch').forEach((b) => b.addEventListener('click', () => { color = b.dataset.c; paint(); }));
   paint();
   m.box.querySelector('#h-name').focus();
@@ -195,7 +267,9 @@ function editHabit(id, ctx) {
     const patch = {
       name, icon: iconv, color,
       goal: Math.max(1, parseInt(m.box.querySelector('#h-goal').value, 10) || 1),
-      unit: m.box.querySelector('#h-unit').value.trim() || '次'
+      unit: m.box.querySelector('#h-unit').value.trim() || '次',
+      checkMode: cmode,
+      group: m.box.querySelector('#h-group').value
     };
     if (h) S.updateHabit(h.id, patch);
     else {

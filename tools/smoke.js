@@ -127,10 +127,13 @@
     ok('习惯卡片渲染', document.querySelectorAll('.habit-card').length >= 1, document.querySelectorAll('.habit-card').length);
     ok('习惯详情面板', !!document.querySelector('.habit-right .habit-cal'), document.querySelectorAll('.habit-cal .hcell').length);
     const cell = document.querySelector('.habit-card .hd');
-    const recBefore = Object.keys(S.state.habits[0].records || {}).length;
+    const h0 = S.state.habits[0];
+    const k0 = cell.dataset.day;
+    const valBefore = S.habitValue(h0, k0);
     cell.click();
-    await sleep(180);
-    ok('打卡切换', Object.keys(S.state.habits[0].records || {}).length !== recBefore);
+    await sleep(200);
+    ok('月历可补记', document.querySelectorAll('.habit-cal [data-ts]').length >= 28, document.querySelectorAll('.habit-cal [data-ts]').length);
+    ok('打卡切换', S.habitValue(S.state.habits[0], k0) !== valBefore, valBefore + '→' + S.habitValue(S.state.habits[0], k0));
 
     // 统计
     DIDA.setView({ type: 'smart', id: 'stats' });

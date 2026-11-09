@@ -463,6 +463,8 @@ export const S = {
         step: 1,
         unit: '次',
         repeatDays: [0, 1, 2, 3, 4, 5, 6],
+        checkMode: 'all',
+        group: 'anytime',
         records: {},
         createdTime: Date.now(),
         archived: false,
@@ -488,14 +490,40 @@ export const S = {
     this.touch();
   },
 
-  toggleCheckIn(id, date = new Date()) {
+  /* 打卡：按 checkMode 决定怎么记
+     auto  —— 每点一次加一个 step（固定完成量）
+     manual—— 由调用方传入 value（不固定完成量）
+     all   —— 点一次直接完成全部目标
+  */
+  toggleCheckIn(id, date = new Date(), value = null) {
     const h = this.state.habits.find((x) => x.id === id);
-    if (!h) return;
+    if (!h) return null;
     const k = dayKey(date);
     h.records = h.records || {};
-    if (h.records[k]) delete h.records[k];
-    else h.records[k] = h.goal || 1;
+    const mode = h.checkMode || 'all';
+    const goal = h.goal || 1;
+    const cur = h.records[k] || 0;
+
+    if (mode === 'manual' && value != null) {
+      h.records[k] = value;
+      if (!h.records[k]) delete h.records[k];
+    } else if (mode === 'auto') {
+      const next = cur + (h.step || 1);
+      if (next > goal) delete h.records[k];
+      else h.records[k] = next;
+    } else {
+      if (cur) delete h.records[k];
+      else h.records[k] = goal;
+    }
     this.touch();
+    return { value: h.records[k] || 0, goal, done: (h.records[k] || 0) >= goal };
+  },
+
+  /* 当天完成量（兼容只记 true 的旧数据） */
+  habitValue(h, key) {
+    const v = (h.records || {})[key];
+    if (v === true) return h.goal || 1;
+    return v || 0;
   },
 
   habitStreak(h) {
