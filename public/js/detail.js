@@ -36,6 +36,7 @@ export function renderDetail(card, ctx) {
       <span class="spacer"></span>
       <button class="icon-btn" data-prop="priority" title="优先级" style="${t.priority ? `color:${PRIO_COLOR[t.priority]}` : ''}">${icon('flag', 18)}</button>
       <button class="icon-btn" data-act="more" title="更多">${icon('more', 18)}</button>
+      <button class="icon-btn dc-x" data-act="close" title="关闭">${icon('close', 17)}</button>
     </div>
     <div class="dc-body">
       <textarea class="dc-title" rows="1" placeholder="任务标题">${esc(t.title)}</textarea>
@@ -213,6 +214,7 @@ export function renderDetail(card, ctx) {
   };
   applyFont();
   card.querySelector('[data-act="more"]').onclick = (e) => detailMoreMenu(e.currentTarget, t, ctx);
+  card.querySelector('[data-act="close"]').onclick = () => ctx.closeTask();
 }
 
 /* 详情底部「…」的完整菜单（对齐原版） */

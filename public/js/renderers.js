@@ -1,6 +1,6 @@
 // 任务行等可复用片段
 import { icon, checkIcon } from './icons.js';
-import { esc, startOfDay, fmtTime, WEEK_CN } from './util.js';
+import { esc, startOfDay, addDays, fmtTime, WEEK_CN } from './util.js';
 import { S, repeatText } from './store.js';
 
 export function dateLabel(task) {
@@ -84,6 +84,7 @@ export function bindRows(root, ctx, opts = {}) {
   root.querySelectorAll('.task-row').forEach((row) => {
     const id = row.dataset.id;
 
+    // 左键：在右侧面板打开详情；右键：弹出上下文菜单
     row.addEventListener('click', (e) => {
       if (e.target.closest('[data-check]')) return;
       if (e.target.closest('[data-more]')) return;
@@ -104,8 +105,11 @@ export function bindRows(root, ctx, opts = {}) {
       ctx.taskMenu(id, row.querySelector('[data-more]'));
     });
 
+    // 右键：选中该行并弹出上下文菜单（点空白处关闭）
     row.addEventListener('contextmenu', (e) => {
       e.preventDefault();
+      e.stopPropagation();
+      if (ctx.selectedTaskId !== id) ctx.openTask(id);
       ctx.taskMenu(id, { getBoundingClientRect: () => new DOMRect(e.clientX, e.clientY, 0, 0) });
     });
 
@@ -138,31 +142,85 @@ export function bindRows(root, ctx, opts = {}) {
   });
 }
 
+const FLAG_COLOR = { 3: '#e13e39', 2: '#f5a623', 1: '#4772fa' };
+
 export function taskMenuItems(id, ctx) {
   const t = S.task(id);
   if (!t) return [];
   const items = [];
-  items.push({ label: '编辑', icon: 'edit', onClick: () => ctx.openTask(id) });
+  const today = startOfDay();
+  const mk = (n) => addDays(today, n).getTime();
+  const dueDiff = t.dueDate ? Math.round((startOfDay(new Date(t.dueDate)) - today) / 86400000) : null;
+
+  /* 日期：四个快捷图标（今天上午 / 明天 / 下周 / 打开选择器） */
+  items.push({ label2: '日期' });
   items.push({
-    label: t.status === 2 ? '标记未完成' : '标记完成',
-    icon: 'check',
-    onClick: () => {
-      S.toggleTask(id);
-      ctx.refresh();
-    }
+    icons: [
+      { ico: 'sunOutline', title: '今天', active: dueDiff === 0, run: () => { S.updateTask(id, { dueDate: startOfDay().getTime(), allDay: true }); ctx.refresh(); } },
+      { ico: 'sunRise', title: '明天上午', active: dueDiff === 1, run: () => { const d = addDays(today, 1); d.setHours(9, 0, 0, 0); S.updateTask(id, { dueDate: d.getTime(), allDay: false }); ctx.refresh(); } },
+      { ico: 'calendarArrow', title: '下周', active: dueDiff === 7, run: () => { S.updateTask(id, { dueDate: mk(7), allDay: true }); ctx.refresh(); } },
+      { ico: 'calendar', title: '选择日期…', active: false, run: () => ctx.pickDateFor(id) }
+    ]
   });
+
+  /* 优先级：四个旗子色块 */
+  items.push({ label2: '优先级' });
+  items.push({
+    icons: [3, 2, 1, 0].map((p) => ({
+      ico: 'flag',
+      title: p ? ['', '低优先级', '中优先级', '高优先级'][p] : '无优先级',
+      color: p ? FLAG_COLOR[p] : 'var(--text-3)',
+      bg: true,
+      active: (t.priority || 0) === p,
+      run: () => { S.updateTask(id, { priority: p }); ctx.refresh(); }
+    }))
+  });
+
   items.push({ sep: true });
-  items.push({ label: '日期', icon: 'calendar', onClick: () => ctx.pickDateFor(id) });
-  items.push({ label: '优先级', icon: 'flag', onClick: () => ctx.prioMenu(id) });
-  items.push({ label: '移动到清单', icon: 'folder', onClick: () => ctx.moveTaskMenu(id) });
-  if (t.parentId) items.push({ label: '转为独立任务', icon: 'arrowUp', onClick: () => { S.updateTask(id, { parentId: null }); ctx.refresh(); } });
+  items.push({ label: '添加子任务', icon: 'subtask', onClick: () => ctx.openTask(id, { focusSub: true }) });
+  items.push({
+    label: t.pinnedTime ? '取消置顶' : '置顶',
+    icon: 'pinUp',
+    onClick: () => { S.updateTask(id, { pinnedTime: t.pinnedTime ? null : Date.now() }); ctx.refresh(); }
+  });
+  items.push({
+    label: '放弃',
+    icon: 'abandon',
+    onClick: () => { S.updateTask(id, { status: 2, abandoned: true, completedTime: Date.now() }); ctx.refresh(); }
+  });
+  items.push({ label: '移动到', icon: 'moveTo', sub: (a) => S.projects().map((p) => ({
+    label: p.name, icon: 'folder', checked: p.id === t.projectId,
+    onClick: () => { S.moveToProject(id, p.id); ctx.refresh(); }
+  })), onClick: null });
+  items.push({ label: '标签', icon: 'tag', sub: (a) => ctx.tagMenuItems(id), onClick: null });
+
   items.push({ sep: true });
-  items.push({ label: '复制任务', icon: 'note', onClick: () => ctx.duplicateTask(id) });
+  items.push({
+    label: '开始专注',
+    icon: 'focus',
+    sub: () => [
+      { label: '番茄计时 25 分钟', icon: 'timer', onClick: () => ctx.startFocus(id, 25) },
+      { label: '番茄计时 45 分钟', icon: 'timer', onClick: () => ctx.startFocus(id, 45) },
+      { label: '正计时', icon: 'play', onClick: () => ctx.startFocus(id, 0) }
+    ],
+    onClick: null
+  });
+
+  items.push({ sep: true });
+  items.push({ label: '创建副本', icon: 'note', onClick: () => ctx.duplicateTask(id) });
+  items.push({ label: '复制链接', icon: 'link2', onClick: () => ctx.copyLink(id) });
+
+  items.push({ sep: true });
+  items.push({ label: '打开便签', icon: 'sticky', onClick: () => ctx.openSticky(id) });
+  items.push({ label: '转换为笔记', icon: 'noteTo', onClick: () => ctx.convertToNote(id) });
+
   if (t.deleted) {
+    items.push({ sep: true });
     items.push({ label: '恢复', icon: 'reset', onClick: () => { S.restoreTask(id); ctx.refresh(); } });
-    items.push({ label: '彻底删除', icon: 'trash', danger: true, onClick: () => ctx.purgeTask(id) });
+    items.push({ label: '永久删除', icon: 'trash', danger: true, onClick: () => ctx.purgeTask(id) });
   } else {
-    items.push({ label: '删除', icon: 'trash', danger: true, onClick: () => { S.removeTask(id); ctx.refresh(); } });
+    items.push({ sep: true });
+    items.push({ label: '删除', icon: 'trash', danger: true, onClick: () => { S.removeTask(id); if (ctx.selectedTaskId === id) ctx.closeTask(); ctx.refresh(); } });
   }
   return items;
 }

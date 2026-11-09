@@ -49,7 +49,28 @@
     const card = document.getElementById('detail-card');
     ok('详情浮层出现', !card.classList.contains('hidden') && !!card.querySelector('.dc-title'));
     const cr = card.getBoundingClientRect();
-    ok('详情为弹窗浮层', cr.width > 380 && cr.height > 200 && cr.left > 0 && cr.top > 0, Math.round(cr.width) + 'x' + Math.round(cr.height) + '@' + Math.round(cr.left) + ',' + Math.round(cr.top));
+    // 左键：详情固定停在窗口右侧（侧边栏常驻）
+    ok(
+      '左键在右侧打开详情',
+      cr.width > 300 && cr.right >= window.innerWidth - 4 && !card.classList.contains('popover'),
+      Math.round(cr.width) + 'x' + Math.round(cr.height) + ' right=' + Math.round(cr.right) + '/' + window.innerWidth
+    );
+    // 右键：弹出上下文菜单
+    const row0 = document.querySelector('.task-row');
+    const rb = row0.getBoundingClientRect();
+    row0.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: rb.left + 180, clientY: rb.top + 14 }));
+    await sleep(180);
+    ok('右键弹出上下文菜单', document.querySelectorAll('.menu').length === 1, document.querySelectorAll('.menu').length);
+    ok('右键菜单含日期图标组', document.querySelectorAll('.menu .menu-icons').length === 2, document.querySelectorAll('.menu .menu-icons').length);
+    ok('右键菜单含 11 个条目', document.querySelectorAll('.menu .menu-item').length === 11, document.querySelectorAll('.menu .menu-item').length);
+    const subItem = [...document.querySelectorAll('.menu .menu-item')].find((x) => x.textContent.includes('移动到'));
+    ok('右键菜单有二级入口', !!subItem && !!subItem.querySelector('.m-arrow'));
+    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    await sleep(120);
+    ok('点空白关闭右键菜单', document.querySelectorAll('.menu').length === 0, document.querySelectorAll('.menu').length);
+    DIDA.openTask(t0.id);
+    await sleep(150);
+
     const ta = card.querySelector('.dc-title');
     ta.value = '改过的标题';
     ta.dispatchEvent(new Event('input', { bubbles: true }));

@@ -513,3 +513,28 @@ function finish(ctx, skipped) {
   save();
   ctx.refreshList();
 }
+
+/* 从任务右键菜单「开始专注」进入：绑定任务并开始计时 */
+export function startFocusOn(taskId, minutes) {
+  load();
+  P.taskId = taskId;
+  P.habitId = null;
+  P.kind = minutes > 0 ? 'pomodoro' : 'stopwatch';
+  P.running = true;
+  P.startedAt = Date.now();
+  P.note = '';
+  if (P.kind === 'pomodoro') {
+    P.total = minutes * 60;
+    P.remaining = P.total;
+  } else {
+    P.total = 0;
+    P.elapsed = 0;
+  }
+  save();
+  toast(minutes > 0 ? `开始专注 ${minutes} 分钟` : '开始正计时', 'play');
+}
+
+export function pomoIsRunning() {
+  load();
+  return P.running;
+}

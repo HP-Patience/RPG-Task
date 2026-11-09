@@ -10,7 +10,7 @@ import { renderList, collectTasks } from './views/list.js';
 import { renderKanban } from './views/kanban.js';
 import { renderCalendar } from './views/calendar.js';
 import { renderMatrix, openMatrixSettings } from './views/matrix.js';
-import { renderPomodoro } from './views/pomodoro.js';
+import { renderPomodoro, startFocusOn } from './views/pomodoro.js';
 import { renderHabits } from './views/habits.js';
 import { renderTimeline } from './views/timeline.js';
 import { renderStats } from './views/stats.js';
@@ -104,7 +104,12 @@ const ctx = {
   moveTaskMenu: (id) => openMoveMenu(id),
   pickDateFor: (id) => openQuickDate(id),
   duplicateTask: (id) => duplicateTask(id),
-  purgeTask: (id) => purgeTask(id)
+  purgeTask: (id) => purgeTask(id),
+  tagMenuItems: (id) => tagMenuItems(id),
+  startFocus: (id, minutes) => startFocus(id, minutes),
+  copyLink: (id) => copyLink(id),
+  openSticky: (id) => openSticky(id),
+  convertToNote: (id) => convertToNote(id)
 };
 
 /* -------------------------------- 主题 -------------------------------- */
@@ -493,7 +498,7 @@ function openDisplaySettings() {
       </div>
       <div class="ds-card">
         <div class="ds-card-title">任务详情样式</div>
-        <div class="ds-card-sub">当窗口宽度不足时，任务详情将根据你的选择显示。</div>
+        <div class="ds-card-sub">左键点击任务时，详情会出现在窗口右侧；窗口宽度不足 1180px 时自动改为弹窗显示。</div>
         <div class="ds-styles" id="ds-styles">
           <button data-s="sidebar" class="${S.settings.detailStyle !== 'popover' ? 'on' : ''}">
             <div class="ds-thumb sidebar">
@@ -605,9 +610,11 @@ function isPopover() {
 function positionDetail() {
   if (!selectedTaskId || detailEl.classList.contains('hidden')) return;
   if (!isPopover()) {
+    // 侧边栏模式：由 flex 布局常驻右侧，不参与绝对定位
     detailEl.style.left = '';
     detailEl.style.top = '';
     detailEl.style.width = '';
+    detailEl.style.maxHeight = '';
     return;
   }
   const row = contentEl.querySelector(
@@ -637,8 +644,9 @@ function positionDetail() {
 }
 
 function openTask(id, opts = {}) {
+  const same = selectedTaskId === id;
   selectedTaskId = id;
-  mdPreview = true;
+  if (!same) mdPreview = true;
   detailEl.classList.toggle('popover', isPopover());
   renderDetail(detailEl, ctx);
   positionDetail();
@@ -650,6 +658,9 @@ function openTask(id, opts = {}) {
       const ta = detailEl.querySelector('.dc-title');
       if (ta) { ta.focus(); ta.select(); }
     }, 40);
+  }
+  if (opts.focusSub) {
+    setTimeout(() => detailEl.querySelector('[data-subadd]')?.focus(), 40);
   }
 }
 
@@ -709,6 +720,105 @@ async function purgeTask(id) {
     if (selectedTaskId === id) closeTask();
     refreshAll();
   }
+}
+
+/* ---------------------------- 右键菜单支撑 ---------------------------- */
+/* 标签二级菜单：已有标签勾选 + 新建 */
+function tagMenuItems(id) {
+  const t = S.task(id);
+  if (!t) return [];
+  const names = S.tagNames();
+  const cur = t.tags || [];
+  const list = names.map((n) => ({
+    label: '#' + n,
+    icon: 'tag',
+    checked: cur.includes(n),
+    onClick: () => {
+      const next = cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n];
+      S.updateTask(id, { tags: next });
+      refreshAll();
+    }
+  }));
+  list.push({ sep: true });
+  list.push({
+    label: '新建标签…',
+    icon: 'plus',
+    onClick: async () => {
+      const v = await promptDialog({ title: '新建标签', placeholder: '标签名', okText: '添加' });
+      if (!v) return;
+      S.updateTask(id, { tags: [...cur.filter((x) => x !== v), v] });
+      refreshAll();
+    }
+  });
+  return list;
+}
+
+function startFocus(id, minutes) {
+  const t = S.task(id);
+  if (!t) return;
+  startFocusOn(id, minutes);
+  setView({ type: 'smart', id: 'pomodoro' });
+  refreshAll();
+}
+
+async function copyLink(id) {
+  const t = S.task(id);
+  if (!t) return;
+  const text = `dida://task/${t.id}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('任务链接已复制');
+  } catch (_) {
+    toast(text, 'info', 3000);
+  }
+}
+
+function openSticky(id) {
+  const t = S.task(id);
+  if (!t) return;
+  modal({
+    title: '便签',
+    width: 380,
+    className: 'sticky-modal',
+    body: `<textarea class="input sticky-area" rows="8" placeholder="随手记点什么…">${esc(t.content || '')}</textarea>
+      <div class="sticky-hint">便签内容与任务备注同步保存。</div>`,
+    footer: `<button class="btn" data-close2>关闭</button><button class="btn primary" data-save>保存</button>`,
+    onMount: (box, close) => {
+      const ta = box.querySelector('.sticky-area');
+      ta.focus();
+      box.querySelector('[data-close2]').onclick = close;
+      box.querySelector('[data-save]').onclick = () => {
+        S.updateTask(id, { content: ta.value });
+        close();
+        refreshAll();
+        toast('便签已保存');
+      };
+    }
+  });
+}
+
+function convertToNote(id) {
+  const t = S.task(id);
+  if (!t) return;
+  modal({
+    title: '转换为笔记',
+    width: 480,
+    body: `<div class="note-prev">
+        <div class="np-title">${esc(t.title || '未命名')}</div>
+        <div class="np-body">${esc((t.content || '').trim() || '（无备注内容）')}</div>
+      </div>
+      <div class="sticky-hint">本地版没有独立的笔记模块，转换后会把这个任务归档到清单末尾的「笔记」里。要继续吗？</div>`,
+    footer: `<button class="btn" data-cancel>取消</button><button class="btn primary" data-ok>转换</button>`,
+    onMount: (box, close) => {
+      box.querySelector('[data-cancel]').onclick = close;
+      box.querySelector('[data-ok]').onclick = () => {
+        S.updateTask(id, { status: 2, completedTime: Date.now(), isNote: true });
+        close();
+        refreshAll();
+        toast('已转换为笔记');
+      };
+    }
+  });
 }
 
 /* ------------------------------ 快速添加 ------------------------------ */
@@ -1332,6 +1442,14 @@ async function boot() {
     if (e.target.closest('.task-row, .kb-card, .mx-task, .tl-row, .cal-task')) return;
     closeTask();
   });
+  // 窗口宽度不足时，详情自动从侧边栏切换为弹窗（原版「显示设置」里的说明）
+  const NARROW = 1180;
+  const syncDetailStyle = () => {
+    const narrow = window.innerWidth < NARROW;
+    detailEl.classList.toggle('popover', narrow || isPopover());
+    if (selectedTaskId) positionDetail();
+  };
+  window.addEventListener('resize', () => { syncDetailStyle(); positionDetail(); });
   window.addEventListener('resize', () => positionDetail());
   contentEl.addEventListener('scroll', () => positionDetail());
 

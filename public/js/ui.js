@@ -19,7 +19,9 @@ export function toast(msg, ico = 'check', ms = 2200) {
 
 /* -------------------------------- 菜单 -------------------------------- */
 let openMenuEl = null;
+let openSubEl = null;
 export function closeMenu() {
+  if (openSubEl) { openSubEl.remove(); openSubEl = null; }
   if (openMenuEl) {
     openMenuEl.remove();
     openMenuEl = null;
@@ -48,7 +50,8 @@ export function menu(anchor, items, opts = {}) {
       const row = document.createElement('div');
       row.className = 'menu-icons';
       row.innerHTML = it.icons
-        .map((b) => `<button class="${b.active ? 'on' : ''}" title="${esc(b.title || '')}" data-i="${it.icons.indexOf(b)}">${icon(b.ico, 19)}</button>`)
+        .map((b, i) => `<button class="${b.active ? 'on' : ''}${b.bg ? ' soft' : ''}" title="${esc(b.title || '')}"
+          data-i="${i}" style="${b.color ? `color:${b.color}` : ''}">${icon(b.ico, b.size || 19, b.fill ? 'fill' : '')}</button>`)
         .join('');
       row.querySelectorAll('button').forEach((btn, i) =>
         btn.addEventListener('click', (e) => {
@@ -73,9 +76,15 @@ export function menu(anchor, items, opts = {}) {
     }`;
     row.addEventListener('click', (e) => {
       e.stopPropagation();
-      // 二级菜单：不移除父菜单，贴着右侧再开一层
+      // 二级菜单：贴着右侧再开一层
       if (it.sub) {
-        it.onClick(row);
+        const list = typeof it.sub === 'function' ? it.sub(row) : it.sub;
+        if (!list || !list.length) {
+          toast('暂无可选项', 'info');
+          return;
+        }
+        const rr = row.getBoundingClientRect();
+        subMenu(rr, list);
         return;
       }
       closeMenu();
@@ -103,7 +112,50 @@ export function menu(anchor, items, opts = {}) {
   return box;
 }
 
+/* 二级菜单：独立一层，贴在被点击项的右侧 */
+function subMenu(rect, items) {
+  if (openSubEl) { openSubEl.remove(); openSubEl = null; }
+  const box = document.createElement('div');
+  box.className = 'menu';
+  for (const it of items) {
+    if (!it) continue;
+    if (it.sep) {
+      box.appendChild(Object.assign(document.createElement('div'), { className: 'menu-sep' }));
+      continue;
+    }
+    const row = document.createElement('div');
+    row.className = 'menu-item' + (it.danger ? ' danger' : '');
+    row.innerHTML = `${it.icon ? icon(it.icon, 16) : '<span style="width:16px"></span>'}<span>${esc(it.label)}</span>${
+      it.checked ? `<span class="m-check">${icon('check', 15)}</span>` : ''
+    }`;
+    row.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeAllMenus();
+      it.onClick && it.onClick();
+    });
+    box.appendChild(row);
+  }
+  document.body.appendChild(box);
+  openSubEl = box;
+  const bw = box.offsetWidth;
+  const bh = box.offsetHeight;
+  let left = rect.right + 2;
+  let top = rect.top - 5;
+  if (left + bw > window.innerWidth - 8) left = rect.left - bw - 2;
+  if (left < 8) left = 8;
+  if (top + bh > window.innerHeight - 8) top = Math.max(8, window.innerHeight - bh - 8);
+  box.style.left = left + 'px';
+  box.style.top = top + 'px';
+}
+
+function closeAllMenus() {
+  if (openSubEl) { openSubEl.remove(); openSubEl = null; }
+  closeMenu();
+}
+
 document.addEventListener('mousedown', (e) => {
+  if (openSubEl && openSubEl.contains(e.target)) return;
+  if (openSubEl) { openSubEl.remove(); openSubEl = null; }
   if (openMenuEl && !openMenuEl.contains(e.target)) closeMenu();
 });
 window.addEventListener('resize', closeMenu);

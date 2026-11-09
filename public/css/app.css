@@ -306,13 +306,14 @@ body[data-theme="dark"] .p-ico { color: #c0c0c0; }
 
 /* ------------------------------- 详情浮层卡片 ---------------------------- */
 .detail-card {
-  width: 415px; flex: none;
-  background: var(--detail-bg);
+  width: 420px; flex: none;
+  background: var(--card);
   border-left: 1px solid var(--border);
   display: flex; flex-direction: column;
-  min-height: 0; overflow: hidden;
+  min-height: 0; height: 100%; overflow: hidden;
   animation: cardIn 0.16s var(--ease);
 }
+.detail-card.hidden { display: none; }
 /* 弹窗模式：浮层覆盖在列表上 */
 .detail-card.popover {
   position: fixed; width: 430px; height: auto;
@@ -390,7 +391,7 @@ body[data-theme="dark"] .p-ico { color: #c0c0c0; }
 
 /* --------------------------------- 菜单 --------------------------------- */
 .menu {
-  position: fixed; min-width: 190px; max-width: 320px;
+  position: fixed; min-width: 212px; max-width: 320px;
   background: var(--card); border: 1px solid var(--border);
   border-radius: 12px; box-shadow: var(--shadow);
   padding: 6px; z-index: 200; animation: pop 0.12s var(--ease);
@@ -813,25 +814,42 @@ body[data-theme="dark"] .p-ico { color: #c0c0c0; }
 .ds-styles { display: flex; gap: 34px; justify-content: center; }
 .ds-styles > button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .ds-thumb {
-  width: 190px; height: 128px; border-radius: 8px; background: var(--card);
-  border: 1px solid transparent; position: relative; overflow: hidden; padding: 10px;
+  width: 190px; height: 122px; border-radius: 9px; background: var(--card);
+  border: 1px solid var(--border); position: relative; overflow: hidden; padding: 8px;
   display: flex; gap: 4px;
 }
-.ds-styles > button.on .ds-thumb { border-color: var(--accent); }
+.ds-styles > button.on .ds-thumb { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .ds-thumb .th-rail { width: 12px; border-radius: 3px; background: var(--bg-input); flex: none; }
-.ds-thumb .th-list { flex: 1; border-radius: 3px; background: var(--bg-input); }
-.ds-thumb .th-side { width: 52px; border-radius: 3px; background: var(--bg-sel); }
-.ds-thumb .th-pop {
-  position: absolute; left: 42%; top: 26px; width: 88px; height: 68px;
-  border-radius: 5px; background: var(--bg-sel); box-shadow: 0 4px 12px rgba(0,0,0,.14);
-  border: 1px solid var(--border);
+.ds-thumb .th-list { flex: 1; border-radius: 3px; background: var(--bg-input); position: relative; }
+.ds-thumb .th-list::before,
+.ds-thumb .th-list::after {
+  content: ''; position: absolute; left: 8px; right: 8px; height: 7px; border-radius: 2px;
+  background: var(--border-strong); opacity: .35;
 }
+.ds-thumb .th-list::before { top: 12px; }
+.ds-thumb .th-list::after { top: 26px; }
+.ds-thumb .th-side { width: 54px; border-radius: 4px; background: var(--bg-sel); border: 1px solid var(--border-strong); }
+.ds-thumb .th-pop {
+  position: absolute; left: 46%; top: 26px; width: 92px; height: 74px;
+  border-radius: 6px; background: var(--bg-sel);
+  ease: none; transform: none;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+.ds-thumb .th-pop::before,
+.ds-thumb .th-pop::after {
+  content: ''; position: absolute; left: 9px; right: 9px; height: 6px; border-radius: 2px;
+  background: var(--border-strong); opacity: .4;
+}
+.ds-thumb .th-pop::before { top: 26px; }
+.ds-thumb .th-pop::after { top: 40px; }
 .ds-name { font-size: 13px; color: var(--text-2); }
 .ds-styles > button.on .ds-name { color: var(--text); }
 .ds-check {
-  position: absolute; right: 52px; bottom: 44px;
-  width: 19px; height: 19px; border-radius: 50%; background: var(--accent); color: #fff;
+  position: absolute; right: 6px; top: 6px;
+  width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff;
   display: none; align-items: center; justify-content: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,.2);
 }
 .ds-styles > button.on .ds-check { display: flex; }
 .display-modal .modal-foot { display: none; }
@@ -1050,3 +1068,30 @@ body[data-theme="dark"] .p-ico { color: #c0c0c0; }
 .hmodes span { font-size: 11.5px; color: var(--text-3); line-height: 17px; }
 .hd.full { color: #fff; }
 .habit-cal .hcell .hdot i { font-style: normal; font-size: 10px; font-weight: 600; color: #fff; }
+
+/* ---------------------------- 任务右键菜单 ---------------------------- */
+.menu-icons { display: flex; gap: 4px; padding: 2px 6px 8px; }
+.menu-icons button {
+  width: 38px; height: 32px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-2);
+}
+.menu-icons button:hover { background: var(--bg-hover); }
+.menu-icons button.on { color: var(--accent); }
+.menu-icons button.soft.on { background: var(--bg-sel); }
+.menu-icons button svg { display: block; }
+.menu-label { font-size: 12px; color: var(--text-3); padding: 5px 9px 2px; }
+.menu .menu-item { height: 33px; font-size: 13.5px; gap: 9px; padding: 0 9px; }
+.menu .menu-item svg { flex: none; color: var(--text-2); }
+.menu .menu-item.danger svg { color: inherit; }
+.menu-sep { margin: 5px 6px; }
+
+/* 便签 / 笔记弹窗 */
+.sticky-area { width: 100%; resize: vertical; min-height: 150px; line-height: 21px; }
+.sticky-hint { font-size: 11.5px; color: var(--text-3); margin-top: 8px; line-height: 18px; }
+.note-prev { background: var(--bg-input); border-radius: 9px; padding: 14px 16px; margin-bottom: 10px; }
+.np-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.np-body { font-size: 12.5px; color: var(--text-2); line-height: 20px; white-space: pre-wrap; max-height: 160px; overflow: auto; }
+/* 关闭按钮只在弹窗模式下出现（侧边栏常驻不显示） */
+.dc-x { display: none; }
+.detail-card.popover .dc-x { display: inline-flex; }
