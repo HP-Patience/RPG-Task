@@ -503,12 +503,12 @@ body[data-theme="dark"] .p-ico { color: #c0c0c0; }
 
 /* --------------------------------- 四象限 ------------------------------- */
 .matrix { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; height: 100%; min-height: 0; }
-.mx-quad { padding: 12px 20px; overflow-y: auto; display: flex; flex-direction: column; border-left: 1px solid var(--border); border-top: 1px solid var(--border); }
+.mx-quad { padding: 12px 20px; overflow-y: auto; display: flex; flex-direction: column; border-left: 1px solid var(--border); border-top: 1px solid var(--border); min-height: 0; }
 .mx-quad:nth-child(1) { border-left: 0; border-top: 0; }
 .mx-quad:nth-child(2) { border-top: 0; }
 .mx-quad:nth-child(3) { border-left: 0; }
 .mx-quad.drop { background: var(--accent-soft); }
-.mx-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.mx-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex: none; min-height: 26px; }
 .mx-dot { width: 8px; height: 8px; border-radius: 50%; }
 .mx-head .mx-title { font-size: 14px; font-weight: 600; }
 .mx-head .cnt { margin-left: 2px; font-size: 13px; color: var(--text-3); }
@@ -1019,3 +1019,20 @@ body[data-theme="dark"] .p-ico { color: #c0c0c0; }
   font-family: var(--font); font-size: 11.5px; color: var(--text-2);
   border: 1px solid var(--border); border-radius: 5px; padding: 2px 7px; background: var(--bg);
 }
+
+/* ------------------------------ 四象限设置 ------------------------------ */
+.mx-empty { font-size: 12px; color: var(--text-3); padding: 18px 4px; }
+.mx-set .ms-label { font-size: 13px; color: var(--text-2); margin-bottom: 10px; }
+.ms-opt {
+  display: block; width: 100%; text-align: left; padding: 14px 16px; margin-bottom: 10px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
+}
+.ms-opt:hover { border-color: var(--border-strong); }
+.ms-opt.on { border-color: var(--accent); }
+.ms-h { display: flex; align-items: center; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+.ms-radio {
+  margin-left: auto; width: 16px; height: 16px; border-radius: 50%;
+  border: 1.5px solid var(--border-strong); flex: none;
+}
+.ms-opt.on .ms-radio { border-color: var(--accent); box-shadow: inset 0 0 0 3.5px var(--bg), inset 0 0 0 9px var(--accent); }
+.ms-d { font-size: 12.5px; color: var(--text-3); line-height: 19px; }

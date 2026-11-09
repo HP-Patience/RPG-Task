@@ -28,6 +28,12 @@
     }
 
     // 完成
+    if (!S.todayTasks().length) {
+      S.addTask({ title: '测试任务', projectId: S.inboxId(), dueDate: Date.now(), allDay: true });
+      S.touch();
+      DIDA.refreshAll();
+      await sleep(150);
+    }
     const before = S.tasks().length;
     const t0 = S.todayTasks()[0];
     S.toggleTask(t0.id);

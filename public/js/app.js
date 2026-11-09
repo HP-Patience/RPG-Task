@@ -9,7 +9,7 @@ import { parseQuickAdd, describeParse } from './nlp.js';
 import { renderList, collectTasks } from './views/list.js';
 import { renderKanban } from './views/kanban.js';
 import { renderCalendar } from './views/calendar.js';
-import { renderMatrix } from './views/matrix.js';
+import { renderMatrix, openMatrixSettings } from './views/matrix.js';
 import { renderPomodoro } from './views/pomodoro.js';
 import { renderHabits } from './views/habits.js';
 import { renderTimeline } from './views/timeline.js';
@@ -331,7 +331,9 @@ function renderTopbar() {
   } else if (view.id === 'countdown') {
     actions.push(`<button class="icon-btn" data-act="add-cd" title="新建倒数日">${icon('plus', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="more" title="更多">${icon('more', 20)}</button>`);
-  } else if (view.id === 'calendar' || view.id === 'matrix' || view.id === 'habits' || view.id === 'stats') {
+  } else if (view.id === 'matrix') {
+    actions.push(`<button class="icon-btn" data-act="more" title="更多">${icon('more', 20)}</button>`);
+  } else if (view.id === 'calendar' || view.id === 'habits' || view.id === 'stats') {
     actions.push(`<button class="icon-btn" data-act="add-here" title="新建">${icon('plus', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="more" title="更多">${icon('more', 20)}</button>`);
   } else {
@@ -341,7 +343,10 @@ function renderTopbar() {
 
   topActions.querySelector('[data-act="display"]')?.addEventListener('click', () => openDisplaySettings());
   topActions.querySelector('[data-act="sort"]')?.addEventListener('click', (e) => openSortMenu(e.currentTarget));
-  topActions.querySelector('[data-act="more"]')?.addEventListener('click', (e) => openViewMenu(e.currentTarget));
+  topActions.querySelector('[data-act="more"]')?.addEventListener('click', (e) => {
+    if (view.type === 'smart' && view.id === 'matrix') return openMatrixSettings(ctx);
+    openViewMenu(e.currentTarget);
+  });
   topActions.querySelector('[data-act="add-cd"]')?.addEventListener('click', () => addCountdown(ctx));
   topActions.querySelector('[data-act="add-here"]')?.addEventListener('click', () => {
     const t = S.addTask({ title: '', projectId: view.type === 'project' ? view.id : S.inboxId(), dueDate: startOfDay().getTime(), draft: true });
@@ -417,6 +422,9 @@ function openViewMenu(anchor) {
     items.push({ label: '显示设置', icon: 'settings', onClick: () => openDisplaySettings() });
     items.push({ label: '打印', icon: 'printer', hint: '打印标题和内容', onClick: () => window.print() });
     items.push({ sep: true });
+  }
+  if (view.type === 'smart' && view.id === 'matrix') {
+    items.push({ label: '四象限设置', icon: 'settings', onClick: () => openMatrixSettings(ctx) });
   }
   if (view.type === 'project') {
     const p = S.project(view.id);
