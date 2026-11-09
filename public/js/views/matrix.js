@@ -3,6 +3,7 @@ import { icon, checkIcon } from '../icons.js';
 import { S } from '../store.js';
 import { esc } from '../util.js';
 import { dateLabel } from '../renderers.js';
+import { menu } from '../ui.js';
 
 const QUADS = [
   { key: 3, cls: 'q1', title: '重要且紧急', sub: '立即去做', color: 'var(--p1)' },
@@ -23,9 +24,11 @@ export function renderMatrix(container, ctx) {
       (q) => `<div class="mx-quad ${q.cls}" data-q="${q.key}">
         <div class="mx-head">
           <span class="mx-dot" style="background:${q.color}"></span>
-          <span class="mx-title">${q.title}</span>
-          <span class="mx-sub">${q.sub}</span>
+          <span class="mx-title" style="color:${q.color}">${q.title}</span>
           <span class="cnt">${tasks.filter((t) => (t.priority || 0) === q.key).length}</span>
+          <span class="spacer"></span>
+          <button class="icon-btn" data-qadd="${q.key}" style="width:26px;height:26px">${icon('plus', 16)}</button>
+          <button class="icon-btn" data-qmore="${q.key}" style="width:26px;height:26px">${icon('more', 16)}</button>
         </div>
         <div class="mx-list">
           ${tasks
@@ -57,6 +60,38 @@ export function renderMatrix(container, ctx) {
     node.addEventListener('dragend', () => node.classList.remove('dragging'));
   });
 
+  container.querySelectorAll('[data-qadd]').forEach((b) =>
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const t = S.addTask({ title: '', projectId: ctx.view.type === 'project' ? ctx.view.id : S.inboxId(), priority: +b.dataset.qadd });
+      ctx.refreshAll();
+      ctx.openTask(t.id, { focusTitle: true });
+    })
+  );
+  container.querySelectorAll('[data-qmore]').forEach((b) =>
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const q = +b.dataset.qmore;
+      menu(b, [
+        {
+          label: '在此象限新建任务', icon: 'plus',
+          onClick: () => {
+            const t = S.addTask({ title: '', projectId: ctx.view.type === 'project' ? ctx.view.id : S.inboxId(), priority: q });
+            ctx.refreshAll();
+            ctx.openTask(t.id, { focusTitle: true });
+          }
+        },
+        {
+          label: '清除此象限已完成', icon: 'trash', danger: true,
+          onClick: () => {
+            S.state.tasks = S.state.tasks.filter((t) => !(t.status === 2 && (t.priority || 0) === q));
+            S.touch();
+            ctx.refreshAll();
+          }
+        }
+      ]);
+    })
+  );
   container.querySelectorAll('.mx-quad').forEach((q) => {
     q.addEventListener('dragover', (e) => {
       e.preventDefault();

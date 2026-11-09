@@ -3,53 +3,44 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>滴答清单 · 个人版</title>
+<title>滴答清单</title>
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="stylesheet" href="css/app.css" />
 </head>
 <body data-theme="light">
   <div id="app">
-    <aside id="sidebar">
-      <div class="sb-head">
-        <div class="sb-user">
-          <div class="avatar" id="avatar">我</div>
-          <div class="sb-username" id="sb-username">我</div>
-        </div>
-        <div class="sb-head-actions">
-          <button class="icon-btn" data-act="search" title="搜索（Ctrl+F）"></button>
-          <button class="icon-btn" data-act="collapse" title="收起侧栏"></button>
-        </div>
-      </div>
-      <nav class="sb-scroll" id="sb-nav"></nav>
-      <div class="sb-foot">
-        <button class="sb-foot-btn" data-act="theme" title="切换主题"></button>
-        <button class="sb-foot-btn" data-act="settings" title="设置"></button>
-        <span class="sb-foot-spacer"></span>
-        <button class="sb-foot-btn" data-act="about" title="关于"></button>
-      </div>
+    <nav id="rail">
+      <div class="rail-top" id="rail-top"></div>
+      <div class="rail-main" id="rail-main"></div>
+      <div class="rail-foot" id="rail-foot"></div>
+    </nav>
+
+    <aside id="panel">
+      <div class="panel-scroll" id="panel-nav"></div>
+      <div class="panel-foot" id="panel-foot"></div>
     </aside>
 
     <main id="main">
       <header id="topbar">
         <div class="tb-title">
-          <span class="tb-icon" id="tb-icon"></span>
           <h1 id="tb-name">今天</h1>
           <span class="tb-count" id="tb-count"></span>
         </div>
         <div class="tb-actions" id="tb-actions"></div>
       </header>
+      <div id="addbar-wrap">
+        <div class="addbar" id="addbar">
+          <span class="qa-plus"></span>
+          <input id="qa-input" type="text" autocomplete="off" spellcheck="false" placeholder="添加任务" />
+          <div class="qa-hint" id="qa-hint"></div>
+        </div>
+      </div>
       <div id="content"></div>
-      <footer id="quickadd" class="quickadd">
-        <span class="qa-plus"></span>
-        <input id="qa-input" type="text" autocomplete="off" spellcheck="false" placeholder="添加任务，按 Enter 保存" />
-        <div class="qa-hint" id="qa-hint"></div>
-      </footer>
     </main>
-
-    <aside id="detail" class="detail hidden"></aside>
   </div>
 
+  <div id="detail-card" class="detail-card hidden"></div>
   <div id="overlay" class="overlay hidden"></div>
   <div id="modal-root"></div>
   <div id="toast-root" class="toast-root"></div>

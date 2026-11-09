@@ -29,16 +29,15 @@ export function dateLabel(task) {
 
 export function metaHtml(task, opts = {}) {
   const bits = [];
-  if (task.pinnedTime) bits.push(`<span class="meta-chip">${icon('star', 12)}</span>`);
-  if (task.repeat) bits.push(`<span class="meta-chip">${icon('repeat', 12)}</span>`);
-  if (task.content && task.content.trim()) bits.push(`<span class="meta-chip">${icon('note', 12)}</span>`);
-  if (task.reminders && task.reminders.length) bits.push(`<span class="meta-chip">${icon('bell', 12)}</span>`);
+  if (task.pinnedTime) bits.push(`<span class="meta-chip">${icon('star', 13)}</span>`);
+  if (task.repeat) bits.push(`<span class="meta-chip">${icon('repeat', 13)}</span>`);
   const dl = dateLabel(task);
-  if (dl) bits.push(`<span class="meta-chip ${dl.cls}">${icon('clock', 12)}${esc(dl.text)}</span>`);
-  if (!opts.hideTags) {
-    for (const g of (task.tags || []).slice(0, 3)) bits.push(`<span class="tag-chip">#${esc(g)}</span>`);
-    if ((task.tags || []).length > 3) bits.push(`<span class="tag-chip">+${task.tags.length - 3}</span>`);
+  if (dl) bits.push(`<span class="meta-chip ${dl.cls}">${esc(dl.text)}</span>`);
+  if (opts.showList) {
+    const proj = S.project(task.projectId);
+    if (proj) bits.push(`<span class="meta-chip">${esc(String(proj.name).replace(/^\p{Extended_Pictographic}[\uFE0F]?\s*/u, ''))}</span>`);
   }
+  if (task.content && task.content.trim()) bits.push(`<span class="meta-chip">${icon('note', 13)}</span>`);
   if (task.priority) bits.push(`<span class="prio-flag p${task.priority}">${icon('flag', 13)}</span>`);
   return bits.join('');
 }

@@ -46,6 +46,17 @@ const P = {
   cornerDown: '<path d="M5 5v6a3 3 0 0 0 3 3h11M15 10l4 4-4 4"/>',
   expand: '<path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/>',
   collapse: '<path d="M9 4v3.5A1.5 1.5 0 0 1 7.5 9H4M20 9h-3.5A1.5 1.5 0 0 1 15 7.5V4M15 20v-3.5a1.5 1.5 0 0 1 1.5-1.5H20M4 15h3.5A1.5 1.5 0 0 1 9 16.5V20"/>',
+  bulb: '<path d="M9.5 17.5h5M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.4.9 1 .9 1.7v1h5.4v-1c0-.7.3-1.3.9-1.7A6 6 0 0 0 12 3Z"/>',
+  crown: '<path d="M4 8.5 7 12l5-5 5 5 3-3.5V17a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17z" fill="currentColor" stroke="none"/>',
+  inboxCheck: '<rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="currentColor" stroke="none"/><path d="m7.5 12.2 3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  grid4: '<path d="M9 4.2a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8Z" fill="currentColor" stroke="none"/><path d="M15 4.2a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8Z" fill="currentColor" stroke="none"/><path d="M9 15a2.4 2.4 0 1 0 0 4.8A2.4 2.4 0 0 0 9 15Z" fill="currentColor" stroke="none"/><path d="M15 15a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8Z" fill="currentColor" stroke="none"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke-linecap="round"/>',
+  checkCircle: '<circle cx="12" cy="12" r="8.5"/><path d="m8.4 12.2 2.6 2.6 4.8-5.2"/>',
+  refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5V10h-5.4"/>',
+  help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .9-1 1.6v.4M12 17h.01"/>',
+  timeline: '<path d="M3 7h9M7 12h11M5 17h8" stroke-linecap="round"/>',
+  sortAsc: '<path d="M7 20V4M7 4 4 7.5M7 4l3 3.5M13 7h8M13 12h6M13 17h4"/>',
+  rows: '<rect x="3.5" y="5" width="17" height="5" rx="1.6"/><rect x="3.5" y="14" width="17" height="5" rx="1.6"/>',
   cloud: '<path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.7 1.2A3.4 3.4 0 0 1 17 18Z"/>',
   fire: '<path d="M12 21c3.6 0 6-2.3 6-5.5 0-3.6-3.2-5.2-3.8-8.5-2 1.5-2.7 3.4-2.5 5-1-.4-1.7-1.3-1.9-2.5C8.3 11 6 12.6 6 15.5 6 18.7 8.4 21 12 21Z"/>'
 };
