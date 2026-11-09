@@ -102,14 +102,20 @@
     DIDA.setView({ type: 'smart', id: 'pomodoro' });
     await sleep(200);
     ok('番茄环形渲染', !!document.querySelector('.pomo-ring2 .prog2'));
-    ok('番茄时间线渲染', document.querySelectorAll('.pomo-tl .tl-h').length >= 10, document.querySelectorAll('.pomo-tl .tl-h').length);
+    ok('番茄概览四格', document.querySelectorAll('.pomo-stat-grid .stat-cell').length === 4, document.querySelectorAll('.pomo-stat-grid .stat-cell').length);
+    ok('番茄双模式标签', document.querySelectorAll('.pomo-kinds [data-kind]').length === 2, document.querySelectorAll('.pomo-kinds [data-kind]').length);
     q('[data-act="toggle"]').click();
     await sleep(1400);
     ok('番茄倒计时运行', q('.pomo-time2 .t').textContent !== '25:00', q('.pomo-time2 .t').textContent);
     DIDA.setView({ type: 'smart', id: 'today' });
     await sleep(120);
 
-    // 习惯
+    // 习惯（没有就现建一个）
+    if (!(DIDA.S.state.habits || []).length) {
+      DIDA.S.addHabit({ name: '喝水', icon: '💧', color: '#4772fa', goal: 8, unit: '杯' });
+      DIDA.S.state.habits[0].records = { [new Date().toISOString().slice(0, 10)]: 8 };
+      DIDA.S.touch();
+    }
     DIDA.setView({ type: 'smart', id: 'habits' });
     await sleep(220);
     ok('习惯卡片渲染', document.querySelectorAll('.habit-card').length >= 1, document.querySelectorAll('.habit-card').length);

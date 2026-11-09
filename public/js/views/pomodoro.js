@@ -1,33 +1,56 @@
-// 番茄专注（对齐原版：左侧圆环 + 右侧任务/时间线/笔记）
+// 番茄专注：番茄计时 / 正计时 + 右侧概览与专注记录
 import { icon } from '../icons.js';
 import { S } from '../store.js';
-import { esc, pad, addDays, dayKey, isSameDay, fmtTime, beep, hexToRgba } from '../util.js';
-import { menu, toast } from '../ui.js';
+import { esc, pad, dayKey, isSameDay, fmtTime, beep, hexToRgba } from '../util.js';
+import { menu, toast, confirmDialog } from '../ui.js';
 
-const LS_KEY = 'dida.pomo.v2';
+const LS_KEY = 'dida.pomo.v3';
 const CIRC = 2 * Math.PI * 142;
 
-const P = { mode: 'focus', remaining: 0, running: false, startedAt: null, taskId: null, tick: null, total: 0, note: '' };
+const P = {
+  kind: 'pomodoro', // pomodoro | stopwatch
+  running: false,
+  remaining: 0,
+  elapsed: 0,
+  startedAt: null,
+  total: 0,
+  taskId: null,
+  habitId: null,
+  note: '',
+  tick: null
+};
 
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
     if (!raw) return;
-    P.mode = raw.mode || 'focus';
-    P.taskId = raw.taskId || null;
-    P.total = raw.total || 0;
-    P.note = raw.note || '';
-    P.remaining = Math.max(0, raw.remaining || 0);
+    Object.assign(P, {
+      kind: raw.kind || 'pomodoro',
+      taskId: raw.taskId || null,
+      habitId: raw.habitId || null,
+      total: raw.total || 0,
+      note: raw.note || ''
+    });
     if (raw.running && raw.startedAt) {
-      const left = (raw.total || 0) - Math.floor((Date.now() - raw.startedAt) / 1000);
-      if (left > 0) {
+      const passed = Math.floor((Date.now() - raw.startedAt) / 1000);
+      if (P.kind === 'pomodoro') {
+        const left = (raw.total || 0) - passed;
+        if (left > 0) {
+          P.running = true;
+          P.startedAt = raw.startedAt;
+          P.remaining = left;
+        } else {
+          P.running = false;
+          P.remaining = 0;
+        }
+      } else {
         P.running = true;
         P.startedAt = raw.startedAt;
-        P.remaining = left;
-      } else {
-        P.remaining = 0;
-        P.running = false;
+        P.elapsed = passed;
       }
+    } else {
+      P.remaining = raw.remaining || 0;
+      P.elapsed = raw.elapsed || 0;
     }
   } catch (_) {}
 }
@@ -35,18 +58,26 @@ function save() {
   try {
     localStorage.setItem(
       LS_KEY,
-      JSON.stringify({ mode: P.mode, remaining: P.remaining, running: P.running, startedAt: P.startedAt, total: P.total, taskId: P.taskId, note: P.note })
+      JSON.stringify({
+        kind: P.kind,
+        remaining: P.remaining,
+        elapsed: P.elapsed,
+        running: P.running,
+        startedAt: P.startedAt,
+        total: P.total,
+        taskId: P.taskId,
+        habitId: P.habitId,
+        note: P.note
+      })
     );
   } catch (_) {}
 }
-function durationFor(mode) {
+function focusSeconds() {
   const c = S.settings.pomo;
-  if (mode === 'focus') return (c.focus || 25) * 60;
-  if (mode === 'short') return (c.short || 5) * 60;
-  return (c.long || 15) * 60;
+  return (c.focus || 25) * 60;
 }
 
-/* 任务绑定面板：任务 / 习惯 两个 tab + 搜索 + 分组列表 */
+/* 绑定面板：任务 / 习惯 两个 tab + 搜索 */
 function bindPanel(anchor, ctx) {
   const box = document.createElement('div');
   box.className = 'menu bind-panel';
@@ -54,24 +85,24 @@ function bindPanel(anchor, ctx) {
   let tab = 'task';
   let q = '';
 
+  const rowTask = (t) => `<div class="bind-row${t.id === P.taskId ? ' on' : ''}" data-t="${t.id}">
+      <span class="bd-radio"></span>
+      <span class="bd-emoji">${emojiOf(S.project(t.projectId))}</span>
+      <span class="bd-name">${esc(t.title)}</span>
+      <span class="bd-date ${t.dueDate && t.dueDate < startOfToday() ? 'late' : ''}">${t.dueDate ? dateShort(t.dueDate) : ''}</span>
+    </div>`;
+  const rowHabit = (h) => `<div class="bind-row${h.id === P.habitId ? ' on' : ''}" data-h="${h.id}">
+      <span class="bd-radio"></span>
+      <span class="bd-dot" style="background:${h.color || '#4772fa'}"></span>
+      <span class="bd-name">${esc(h.name)}</span>
+      <span class="bd-date">${h.icon || ''}</span>
+    </div>`;
+
   const paint = () => {
     const today = S.todayTasks();
-    const overdue = S.tasksAll().filter((t) => t.status !== 2 && t.dueDate && t.dueDate < Date.now() - 86400000);
-    const habits = S.state.habits.filter((h) => !h.archived);
-    const filt = (arr) => (q ? arr.filter((t) => String(t.title || t.name).toLowerCase().includes(q.toLowerCase())) : arr);
-
-    const rowTask = (t) => `<div class="bind-row${t.id === P.taskId ? ' on' : ''}" data-t="${t.id}">
-        <span class="bd-radio"></span>
-        <span class="bd-emoji">${emojiOf(S.project(t.projectId))}</span>
-        <span class="bd-name">${esc(t.title)}</span>
-        <span class="bd-date ${t.dueDate && t.dueDate < Date.now() - 86400000 ? 'late' : ''}">${t.dueDate ? dateShort(t.dueDate) : ''}</span>
-      </div>`;
-    const rowHabit = (h) => `<div class="bind-row${h.id === P.habitId ? ' on' : ''}" data-h="${h.id}">
-        <span class="bd-radio"></span>
-        <span class="bd-dot" style="background:${h.color}"></span>
-        <span class="bd-name">${esc(h.name)}</span>
-        <span class="bd-date">${h.icon || ''}</span>
-      </div>`;
+    const overdue = S.tasksAll().filter((t) => t.status !== 2 && t.dueDate && t.dueDate < startOfToday());
+    const habits = (S.state.habits || []).filter((h) => !h.archived);
+    const filt = (arr) => (q ? arr.filter((t) => String(t.title || t.name || '').toLowerCase().includes(q.toLowerCase())) : arr);
 
     box.innerHTML = `<div class="bind-tabs">
         <button data-tab="task" class="${tab === 'task' ? 'on' : ''}">任务</button>
@@ -81,11 +112,13 @@ function bindPanel(anchor, ctx) {
       <div class="bind-list">
         ${
           tab === 'task'
-            ? `${filt(overdue).length
-                 ? `<div class="bind-sub">已过期</div>${filt(overdue).map(rowTask).join('')}`
-                 : ''}
-               <div class="bind-group"><span class="bg-head">${icon('chevronDown', 13)}今天</span></div>
-               ${filt(today).length ? filt(today).map(rowTask).join('') : `<div class="bind-empty">今天没有任务</div>`}`
+            ? `${
+                filt(overdue).length
+                  ? `<div class="bind-sub">已过期</div>${filt(overdue).map(rowTask).join('')}`
+                  : ''
+              }
+              <div class="bind-group"><span class="bg-head">${icon('chevronDown', 13)}今天</span></div>
+              ${filt(today).length ? filt(today).map(rowTask).join('') : `<div class="bind-empty">今天没有任务</div>`}`
             : habits.length
               ? `<div class="bind-sub">今日习惯</div>${filt(habits).map(rowHabit).join('')}`
               : `<div class="bind-empty">还没有习惯</div>`
@@ -133,7 +166,6 @@ function bindPanel(anchor, ctx) {
   box.style.left = Math.max(8, Math.min(r.left - 268, window.innerWidth - 310)) + 'px';
   box.style.top = r.bottom + 6 + 'px';
   setTimeout(() => box.querySelector('input')?.focus(), 0);
-
   const close = (e) => {
     if (!box.contains(e.target)) {
       box.remove();
@@ -143,8 +175,10 @@ function bindPanel(anchor, ctx) {
   setTimeout(() => document.addEventListener('mousedown', close), 0);
 }
 
-function rowTaskWrap(list, rowTask) {
-  return `<div class="bind-group"><span class="bg-head">${icon('chevronDown', 13)}今天</span></div>${list.map(rowTask).join('')}`;
+function startOfToday() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
 }
 function emojiOf(proj) {
   const m = String((proj && proj.name) || '').match(/^(\p{Extended_Pictographic}[\uFE0F]?)/u);
@@ -161,101 +195,256 @@ function dateShort(ts) {
   return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 
-export function renderPomodoro(container, ctx) {
-  if (!P.total) {
-    load();
-    if (!P.total) P.total = durationFor(P.mode);
-    if (!P.remaining) P.remaining = P.total;
-  }
-  const c = S.settings.pomo;
-  const todayRecs = S.todayPomodoros().filter((p) => p.type === 'focus');
-  const task = P.taskId ? S.task(P.taskId) : null;
-  const habit = P.habitId ? S.state.habits.find((h) => h.id === P.habitId) : null;
+/* 单条专注记录的详情弹窗 */
+function recordPopover(anchor, rec) {
+  const t = rec.taskId ? S.task(rec.taskId) : null;
+  const h = rec.habitId ? (S.state.habits || []).find((x) => x.id === rec.habitId) : null;
+  const name = t ? t.title : h ? h.name : '未绑定任务';
+  const box = document.createElement('div');
+  box.className = 'menu pomo-rec';
+  box.innerHTML = `<div class="pr-head">
+      <span class="pr-check">${icon('check', 11)}</span>
+      <span class="pr-name">${esc(name)}</span>
+      <span class="spacer"></span>
+      <a class="pr-eye" href="#">${icon('eye', 15)}</a>
+    </div>
+    <div class="pr-row">${icon('clock', 14)}<span>${esc(fmtFull(rec.startTime))} - ${esc(fmtTime(rec.endTime || rec.startTime))}</span></div>
+    <div class="pr-row">${icon('timer', 14)}<span>${fmtDur(rec.duration * 60)}</span></div>
+    <textarea class="pr-note" placeholder="记录你的想法…">${esc(rec.note || '')}</textarea>
+    <div class="pr-foot"><button class="icon-btn" data-del>${icon('trash', 15)}</button></div>`;
+  document.body.appendChild(box);
+  const r = anchor.getBoundingClientRect();
+  box.style.left = Math.max(8, Math.min(r.left - 300, window.innerWidth - 320)) + 'px';
+  box.style.top = Math.min(r.top, window.innerHeight - 300) + 'px';
+  box.querySelector('[data-del]').onclick = () => {
+    S.state.pomodoros = S.state.pomodoros.filter((p) => p.id !== rec.id);
+    S.touch();
+    box.remove();
+    document.dispatchEvent(new CustomEvent('dida:refresh'));
+  };
+  const note = box.querySelector('.pr-note');
+  note.addEventListener('input', () => {
+    rec.note = note.value;
+    S.touch();
+  });
+  return box;
+}
 
-  const mm = pad(Math.floor(P.remaining / 60));
-  const ss = pad(P.remaining % 60);
-  const prog = P.total ? 1 - P.remaining / P.total : 0;
+function fmtFull(ts) {
+  const d = new Date(ts);
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function fmtDur(sec) {
+  if (sec < 60) return `${sec}s`;
+  const m = Math.floor(sec / 60);
+  if (m < 60) return `${m}m`;
+  return `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}`;
+}
+
+export function renderPomodoro(container, ctx) {
+  if (!P.total && P.kind === 'pomodoro') P.total = focusSeconds();
+  if (!P.remaining && P.kind === 'pomodoro') P.remaining = P.total;
+
+  const c = S.settings.pomo;
+  const recs = (S.state.pomodoros || []).filter((p) => p.type === 'focus' || !p.type);
+  const todayRecs = recs.filter((p) => isSameDay(p.startTime, new Date()));
+  const todayMin = todayRecs.reduce((n, p) => n + (p.duration || 0), 0);
+  const allMin = recs.reduce((n, p) => n + (p.duration || 0), 0);
+
+  const task = P.taskId ? S.task(P.taskId) : null;
+  const habit = P.habitId ? (S.state.habits || []).find((h) => h.id === P.habitId) : null;
   const boundName = task ? task.title : habit ? habit.name : '';
 
-  /* 右侧时间线：今天 0-24 点的专注记录 */
-  const recs = todayRecs.slice();
-  const TL_START = 6;
-  const TL_END = 24;
-  const tlRows = Array.from({ length: TL_END - TL_START + 1 }, (_, i) => TL_START + i);
-  const now = new Date();
-  const nowTop = ((now.getHours() - TL_START) + now.getMinutes() / 60) * 40;
+  const secs = P.kind === 'pomodoro' ? P.remaining : P.elapsed;
+  const timeText = `${pad(Math.floor(secs / 60))}:${pad(secs % 60)}`;
+  const prog = P.kind === 'pomodoro' && P.total ? 1 - P.remaining / P.total : 0;
+
+  /* 右侧按日期分组的记录 */
+  const byDate = new Map();
+  for (const r of recs.slice().sort((a, b) => b.startTime - a.startTime)) {
+    const k = dayKey(r.startTime);
+    if (!byDate.has(k)) byDate.set(k, []);
+    byDate.get(k).push(r);
+  }
 
   container.innerHTML = `<div class="pomo-wrap2">
     <div class="pomo-l">
       <div class="pomo-lhead">
-        ${boundName ? `<button class="pomo-bound" data-bind>${emojiOf(S.project(task && task.projectId)) || '${'}${icon('target', 13)}<span>${esc(boundName)}</span>${icon('chevronRight', 13)}</button>` : ''}
+        <div class="pomo-kinds">
+          <button data-kind="pomodoro" class="${P.kind === 'pomodoro' ? 'on' : ''}">番茄计时</button>
+          <button data-kind="stopwatch" class="${P.kind === 'stopwatch' ? 'on' : ''}">正计时</button>
+        </div>
         <span class="spacer"></span>
-        <button class="icon-btn" data-bind title="绑定任务或习惯">${icon('link', 17)}</button>
-        <button class="icon-btn" data-act="more" title="更多">${icon('more', 17)}</button>
+        <button class="icon-btn" data-bind title="绑定任务或习惯">${icon('plus', 18)}</button>
+        <button class="icon-btn" data-act="more" title="更多">${icon('more', 18)}</button>
       </div>
+      <button class="pomo-bound-line" data-bind>
+        ${boundName ? `${emojiOf(S.project(task && task.projectId)) || '🍅'} <span>${esc(boundName)}</span>` : '专注'}
+        ${icon('chevronRight', 13)}
+      </button>
       <div class="pomo-center">
         <div class="pomo-ring2">
-          <svg width="300" height="300" viewBox="0 0 300 300">
-            <circle cx="150" cy="150" r="142" fill="none" stroke="var(--border)" stroke-width="1.5"/>
-            <circle class="prog2" cx="150" cy="150" r="142" fill="none" stroke="var(--accent)" stroke-width="1.5"
-              stroke-linecap="round" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC * (1 - prog)}"
-              transform="rotate(-90 150 150)"/>
+          <svg width="340" height="340" viewBox="0 0 340 340">
+            <circle cx="170" cy="170" r="166" fill="none" stroke="var(--border)" stroke-width="1"/>
+            ${
+              P.kind === 'stopwatch' && P.running
+                ? `<circle class="prog2" cx="170" cy="170" r="166" fill="none" stroke="var(--accent)" stroke-width="1.6"
+                     stroke-linecap="round" stroke-dasharray="2 6" transform="rotate(-90 170 170)"/>`
+                : `<circle class="prog2" cx="170" cy="170" r="166" fill="none" stroke="var(--accent)" stroke-width="1.6"
+                     stroke-linecap="round" stroke-dasharray="${2 * Math.PI * 166}" stroke-dashoffset="${2 * Math.PI * 166 * (1 - prog)}"
+                     transform="rotate(-90 170 170)"/>`
+            }
           </svg>
-          <div class="pomo-time2"><div class="t">${mm}:${ss}</div></div>
+          <div class="pomo-time2"><div class="t">${timeText}</div></div>
         </div>
-        <button class="pomo-btn2 ${P.running ? 'paused' : ''}" data-act="toggle">${P.running ? '暂停' : '开始'}</button>
+        <button class="pomo-btn2 ${P.running ? 'running' : ''}" data-act="toggle">${P.running ? '暂停' : '开始'}</button>
       </div>
     </div>
 
     <aside class="pomo-r">
       <div class="pomo-rhead">
-        <span class="pr-emoji">${emojiOf(S.project(task && task.projectId)) || '🍅'}</span>
-        <span class="pr-title">${boundName ? esc(boundName) : '未绑定任务'}</span>
+        <span class="pr-title">概览</span>
+      </div>
+      <div class="pomo-stat-grid">
+        <div class="stat-cell"><div class="k">今日番茄</div><div class="v">${todayRecs.length}</div></div>
+        <div class="stat-cell"><div class="k">今日专注时长</div><div class="v">${todayMin}<small> m</small></div></div>
+        <div class="stat-cell"><div class="k">总番茄</div><div class="v">${recs.length}</div></div>
+        <div class="stat-cell"><div class="k">总专注时长</div><div class="v">${allMin}<small> m</small></div></div>
+      </div>
+
+      <div class="pomo-rechead">
+        <span class="pr-title">专注记录</span>
         <span class="spacer"></span>
-        <button class="icon-btn" data-bind title="绑定任务或习惯">${icon('link', 17)}</button>
+        <button class="icon-btn" data-recadd title="补记">${icon('plus', 16)}</button>
+        <button class="icon-btn" data-recmore title="更多">${icon('more', 16)}</button>
       </div>
-      <div class="pomo-tl">
-        ${tlRows
-          .map((h) => {
-            const inHour = recs.filter((p) => new Date(p.startTime).getHours() === h);
-            const blocks = inHour
-              .map((p) => {
-                const d = new Date(p.startTime);
-                const top = (d.getMinutes() / 60) * 40;
-                const hgt = Math.max(10, (p.duration / 60) * 40);
-                return `<div class="tl-blk" style="top:${top}px;height:${hgt}px"></div>`;
-              })
-              .join('');
-            return `<div class="tl-h"><span class="tl-hl">${h}</span><div class="tl-hb">${blocks}</div></div>`;
-          })
-          .join('')}
-        ${nowTop > 0 && nowTop < (TL_END - TL_START) * 40 ? `<div class="tl-now" style="top:${nowTop}px"></div>` : ''}
-      </div>
-      <div class="pomo-note">
-        <div class="pn-head">专注笔记</div>
-        <textarea placeholder="记录你的想法…">${esc(P.note)}</textarea>
+      <div class="pomo-rec-list">
+        ${
+          byDate.size
+            ? Array.from(byDate.entries())
+                .map(
+                  ([k, list]) => `<div class="rec-day">
+                    <div class="rec-dh">${esc(dayTitle(k))}</div>
+                    ${list
+                      .map((r) => {
+                        const t = r.taskId ? S.task(r.taskId) : null;
+                        const h = r.habitId ? (S.state.habits || []).find((x) => x.id === r.habitId) : null;
+                        const nm = t ? t.title : h ? h.name : '未绑定任务';
+                        return `<div class="rec-item" data-rec="${r.id}">
+                          <div class="rec-l">
+                            <span class="rec-check">${icon('check', 9)}</span>
+                            <span class="rec-ico">${emojiOf(S.project(t && t.projectId)) || '🍅'}</span>
+                            <span class="rec-name">${esc(nm)}</span>
+                          </div>
+                          <div class="rec-ll">
+                            <span class="rec-time" title="${esc(fmtFull(r.startTime))}">${fmtTime(r.startTime)} - ${fmtTime(r.endTime || r.startTime + (r.duration || 0) * 60000)}</span>
+                            <span class="rec-dur">${fmtDur((r.duration || 0) * 60)}</span>
+                          </div>
+                        </div>`;
+                      })
+                      .join('')}
+                  </div>`
+                )
+                .join('')
+            : `<div class="rec-empty">还没有专注记录</div>`
+        }
       </div>
     </aside>
   </div>`;
 
-  container.querySelectorAll('[data-bind]').forEach((b) => b.addEventListener('click', (e) => bindPanel(e.currentTarget, ctx)));
-  container.querySelector('[data-act="more"]').addEventListener('click', (e) =>
-    menu(e.currentTarget, [
-      { label: '专注设置', icon: 'settings', onClick: () => openPomoSettings(ctx) },
-      { label: '重置计时', icon: 'reset', onClick: () => { P.running = false; P.startedAt = null; P.total = durationFor(P.mode); P.remaining = P.total; save(); ctx.refreshList(); } },
-      { label: '结束并记录', icon: 'check', onClick: () => finish(ctx, false) }
-    ], { align: 'right' })
+  const refresh = () => ctx.refreshList();
+  document.addEventListener('dida:refresh', refresh, { once: true });
+
+  container.querySelectorAll('[data-kind]').forEach((b) =>
+    b.addEventListener('click', () => {
+      P.kind = b.dataset.kind;
+      P.running = false;
+      P.startedAt = null;
+      if (P.kind === 'pomodoro') {
+        P.total = focusSeconds();
+        P.remaining = P.total;
+      } else {
+        P.elapsed = 0;
+      }
+      save();
+      ctx.refreshList();
+    })
   );
 
-  const ta = container.querySelector('.pomo-note textarea');
-  ta.addEventListener('input', () => { P.note = ta.value; save(); });
+  container.querySelectorAll('[data-bind]').forEach((b) => b.addEventListener('click', (e) => bindPanel(e.currentTarget, ctx)));
+
+  container.querySelector('[data-act="more"]').addEventListener('click', (e) =>
+    menu(
+      e.currentTarget,
+      [
+        { label: '专注设置', icon: 'settings', onClick: () => ctx.openSettings && ctx.openSettings() },
+        {
+          label: '重置计时',
+          icon: 'reset',
+          onClick: () => {
+            P.running = false;
+            P.startedAt = null;
+            P.total = focusSeconds();
+            P.remaining = P.total;
+            P.elapsed = 0;
+            save();
+            ctx.refreshList();
+          }
+        },
+        { label: '结束并记录', icon: 'check', onClick: () => finish(ctx, false) }
+      ],
+      { align: 'right' }
+    )
+  );
+
+  container.querySelector('[data-recadd]').addEventListener('click', async () => {
+    const minutes = 25;
+    S.addPomodoro({
+      duration: minutes,
+      type: 'focus',
+      taskId: P.taskId,
+      habitId: P.habitId || null,
+      projectId: P.taskId ? (S.task(P.taskId) || {}).projectId : null,
+      note: ''
+    });
+    toast(`已补记 ${minutes} 分钟专注`);
+    ctx.refreshList();
+  });
+  container.querySelector('[data-recmore]').addEventListener('click', (e) =>
+    menu(
+      e.currentTarget,
+      [
+        {
+          label: '清空全部记录',
+          icon: 'trash',
+          danger: true,
+          onClick: async () => {
+            if (await confirmDialog({ title: '清空专注记录', message: '将删除所有专注记录，确定吗？', danger: true, okText: '清空' })) {
+              S.state.pomodoros = [];
+              S.touch();
+              ctx.refreshList();
+            }
+          }
+        }
+      ],
+      { align: 'right' }
+    )
+  );
+
+  container.querySelectorAll('[data-rec]').forEach((row) =>
+    row.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const rec = recs.find((r) => r.id === row.dataset.rec);
+      if (rec) recordPopover(row, rec);
+    })
+  );
 
   container.querySelector('[data-act="toggle"]').addEventListener('click', () => {
     if (P.running) {
       P.running = false;
       P.startedAt = null;
     } else {
-      if (P.remaining <= 0) P.remaining = P.total;
+      if (P.kind === 'pomodoro' && P.remaining <= 0) P.remaining = P.total;
       P.running = true;
       P.startedAt = Date.now();
     }
@@ -266,32 +455,43 @@ export function renderPomodoro(container, ctx) {
   startTicker(ctx);
 }
 
-function openPomoSettings(ctx) {
-  // 复用设置面板里的番茄部分
-  if (typeof ctx.openSettings === 'function') ctx.openSettings();
+function dayTitle(k) {
+  const d = new Date(k + 'T00:00:00');
+  if (isSameDay(d, new Date())) return '今天';
+  return `${d.getMonth() + 1}月${d.getDate()}日`;
 }
 
 function startTicker(ctx) {
   if (P.tick) clearInterval(P.tick);
   P.tick = setInterval(() => {
     if (!P.running) return;
-    const left = Math.max(0, P.total - Math.floor((Date.now() - P.startedAt) / 1000));
-    if (left === P.remaining) return;
-    P.remaining = left;
-    const node = document.querySelector('.pomo-time2 .t');
-    if (node) node.textContent = `${pad(Math.floor(left / 60))}:${pad(left % 60)}`;
-    const ring = document.querySelector('.pomo-ring2 .prog2');
-    if (ring) ring.setAttribute('stroke-dashoffset', String(CIRC * (left / P.total)));
-    if (left <= 0) finish(ctx, false);
+    const passed = Math.floor((Date.now() - P.startedAt) / 1000);
+    if (P.kind === 'pomodoro') {
+      const left = Math.max(0, P.total - passed);
+      if (left === P.remaining) return;
+      P.remaining = left;
+      paintTime(left);
+      if (left <= 0) finish(ctx, false);
+    } else {
+      if (passed === P.elapsed) return;
+      P.elapsed = passed;
+      paintTime(passed);
+    }
   }, 500);
 }
 
+function paintTime(secs) {
+  const node = document.querySelector('.pomo-time2 .t');
+  if (node) node.textContent = `${pad(Math.floor(secs / 60))}:${pad(secs % 60)}`;
+}
+
 function finish(ctx, skipped) {
+  const wasFocus = P.kind === 'pomodoro';
+  const seconds = wasFocus ? P.total : P.elapsed;
   P.running = false;
   P.startedAt = null;
-  const wasFocus = P.mode === 'focus';
-  if (wasFocus && !skipped) {
-    const minutes = Math.round(P.total / 60);
+  if (!skipped && seconds >= 60) {
+    const minutes = Math.max(1, Math.round(seconds / 60));
     S.addPomodoro({
       duration: minutes,
       type: 'focus',
@@ -304,19 +504,11 @@ function finish(ctx, skipped) {
     if (window.Notification && Notification.permission === 'granted') {
       new Notification('专注完成', { body: `已记录 ${minutes} 分钟专注，休息一下吧`, silent: true });
     }
-    toast(`完成一个 ${minutes} 分钟番茄`);
-    const doneToday = S.todayPomodoros().filter((p) => p.type === 'focus').length;
-    const every = S.settings.pomo.longEvery || 4;
-    P.mode = doneToday % every === 0 ? 'long' : 'short';
-  } else if (!wasFocus && !skipped) {
-    if (S.settings.pomo.sound !== false) beep('done');
-    toast('休息结束，开始下一个番茄吧');
-    P.mode = 'focus';
-  } else {
-    P.mode = 'focus';
+    toast(`已记录 ${minutes} 分钟专注`);
   }
-  P.total = durationFor(P.mode);
+  P.total = focusSeconds();
   P.remaining = P.total;
+  P.elapsed = 0;
   P.note = '';
   save();
   ctx.refreshList();

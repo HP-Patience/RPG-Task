@@ -18,7 +18,7 @@ export function renderHabits(container, ctx) {
       <div style="width:100%;display:flex;gap:8px;justify-content:flex-end;padding-right:2px">
         ${days
           .map(
-            (d) => `<div class="hw"><span>周${WEEK_CN[d.getDay()]}</span>
+            (d) => `<div class="hw"><span>${WEEK_CN[d.getDay()] === '一' ? '周一' : '周' + WEEK_CN[d.getDay()]}</span>
               <span class="circle${isSameDay(d, new Date()) ? ' on' : ''}">${d.getDate()}</span></div>`
           )
           .join('')}
@@ -48,7 +48,7 @@ export function renderHabits(container, ctx) {
                       .map((d) => {
                         const k = dayKey(d);
                         const on = !!(h.records || {})[k];
-                        return `<div class="hd${on ? ' on' : ''}" data-day="${k}" title="${k}" style="${on ? `background:${h.color}` : ''}">${on ? icon('check', 14) : d.getDate()}</div>`;
+                        return `<div class="hd${on ? ' on' : ''}" data-day="${k}" title="${k}" style="${on ? `background:${h.color}` : ''}">${on ? icon('check', 14) : ''}</div>`;
                       })
                       .join('')}
                   </div>
@@ -64,10 +64,10 @@ export function renderHabits(container, ctx) {
       ${
         cur
           ? `<div class="habit-stat">
-              <div class="stat-cell"><div class="k">月打卡</div><div class="v">${monthCount(cur)}<small> 天</small></div></div>
-              <div class="stat-cell"><div class="k">总打卡</div><div class="v">${Object.keys(cur.records || {}).length}<small> 天</small></div></div>
-              <div class="stat-cell"><div class="k">月完成率</div><div class="v">${monthRate(cur)}<small> %</small></div></div>
-              <div class="stat-cell"><div class="k">当前连续</div><div class="v">${S.habitStreak(cur)}<small> 天</small></div></div>
+              <div class="stat-cell"><div class="k"><i class="dot" style="background:${cur.color}"></i>月打卡</div><div class="v">${monthCount(cur)}<small> 天</small></div></div>
+              <div class="stat-cell"><div class="k"><i class="dot" style="background:${cur.color}"></i>总打卡</div><div class="v">${Object.keys(cur.records || {}).length}<small> 天</small></div></div>
+              <div class="stat-cell"><div class="k"><i class="dot warn"></i>月完成率</div><div class="v">${monthRate(cur)}<small> %</small></div></div>
+              <div class="stat-cell"><div class="k"><i class="dot warn"></i>当前连续</div><div class="v">${S.habitStreak(cur)}<small> 天</small></div></div>
             </div>
             <div class="pomo-sec" style="margin-top:0">
               <h3>${new Date().getFullYear()}年${new Date().getMonth() + 1}月</h3>
@@ -154,7 +154,8 @@ function monthCells(h) {
   for (let d = 1; d <= daysInMonth; d++) {
     const dt = new Date(now.getFullYear(), now.getMonth(), d);
     const on = !!(h.records || {})[dayKey(dt)];
-    cells.push(`<div class="hcell"><span>${d}</span><span class="dot${on ? ' on' : ''}" style="${on ? `background:${h.color}` : ''}">${on ? icon('check', 12) : ''}</span></div>`);
+    const isToday = dt.toDateString() === now.toDateString();
+    cells.push(`<div class="hcell${isToday ? ' today' : ''}"><span class="hn">${d}</span><span class="hdot${on ? ' on' : ''}" style="${on ? `background:${h.color}` : ''}">${on ? icon('check', 11) : ''}</span></div>`);
   }
   return cells.join('');
 }
