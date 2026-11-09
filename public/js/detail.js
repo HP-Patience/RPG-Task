@@ -29,19 +29,23 @@ export function renderDetail(card, ctx) {
     <div class="dc-top">
       <div class="check ${done ? 'done' : ''}${t.priority ? ' p' + t.priority : ''}" data-check
         style="${done ? 'background:var(--text-3);border-color:var(--text-3);color:#fff' : ''}">${checkIcon(12)}</div>
-      <div class="dc-chip" data-prop="date">${icon('calendar', 15)}${esc(t.dueDate ? dateLabel(t).text : '日期与提醒')}</div>
+      <div class="dc-chip" data-prop="date">${icon('calendar', 15)}${esc(dateChipText(t))}</div>
       <span class="spacer"></span>
       <button class="icon-btn" data-prop="priority" title="优先级" style="${t.priority ? `color:${PRIO_COLOR[t.priority]}` : ''}">${icon('flag', 18)}</button>
-      <button class="icon-btn" data-act="close" title="关闭">${icon('close', 18)}</button>
+      <button class="icon-btn" data-act="more" title="更多">${icon('more', 18)}</button>
     </div>
     <div class="dc-body">
       <textarea class="dc-title" rows="1" placeholder="任务标题">${esc(t.title)}</textarea>
 
       <div class="dc-props">
-        ${propRow('reminder', 'bell', t.reminders && t.reminders.length ? { text: reminderText(t) } : null, '提醒')}
-        ${propRow('repeat', 'repeat', t.repeat ? { text: repeatText(t.repeat) } : null, '重复')}
-        ${propRow('tags', 'tag', t.tags && t.tags.length ? { text: t.tags.map((g) => '#' + g).join(' ') } : null, '标签')}
-        ${propRow('project', 'folder', { text: proj ? nameOf(proj.name) : '收集箱' }, '清单')}
+        ${t.reminders && t.reminders.length ? propRow('reminder', 'bell', { text: reminderText(t) }, '提醒') : ''}
+        ${t.repeat ? propRow('repeat', 'repeat', { text: repeatText(t.repeat) }, '重复') : ''}
+        ${t.tags && t.tags.length ? propRow('tags', 'tag', { text: t.tags.map((g) => '#' + g).join(' ') }, '标签') : ''}
+        ${
+          !(t.reminders && t.reminders.length) && !t.repeat && !(t.tags && t.tags.length)
+            ? `<div class="prop-row" data-act="add-prop"><span class="p-ico">${icon('plus', 15)}</span><span class="p-val muted">添加提醒、重复、标签</span></div>`
+            : ''
+        }
       </div>
 
       <div class="dc-block">
@@ -87,7 +91,7 @@ export function renderDetail(card, ctx) {
       <button class="icon-btn" data-act="pin" title="${t.pinnedTime ? '取消置顶' : '置顶'}" style="${t.pinnedTime ? 'color:var(--accent)' : ''}">${icon('star', 17)}</button>
       <button class="icon-btn" data-act="dup" title="复制">${icon('note', 17)}</button>
       <button class="icon-btn" data-act="del" title="删除">${icon('trash', 17)}</button>
-      <button class="icon-btn" data-act="more" title="更多">${icon('more', 17)}</button>
+      <button class="icon-btn" data-act="close" title="关闭">${icon('close', 17)}</button>
     </div>`;
 
   /* 标题 */
@@ -120,6 +124,15 @@ export function renderDetail(card, ctx) {
       if (p === 'tags') openTags(row, t, ctx);
       if (p === 'project') openProject(row, t, ctx);
     });
+  });
+
+  card.querySelector('[data-act="add-prop"]')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    menu(e.currentTarget, [
+      { label: '设置提醒', icon: 'bell', onClick: () => openReminder(e.currentTarget, t, ctx) },
+      { label: '设置重复', icon: 'repeat', onClick: () => openRepeat(e.currentTarget, t, ctx) },
+      { label: '添加标签', icon: 'tag', onClick: () => openTags(e.currentTarget, t, ctx) }
+    ]);
   });
 
   /* 子任务 */
@@ -190,6 +203,17 @@ export function renderDetail(card, ctx) {
     }
   };
   card.querySelector('[data-act="more"]').onclick = (e) => ctx.taskMenu(t.id, e.currentTarget);
+}
+
+function dateChipText(t) {
+  if (!t.dueDate) return '日期与提醒';
+  const d = new Date(t.dueDate);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - today) / 86400000);
+  const rel = diff === 0 ? '今天' : diff === 1 ? '明天' : diff === -1 ? '昨天' : `周${'日一二三四五六'[d.getDay()]}`;
+  const time = t.allDay ? '全天' : `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return `${d.getMonth() + 1}月${d.getDate()}日, ${rel}, ${time}`;
 }
 
 function propRow(key, ico, value, placeholder) {

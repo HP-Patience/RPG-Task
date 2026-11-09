@@ -42,7 +42,8 @@
     await sleep(150);
     const card = document.getElementById('detail-card');
     ok('详情浮层出现', !card.classList.contains('hidden') && !!card.querySelector('.dc-title'));
-    ok('浮层有定位', parseInt(card.style.left, 10) > 0 && parseInt(card.style.top, 10) > 0, card.style.left + ',' + card.style.top);
+    const cr = card.getBoundingClientRect();
+    ok('详情为右侧面板', cr.width > 300 && cr.right > window.innerWidth - 20, cr.width + '@' + Math.round(cr.left));
     const ta = card.querySelector('.dc-title');
     ta.value = '改过的标题';
     ta.dispatchEvent(new Event('input', { bubbles: true }));

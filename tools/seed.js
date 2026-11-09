@@ -143,6 +143,12 @@ for (let d = 1; d < 7; d++) {
   for (let i = 0; i < n; i++) pomodoros.push({ id: uid('pm'), startTime: day(-d, 10 + i, 0), duration: 25, type: 'focus', taskId: null, projectId: 'p_work', completed: true });
 }
 
+const countdowns = [
+  { id: 'cd1', name: '周末', date: day(5, 0, 0), color: '#4772FA' },
+  { id: 'cd2', name: '春节', date: new Date(2027, 1, 6).getTime(), color: '#FF8A3D' },
+  { id: 'cd3', name: '项目上线', date: day(21, 0, 0), color: '#2FBF71' }
+];
+
 const state = {
   schema: 1,
   rev: 1,
@@ -165,6 +171,7 @@ const state = {
   tags,
   habits,
   pomodoros,
+  countdowns,
   filters: [
     { id: 'f1', name: '高优先级未安排', rule: { priorities: [3, 2], tags: [], range: 'nodate', keyword: '' } }
   ]

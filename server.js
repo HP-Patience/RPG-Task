@@ -64,6 +64,7 @@ function emptyState() {
     tags: [],
     habits: [],
     pomodoros: [],
+    countdowns: [],
     filters: []
   };
 }
@@ -85,7 +86,7 @@ function normalize(data) {
   out.settings = Object.assign(base.settings, (data && data.settings) || {});
   out.settings.pomo = Object.assign(base.settings.pomo, (data && data.settings && data.settings.pomo) || {});
   out.settings.shortcuts = Object.assign(base.settings.shortcuts, (data && data.settings && data.settings.shortcuts) || {});
-  for (const key of ['projects', 'tasks', 'tags', 'habits', 'pomodoros', 'filters']) {
+  for (const key of ['projects', 'tasks', 'tags', 'habits', 'pomodoros', 'filters', 'countdowns']) {
     if (!Array.isArray(out[key])) out[key] = [];
   }
   if (!out.projects.some((p) => p.id === 'inbox')) out.projects.unshift(base.projects[0]);

@@ -87,6 +87,7 @@ const state = {
   tags: [],
   habits: [],
   pomodoros: [],
+  countdowns: [],
   filters: []
 };
 

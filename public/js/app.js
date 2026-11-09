@@ -14,6 +14,7 @@ import { renderPomodoro } from './views/pomodoro.js';
 import { renderHabits } from './views/habits.js';
 import { renderTimeline } from './views/timeline.js';
 import { renderStats } from './views/stats.js';
+import { renderCountdown, addCountdown } from './views/countdown.js';
 import { renderDetail } from './detail.js';
 import { taskMenuItems, dateLabel } from './renderers.js';
 
@@ -34,7 +35,7 @@ const addbarEl = document.getElementById('addbar');
 const qaInput = document.getElementById('qa-input');
 const qaHint = document.getElementById('qa-hint');
 
-const FULL_WIDTH = ['calendar', 'matrix', 'pomodoro', 'habits', 'stats'];
+const FULL_WIDTH = ['calendar', 'matrix', 'pomodoro', 'habits', 'stats', 'countdown', 'assistant'];
 
 const SMART = {
   inbox: { name: '收集箱', ico: 'inbox' },
@@ -46,6 +47,8 @@ const SMART = {
   pomodoro: { name: '番茄专注', ico: 'timer' },
   habits: { name: '习惯', ico: 'habit' },
   stats: { name: '统计', ico: 'chart' },
+  countdown: { name: '倒数纪念日', ico: 'starBadge' },
+  assistant: { name: '滴答助手', ico: 'sparkle' },
   completed: { name: '已完成', ico: 'check' },
   trash: { name: '垃圾桶', ico: 'trash' }
 };
@@ -130,23 +133,20 @@ function renderRail() {
   ).slice(0, 1)}<span class="crown">${icon('crown', 10)}</span></div>`;
 
   railMain.innerHTML = [
-    railItem({ key: 'smart:inbox', ico: 'inboxCheck', count: S.byProject(S.inboxId()).length, active: k === 'smart:inbox', cls: 'inbox', title: '收集箱' }),
-    railItem({ key: 'smart:today', ico: 'today', count: S.todayTasks().length, active: k === 'smart:today', title: '今天' }),
-    railItem({ key: 'smart:week', ico: 'week', count: S.weekTasks().length, active: k === 'smart:week', title: '最近 7 天' }),
-    `<div class="rail-sep"></div>`,
-    railItem({ key: 'smart:all', ico: 'grid4', active: k === 'smart:all', title: '所有清单' }),
+    railItem({ key: 'smart:today', ico: 'inboxCheck', count: S.todayTasks().length, active: k === 'smart:today', cls: 'inbox', title: '今天' }),
     railItem({ key: 'smart:calendar', ico: 'calendar', active: k === 'smart:calendar', title: '日历' }),
     railItem({ key: 'smart:matrix', ico: 'matrix', active: k === 'smart:matrix', title: '四象限' }),
     railItem({ key: 'smart:pomodoro', ico: 'timer', active: k === 'smart:pomodoro', title: '番茄专注' }),
     railItem({ key: 'smart:habits', ico: 'habit', active: k === 'smart:habits', title: '习惯打卡' }),
-    railItem({ key: 'smart:stats', ico: 'chart', active: k === 'smart:stats', title: '统计' }),
+    railItem({ key: 'smart:countdown', ico: 'starBadge', active: k === 'smart:countdown', title: '倒数纪念日' }),
+    railItem({ key: 'smart:assistant', ico: 'sparkle', active: k === 'smart:assistant', title: '滴答助手' }),
     railItem({ act: 'search', ico: 'search', title: '搜索（Ctrl+F）' })
   ].join('');
 
   railFoot.innerHTML = [
     railItem({ act: 'sync', ico: 'refresh', title: '已保存到本机' }),
     railItem({ act: 'notice', ico: 'bell', title: '提醒' }),
-    railItem({ act: 'settings', ico: 'help', title: '设置' })
+    railItem({ act: 'help', ico: 'help', title: '更多' })
   ].join('');
 
   document.getElementById('rail').querySelectorAll('[data-view]').forEach((node) => {
@@ -160,6 +160,13 @@ function renderRail() {
       const act = node.dataset.act;
       if (act === 'search') openSearch();
       if (act === 'settings') openSettings();
+      if (act === 'help') {
+        menu(node, [
+          { label: '统计', icon: 'chart', onClick: () => setView({ type: 'smart', id: 'stats' }) },
+          { label: '设置', icon: 'settings', onClick: () => openSettings() },
+          { label: '关于', icon: 'info', onClick: () => toast('滴答清单 · 个人版，数据只存本机') }
+        ]);
+      }
       if (act === 'sync') toast('数据已保存在本机 data/store.json');
       if (act === 'notice') toast('提醒会在任务时间到达时弹出');
       if (act === 'profile') openSettings();
@@ -318,6 +325,9 @@ function renderTopbar() {
     actions.push(`<button class="icon-btn" data-act="display" title="显示设置">${icon('bulb', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="sort" title="排序">${icon('sort', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="more" title="更多">${icon('more', 20)}</button>`);
+  } else if (view.id === 'countdown') {
+    actions.push(`<button class="icon-btn" data-act="add-cd" title="新建倒数日">${icon('plus', 20)}</button>`);
+    actions.push(`<button class="icon-btn" data-act="more" title="更多">${icon('more', 20)}</button>`);
   } else if (view.id === 'calendar' || view.id === 'matrix' || view.id === 'habits' || view.id === 'stats') {
     actions.push(`<button class="icon-btn" data-act="add-here" title="新建">${icon('plus', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="more" title="更多">${icon('more', 20)}</button>`);
@@ -329,6 +339,7 @@ function renderTopbar() {
   topActions.querySelector('[data-act="display"]')?.addEventListener('click', () => openDisplaySettings());
   topActions.querySelector('[data-act="sort"]')?.addEventListener('click', (e) => openSortMenu(e.currentTarget));
   topActions.querySelector('[data-act="more"]')?.addEventListener('click', (e) => openViewMenu(e.currentTarget));
+  topActions.querySelector('[data-act="add-cd"]')?.addEventListener('click', () => addCountdown(ctx));
   topActions.querySelector('[data-act="add-here"]')?.addEventListener('click', () => {
     const t = S.addTask({ title: '', projectId: view.type === 'project' ? view.id : S.inboxId(), dueDate: startOfDay().getTime() });
     refreshAll();
@@ -457,6 +468,21 @@ function openDisplaySettings() {
   m.box.querySelector('[data-ok]').onclick = () => { m.close(); refreshAll(); };
 }
 
+function renderAssistant(container, ctx) {
+  const name = (S.settings.userName || '我');
+  container.innerHTML = `<div class="ai-wrap">
+    <div class="ai-logo">${icon('sparkle', 44)}</div>
+    <div class="ai-title">下午好，${esc(name)}</div>
+    <div class="ai-banner">${icon('crown', 14)}<span class="grow">本地版没有接入 AI 服务，这里只做界面还原</span><button class="btn-up">了解</button></div>
+    <div class="ai-input">${icon('plus', 16)}<span class="grow">记录你的想法或安排…</span>${icon('arrowUp', 16)}</div>
+    <div class="ai-chips">
+      <span class="ai-chip">${icon('search', 14)}今天有哪些任务</span>
+      <span class="ai-chip">${icon('list', 14)}总结一下今天</span>
+      <span class="ai-chip">${icon('calendar', 14)}规划今日安排</span>
+    </div>
+  </div>`;
+}
+
 /* -------------------------------- 内容 -------------------------------- */
 function renderContent() {
   contentEl.innerHTML = '';
@@ -467,6 +493,8 @@ function renderContent() {
     if (view.id === 'pomodoro') return renderPomodoro(contentEl, ctx);
     if (view.id === 'habits') return renderHabits(contentEl, ctx);
     if (view.id === 'stats') return renderStats(contentEl, ctx);
+    if (view.id === 'countdown') return renderCountdown(contentEl, ctx);
+    if (view.id === 'assistant') return renderAssistant(contentEl, ctx);
   }
   if (mode === 'kanban') return renderKanban(contentEl, ctx);
   if (mode === 'timeline') return renderTimeline(contentEl, ctx);
@@ -482,7 +510,6 @@ function refreshAll() {
   addbarWrap.classList.toggle('hidden', fullWidth || S.settings.showAddbar === false);
   renderContent();
   renderDetail(detailEl, ctx);
-  if (selectedTaskId) positionDetail();
 }
 
 function setView(v) {
@@ -494,32 +521,13 @@ function setView(v) {
 }
 
 function positionDetail() {
-  if (!selectedTaskId || detailEl.classList.contains('hidden')) return;
-  const row = contentEl.querySelector(`.task-row[data-id="${selectedTaskId}"], .kb-card[data-id="${selectedTaskId}"], .mx-task[data-id="${selectedTaskId}"]`);
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-  const cw = detailEl.offsetWidth || 452;
-  const ch = detailEl.offsetHeight || 480;
-  let left, top;
-  if (row) {
-    const r = row.getBoundingClientRect();
-    left = r.left + 120;
-    top = r.top - 28;
-  } else {
-    left = W - cw - 60;
-    top = 90;
-  }
-  left = Math.max(12, Math.min(left, W - cw - 12));
-  top = Math.max(12, Math.min(top, H - ch - 12));
-  detailEl.style.left = left + 'px';
-  detailEl.style.top = top + 'px';
+  // 详情是右侧固定面板，由 flex 布局自动排布，无需定位
 }
 
 function openTask(id, opts = {}) {
   selectedTaskId = id;
   mdPreview = true;
   renderDetail(detailEl, ctx);
-  positionDetail();
   contentEl.querySelectorAll('.selected').forEach((r) => r.classList.remove('selected'));
   const row = contentEl.querySelector(`.task-row[data-id="${id}"], .kb-card[data-id="${id}"], .mx-task[data-id="${id}"]`);
   if (row) row.classList.add('selected');

@@ -125,7 +125,7 @@ export function renderList(container, ctx) {
           <span class="s-line"></span>
         </div>` : ''}
         <div class="rows" ${collapsed.has(g.key) ? 'style="display:none"' : ''}>
-          ${g.tasks.map((t) => taskRowHtml(t, { selected: ctx.selectedTaskId === t.id, highlight: ctx.searchQuery })).join('')}
+          ${g.tasks.map((t) => taskRowHtml(t, { selected: ctx.selectedTaskId === t.id, highlight: ctx.searchQuery, showList: ctx.view.type !== 'project' })).join('')}
         </div>
       </div>`;
     }

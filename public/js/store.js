@@ -21,6 +21,7 @@ export const S = {
     st.tags = st.tags || [];
     st.habits = st.habits || [];
     st.pomodoros = st.pomodoros || [];
+    st.countdowns = st.countdowns || [];
     for (const t of st.tasks) {
       if (!Array.isArray(t.tags)) t.tags = [];
       if (!Array.isArray(t.reminders)) t.reminders = [];
