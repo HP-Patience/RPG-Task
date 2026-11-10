@@ -125,10 +125,18 @@ function applyTheme() {
 }
 
 /* ------------------------------ 图标导航栏 ------------------------------ */
-function railItem({ key, ico, count, active, cls = '', title, act }) {
+// 番茄在官方侧栏是个纯圆环图形（非 sprite）：外圈 r=170 sw=60，内圆 r=72
+const POMO_CIRCLE = `<svg width="28" height="28" viewBox="0 0 400 400" class="r-pomo"><circle cx="200" cy="200" r="170" stroke-width="60" fill="none" stroke="currentColor" opacity=".45"/><circle cx="200" cy="200" r="72" fill="currentColor"/></svg>`;
+
+// 官方侧栏图标是 28 网格
+const OFFICIAL_META_28 = ['list-sidebar', 'calendar-sidebar', 'matrix-sidebar', 'habit-sidebar', 'v1_TabAI', 'countdown-sidebar', 'search-sidebar', 'sidebar-sync', 'notification-sidebar', 'question-sidebar'];
+
+function railItem({ key, ico, off, count, active, cls = '', title, act }) {
+  const name = off || ico;
+  const body = name === 'pomodoro-circle' ? POMO_CIRCLE : icon(name, OFFICIAL_META_28.includes(name) ? 28 : 20);
   return `<div class="rail-item ${cls}${active ? ' active' : ''}" ${key ? `data-view="${key}"` : ''} ${
     act ? `data-act="${act}"` : ''
-  } title="${esc(title || '')}">${icon(ico, 20)}${count ? `<span class="r-count">${count}</span>` : ''}</div>`;
+  } title="${esc(title || '')}">${body}${count ? `<span class="r-count">${count}</span>` : ''}</div>`;
 }
 
 function renderRail() {
@@ -137,15 +145,16 @@ function renderRail() {
     S.settings.userName || '我'
   ).slice(0, 1)}<span class="crown">${icon('crown', 10)}</span></div>`;
 
+  // 官方顺序（实测）：列表 → 日历 → 四象限 → 习惯 → AI → 倒数日 → 番茄 → 搜索
   railMain.innerHTML = [
-    railItem({ key: 'smart:today', ico: 'inboxCheck', count: S.todayTasks().length, active: k === 'smart:today', cls: 'inbox', title: '今天' }),
-    railItem({ key: 'smart:calendar', ico: 'calendar', active: k === 'smart:calendar', title: '日历' }),
-    railItem({ key: 'smart:matrix', ico: 'matrix', active: k === 'smart:matrix', title: '四象限' }),
-    railItem({ key: 'smart:pomodoro', ico: 'timer', active: k === 'smart:pomodoro', title: '番茄专注' }),
-    railItem({ key: 'smart:habits', ico: 'habit', active: k === 'smart:habits', title: '习惯打卡' }),
-    railItem({ key: 'smart:countdown', ico: 'starBadge', active: k === 'smart:countdown', title: '倒数纪念日' }),
-    railItem({ key: 'smart:assistant', ico: 'sparkle', active: k === 'smart:assistant', title: '滴答助手' }),
-    railItem({ act: 'search', ico: 'search', title: '搜索（Ctrl+F）' })
+    railItem({ key: 'smart:today', off: 'list-sidebar', active: k === 'smart:today', title: '任务列表' }),
+    railItem({ key: 'smart:calendar', off: 'calendar-sidebar', active: k === 'smart:calendar', title: '日历' }),
+    railItem({ key: 'smart:matrix', off: 'matrix-sidebar', active: k === 'smart:matrix', title: '四象限' }),
+    railItem({ key: 'smart:habits', off: 'habit-sidebar', active: k === 'smart:habits', title: '习惯打卡' }),
+    railItem({ key: 'smart:assistant', off: 'v1_TabAI', active: k === 'smart:assistant', title: '滴答助手' }),
+    railItem({ key: 'smart:countdown', off: 'countdown-sidebar', active: k === 'smart:countdown', title: '倒数纪念日' }),
+    railItem({ key: 'smart:pomodoro', off: 'pomodoro-circle', active: k === 'smart:pomodoro', title: '番茄专注' }),
+    railItem({ act: 'search', off: 'search-sidebar', title: '搜索（Ctrl+F）' })
   ].join('');
 
   railFoot.innerHTML = [

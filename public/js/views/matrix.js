@@ -84,12 +84,9 @@ export function renderMatrix(container, ctx) {
       .map(
         (q) => `<div class="mx-quad ${q.cls}" data-q="${q.key}">
         <div class="mx-head">
-          <span class="mx-dot" style="background:${q.color}"></span>
+          <span class="mx-badge" style="color:${q.color}">${icon('error-warning-line', 13)}</span>
           <span class="mx-title" style="color:${q.color}">${esc(q.title)}</span>
-          <span class="cnt">${buckets[q.key].length}</span>
-          <span class="spacer"></span>
-          <button class="icon-btn" data-qadd="${q.key}" style="width:26px;height:26px">${icon('plus', 16)}</button>
-          <button class="icon-btn" data-qmore="${q.key}" style="width:26px;height:26px">${icon('more', 16)}</button>
+          <span class="cnt">${buckets[q.key].length || ''}</span>
         </div>
         <div class="mx-list">
           ${

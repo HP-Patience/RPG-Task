@@ -1,0 +1,35 @@
+{
+ "transitions": [],
+ "animations": [],
+ "radii": {
+  "sidebarItem": {
+   "radius": "10px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "padding": "0px 12px",
+   "fs": "14px",
+   "shadow": null
+  },
+  "taskRow": {
+   "radius": "0px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "padding": "0px 0px 8px",
+   "fs": "14px",
+   "shadow": null
+  },
+  "addTaskBox": {
+   "radius": "0px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "padding": "0px",
+   "fs": "14px",
+   "shadow": null
+  },
+  "button": {
+   "radius": "0px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "padding": "0px",
+   "fs": "14px",
+   "shadow": null
+  },
+  "card": null
+ }
+}

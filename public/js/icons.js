@@ -1,3 +1,6 @@
+// 图标集：优先使用官方 sprite（实心），缺失时回退到线性图标
+import { OFFICIAL_ICONS, officialIcon } from './icons-official.js';
+
 // 图标集：统一 24 网格、线性描边、currentColor
 const P = {
   inbox: '<path d="M4 13h4l1.5 2.5h5L16 13h4"/><path d="M4 13 6 5.5A2 2 0 0 1 7.9 4h8.2a2 2 0 0 1 1.9 1.5L20 13v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4Z"/>',
@@ -83,7 +86,90 @@ const P = {
   fire: '<path d="M12 21c3.6 0 6-2.3 6-5.5 0-3.6-3.2-5.2-3.8-8.5-2 1.5-2.7 3.4-2.5 5-1-.4-1.7-1.3-1.9-2.5C8.3 11 6 12.6 6 15.5 6 18.7 8.4 21 12 21Z"/>'
 };
 
+/* 旧名 → 官方 sprite id 的映射：命中时用官方实心图标 */
+const OFFICIAL_MAP = {
+  inbox: 'inbox-list',
+  today: 'today-list',
+  week: 'sidebar-today-list',
+  calendar: 'calendar-sidebar',
+  matrix: 'matrix-sidebar',
+  timer: 'pomo',
+  habit: 'habit-sidebar',
+  tag: 'tag',
+  filter: 'sort',
+  search: 'search',
+  plus: 'add',
+  more: 'more',
+  sort: 'sort',
+  list: 'list-mode',
+  kanban: 'kanban-mode',
+  timeline: 'timeline-mode',
+  chevronDown: 'down-arrow',
+  chevronRight: 'chevron-right',
+  chevronLeft: 'chevron-left',
+  close: 'close',
+  trash: 'delete',
+  note: 'note',
+  flag: 'flags',
+  clock: 'duedate',
+  repeat: 'repeat',
+  bell: 'reminder',
+  folder: 'folder',
+  settings: 'setting',
+  check: 'selected',
+  play: 'play',
+  pause: 'focus-pause',
+  reset: 'refresh',
+  edit: 'edit',
+  info: 'question',
+  download: 'download',
+  star: 'pin-task',
+  minus: 'add',
+  eye: 'eye',
+  link: 'focus-link',
+  target: 'overdue',
+  arrowUp: 'arrow-up',
+  bulb: 'tips',
+  crown: 'crown',
+  inboxCheck: 'completed',
+  grid4: 'outlined-matrix',
+  chart: 'statistics',
+  checkCircle: 'checkbox-circle-line',
+  refresh: 'refresh',
+  help: 'help',
+  comment: 'comment',
+  layout: 'sidebar-collapse',
+  printer: 'print-in-list',
+  fire: 'trend-up',
+  starBadge: 'type_anniversary',
+  sparkle: 'v1_TabAI',
+  subtask: 'subtask',
+  focus: 'pomo-start',
+  pinUp: 'pin-task',
+  moveTo: 'move-list',
+  abandon: 'wont-do',
+  link2: 'copy-task-link',
+  sticky: 'note',
+  noteTo: 'convert_note',
+  sunOutline: 'quick-today',
+  sunRise: 'quick-tomorrow',
+  calendarArrow: 'quick-nextweek',
+  subtaskAdd: 'subtask-add',
+  copy: 'copy',
+  duplicate: 'copy',
+  drag: 'drag',
+  archive: 'archive',
+  sortAsc: 'sort-by-title',
+  rows: 'section-list'
+};
+
 export function icon(name, size = 18, cls = '') {
+  // 1) 直接传官方 sprite id
+  if (OFFICIAL_ICONS[name]) return officialIcon(name, size, cls);
+  // 2) 旧语义名 → 官方 id
+  const off = OFFICIAL_MAP[name];
+  if (off && OFFICIAL_ICONS[off]) return officialIcon(off, size, cls);
+  // 3) 回退到内置线性图标
   const d = P[name];
   if (!d) return '';
   return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;

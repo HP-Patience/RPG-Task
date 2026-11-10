@@ -1,0 +1,56 @@
+{
+ "dims": {
+  "rail": {
+   "w": 1484,
+   "h": 849,
+   "x": 0,
+   "y": 0,
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "fs": "14px",
+   "fw": "400",
+   "lh": "normal",
+   "border": "rgb(0, 0, 0)",
+   "padding": "0px"
+  },
+  "railFound": {
+   "w": 50,
+   "bg": "rgba(0, 0, 0, 0)",
+   "borderRight": "rgb(25, 25, 25)"
+  },
+  "panelFound": {
+   "w": 240,
+   "x": 50,
+   "bg": "rgba(0, 0, 0, 0)",
+   "borderRight": "rgb(25, 25, 25)"
+  },
+  "rowFound": {
+   "h": 32,
+   "fs": "14px",
+   "lh": "normal",
+   "padding": "3px 12px 0px"
+  },
+  "itemFound": {
+   "h": 36,
+   "w": 239,
+   "fs": "14px"
+  },
+  "bodyFont": "\"Color Emoji\", system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"",
+  "bodyFs": "14px"
+ },
+ "themeTry": [
+  {
+   "tag": "BODY",
+   "cls": "sidebar dida webkit zh_CN",
+   "txt": "#dark-empty-default-"
+  },
+  {
+   "tag": "DIV",
+   "cls": "dndPlaceholder_1r3nk ui-sortable-placeholder background-them",
+   "txt": ""
+  }
+ ],
+ "darkVars": {
+  "__err": "SyntaxError: Unexpected token '.'"
+ }
+}

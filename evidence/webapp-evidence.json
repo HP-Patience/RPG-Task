@@ -1,0 +1,2354 @@
+{
+ "href": "https://dida365.com/webapp/#p/inbox/tasks",
+ "outline": "svg\n  symbol\n    path\n  symbol\n    g\n      path\n      path\n  symbol\n    path\n  symbol\n    g\n      path\n      path\n  symbol\n    path\n  symbol\n    path\n  symbol\n    path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    path\n  symbol\n    path\n  symbol\n    g\n      circle\n      path\n  symbol\n    path\n  symbol\n    path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    path\n  symbol\n    path\n  symbol\n    path\n  symbol\n    g\n      path\n      rect\n  symbol\n    path\n  symbol\n    path\n  symbol\n    path\n  symbol\n    path\n  symbol\n    path\n  symbol\n    path\n  symbol\n    g\n      path\n      path\n  symbol\n    path\n    path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    path\n  symbol\n    g\n      circle\n      path\n  symbol\n    g\n      path\n  symbol\n    path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    path\n    path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    path\n  symbol\n    path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    path\n  symbol\n    path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    path\n  symbol\n    path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    path\n  symbol\n    defs\n      clippath\n    g\n      path\n  symbol\n    defs\n      clippath",
+ "svgs": [
+  {
+   "cls": "",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "<path d=\"M17,26 C17.4909198,26 17.8992167,26.3537503 17.9838887,26.8202487 L18,27 L18,34 L18.0101854,34.3525456 C18.1926782,37.5021601 20.8046382,40 24,40 C27.1953618,40 29.8073218,37.5021601 29.9898146,34.3525456 L30,34 L30,27 C30,26.5090802 30.3537503,26.1007833 30.8202487,26.0161113 L31,26 L33,26 C33.4909198,26 33.8992167,26.3537503 33.9838887,26.8202487 L34,27 L34,34 L33.990761,34.4337792 C33.7636362,39.7553866 29.3775094,44 24,44 C18.6224906,44 14.2363638,39.7553866 14.009239,34.4337792 L14,34 L14,27 C14,26.5090802 14.3537503,26.1007833 14.8202487,26.0161113 L15,26 L17,26 Z M25,18 C25.552",
+   "html": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" style=\"position: absolute; width: 0; height: 0\" aria-hidden=\"true\" id=\"__SVG_SPRITE_NODE__\"><symbol viewBox=\"0 0 48 48\" id=\"ac-add-file\"><path d=\"M17,26 C17.4909198,26 17.8992167,26.3537503 17.9838887,26.8202487 L18,27 L18,34 L18.0101854,34.3525456 C18.1926782,37.5021601 20.8046382,40 24,40 C27.1953618,40 29.8073218,37.5021601 29.9898146,34.3525456 L30,34 L30,27 C30,26.5090802 30.3537503,26.1007833 30.8202487,26.0161113 L31,26 L33,26 C33.4909198,26 33.8992167,26.3537503 33.9838887,26.8202487 L34,27 L34,34 L33.990761,34.4337792 C33.7636362,39.7553866 29.3775094,44 24,44 C18.6224906,44 14.2363638,39.7553866 14.009239,34.4337792 L14,34 L14,27 C14,26.5090802 14.3537503,26.1007833 14.8202487,26.0161113 L15,26 L17,26 Z M25,18 C25.5522847,18 26,18.4477153 26,19 L26,29 C26,29.5522847 25.5522847,30 25,30 L23,30 C22"
+  },
+  {
+   "cls": "icon-user-icon icon-s-normal-tny absolute text-[#aeaeae]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-user-icon icon-s-normal-tny absolute text-[#aeaeae]\" style=\"width: 10px; height: 10px; right: -3px; top: -3px;\"><use xlink:href=\"#user-icon\"></use></svg>"
+  },
+  {
+   "cls": "icon-list-sidebar w-[28px] h-[28px] text-grey whiteSvg_2wUcK opacity-40 hover:opacity-60",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-list-sidebar w-[28px] h-[28px] text-grey whiteSvg_2wUcK opacity-40 hover:opacity-60\"><use xlink:href=\"#list-sidebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-calendar-sidebar w-[28px] h-[28px] text-grey whiteSvg_2wUcK opacity-40 hover:opacity-60",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-calendar-sidebar w-[28px] h-[28px] text-grey whiteSvg_2wUcK opacity-40 hover:opacity-60\"><use xlink:href=\"#calendar-sidebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-search-sidebar w-[28px] h-[28px] text-grey whiteSvg_2wUcK opacity-40 hover:opacity-60",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-search-sidebar w-[28px] h-[28px] text-grey whiteSvg_2wUcK opacity-40 hover:opacity-60\"><use xlink:href=\"#search-sidebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-sidebar-sync w-[28px] h-[28px] text-grey opacity-40 hover:opacity-60",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-sidebar-sync w-[28px] h-[28px] text-grey opacity-40 hover:opacity-60\"><use xlink:href=\"#sidebar-sync\"></use></svg>"
+  },
+  {
+   "cls": "icon-notification-sidebar w-[28px] h-[28px] text-grey opacity-40 hover:opacity-60",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-notification-sidebar w-[28px] h-[28px] text-grey opacity-40 hover:opacity-60\"><use xlink:href=\"#notification-sidebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-question-sidebar w-[28px] h-[28px] text-grey opacity-40 hover:opacity-60",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-question-sidebar w-[28px] h-[28px] text-grey opacity-40 hover:opacity-60\"><use xlink:href=\"#question-sidebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-today-icon-10 w-full h-full text-sidebar-color",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-today-icon-10 w-full h-full text-sidebar-color\"><use xlink:href=\"#today-icon-10\"></use></svg>"
+  },
+  {
+   "cls": "icon-more-titlebar w-[16px] h-[16px] hover:text-sidebar-color text-sidebar-color-40",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-more-titlebar w-[16px] h-[16px] hover:text-sidebar-color text-sidebar-color-40\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-today-icon-10 w-full h-full text-sidebar-color",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-today-icon-10 w-full h-full text-sidebar-color\"><use xlink:href=\"#today-icon-10\"></use></svg>"
+  },
+  {
+   "cls": "icon-today-icon-tu w-full h-full text-sidebar-color",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-today-icon-tu w-full h-full text-sidebar-color\"><use xlink:href=\"#today-icon-tu\"></use></svg>"
+  },
+  {
+   "cls": "icon-more-titlebar w-[16px] h-[16px] hover:text-sidebar-color text-sidebar-color-40",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-more-titlebar w-[16px] h-[16px] hover:text-sidebar-color text-sidebar-color-40\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-today-icon-tu w-full h-full text-sidebar-color",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-today-icon-tu w-full h-full text-sidebar-color\"><use xlink:href=\"#today-icon-tu\"></use></svg>"
+  },
+  {
+   "cls": "icon-inbox-list w-full h-full text-sidebar-color",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-inbox-list w-full h-full text-sidebar-color\"><use xlink:href=\"#inbox-list\"></use></svg>"
+  },
+  {
+   "cls": "icon-more-titlebar w-[16px] h-[16px] hover:text-sidebar-color text-sidebar-color-40",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-more-titlebar w-[16px] h-[16px] hover:text-sidebar-color text-sidebar-color-40\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-inbox-list w-full h-full text-sidebar-color",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-inbox-list w-full h-full text-sidebar-color\"><use xlink:href=\"#inbox-list\"></use></svg>"
+  },
+  {
+   "cls": "icon-thin-triangle-down w-[12px] h-[12px] cursor-pointer transform  text-sidebar-color-40 group-hover/collapsed:text-sidebar-color",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-thin-triangle-down w-[12px] h-[12px] cursor-pointer transform text-sidebar-color-40 group-hover/collapsed:text-sidebar-color\"><use xlink:href=\"#thin-triangle-down\"></use></svg>"
+  },
+  {
+   "cls": "icon-add w-[16px] h-[16px] cursor-pointer transform text-sidebar-color opacity-40 hover:opacity-100",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-add w-[16px] h-[16px] cursor-pointer transform text-sidebar-color opacity-40 hover:opacity-100\"><use xlink:href=\"#add\"></use></svg>"
+  },
+  {
+   "cls": "icon-thin-triangle-down w-[12px] h-[12px] cursor-pointer transform  text-sidebar-color-40 group-hover/collapsed:text-sidebar-color",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-thin-triangle-down w-[12px] h-[12px] cursor-pointer transform text-sidebar-color-40 group-hover/collapsed:text-sidebar-color\"><use xlink:href=\"#thin-triangle-down\"></use></svg>"
+  },
+  {
+   "cls": "icon-more-titlebar w-[16px] h-[16px] cursor-pointer transform text-sidebar-color opacity-40 hover:opacity-100",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-more-titlebar w-[16px] h-[16px] cursor-pointer transform text-sidebar-color opacity-40 hover:opacity-100\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-add w-[16px] h-[16px] cursor-pointer transform text-sidebar-color opacity-40 hover:opacity-100",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-add w-[16px] h-[16px] cursor-pointer transform text-sidebar-color opacity-40 hover:opacity-100\"><use xlink:href=\"#add\"></use></svg>"
+  },
+  {
+   "cls": "icon-thin-triangle-down w-[12px] h-[12px] cursor-pointer transform  text-sidebar-color-40 group-hover/collapsed:text-sidebar-color",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-thin-triangle-down w-[12px] h-[12px] cursor-pointer transform text-sidebar-color-40 group-hover/collapsed:text-sidebar-color\"><use xlink:href=\"#thin-triangle-down\"></use></svg>"
+  },
+  {
+   "cls": "icon-more-titlebar w-[16px] h-[16px] cursor-pointer transform text-sidebar-color opacity-40 hover:opacity-100",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-more-titlebar w-[16px] h-[16px] cursor-pointer transform text-sidebar-color opacity-40 hover:opacity-100\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-add w-[16px] h-[16px] cursor-pointer transform text-sidebar-color opacity-40 hover:opacity-100",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-add w-[16px] h-[16px] cursor-pointer transform text-sidebar-color opacity-40 hover:opacity-100\"><use xlink:href=\"#add\"></use></svg>"
+  },
+  {
+   "cls": "icon-sidebar-completed-list w-full h-full text-sidebar-color",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-sidebar-completed-list w-full h-full text-sidebar-color\"><use xlink:href=\"#sidebar-completed-list\"></use></svg>"
+  },
+  {
+   "cls": "icon-more-titlebar w-[16px] h-[16px] hover:text-sidebar-color text-sidebar-color-40",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-more-titlebar w-[16px] h-[16px] hover:text-sidebar-color text-sidebar-color-40\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-sidebar-completed-list w-full h-full text-sidebar-color",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-sidebar-completed-list w-full h-full text-sidebar-color\"><use xlink:href=\"#sidebar-completed-list\"></use></svg>"
+  },
+  {
+   "cls": "icon-delete w-full h-full text-sidebar-color",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-delete w-full h-full text-sidebar-color\"><use xlink:href=\"#delete\"></use></svg>"
+  },
+  {
+   "cls": "icon-more-titlebar w-[16px] h-[16px] hover:text-sidebar-color text-sidebar-color-40",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-more-titlebar w-[16px] h-[16px] hover:text-sidebar-color text-sidebar-color-40\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-delete w-full h-full text-sidebar-color",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-delete w-full h-full text-sidebar-color\"><use xlink:href=\"#delete\"></use></svg>"
+  },
+  {
+   "cls": "icon-upgrade-button-bg text-sidebar-color-40",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-upgrade-button-bg text-sidebar-color-40\"><use xlink:href=\"#upgrade-button-bg\"></use></svg>"
+  },
+  {
+   "cls": "icon-chevron-right text-sidebar-color-40",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-chevron-right text-sidebar-color-40\"><use xlink:href=\"#chevron-right\"></use></svg>"
+  },
+  {
+   "cls": "icon-sidebar-collapse w-[20px] h-[20px] toggleSideBarIcon relative z-[1]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-sidebar-collapse w-[20px] h-[20px] toggleSideBarIcon relative z-[1]\"><use xlink:href=\"#sidebar-collapse\"></use></svg>"
+  },
+  {
+   "cls": "icon-sort i-o-36 i-h-o-54 w-[20px] h-[20px] cursor-pointer relative z-[1]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-sort i-o-36 i-h-o-54 w-[20px] h-[20px] cursor-pointer relative z-[1]\"><use xlink:href=\"#sort\"></use></svg>"
+  },
+  {
+   "cls": "icon-more-titlebar i-o-36 i-h-o-54 w-[20px] h-[20px] cursor-pointer relative z-[1]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-more-titlebar i-o-36 i-h-o-54 w-[20px] h-[20px] cursor-pointer relative z-[1]\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-add-kanban-task text-grey-20 w-[24px] h-[24px] inline-block flex-none",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-add-kanban-task text-grey-20 w-[24px] h-[24px] inline-block flex-none\"><use xlink:href=\"#add-kanban-task\"></use></svg>"
+  },
+  {
+   "cls": "icon-date-unselected text-grey-60 flex-none",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-date-unselected text-grey-60 flex-none\" style=\"width: 18px; height: 18px;\"><use xlink:href=\"#date-unselected\"></use></svg>"
+  },
+  {
+   "cls": "icon-preset-triangle-down text-grey-60 relative z-[1]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-preset-triangle-down text-grey-60 relative z-[1]\" style=\"width: 18px; height: 18px;\"><use xlink:href=\"#preset-triangle-down\"></use></svg>"
+  },
+  {
+   "cls": "icon-empty-common-bg text-grey-3 absolute inset-0 dark:text-grey-6",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-empty-common-bg text-grey-3 absolute inset-0 dark:text-grey-6\" style=\"width: 168px; height: 168px;\"><use xlink:href=\"#empty-common-bg\"></use></svg>"
+  },
+  {
+   "cls": "icon-empty-inbox-2 absolute inset-0 text-white dark:text-[#DDDEE1]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-empty-inbox-2 absolute inset-0 text-white dark:text-[#DDDEE1]\" style=\"width: 168px; height: 168px;\"><use xlink:href=\"#empty-inbox-2\"></use></svg>"
+  },
+  {
+   "cls": "icon-empty-inbox-3 absolute inset-0 text-primary",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-empty-inbox-3 absolute inset-0 text-primary\" style=\"width: 168px; height: 168px;\"><use xlink:href=\"#empty-inbox-3\"></use></svg>"
+  },
+  {
+   "cls": "icon-empty-inbox-5 absolute inset-0 text-[#EDEDED] dark:text-[#CDCDCD]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-empty-inbox-5 absolute inset-0 text-[#EDEDED] dark:text-[#CDCDCD]\" style=\"width: 168px; height: 168px;\"><use xlink:href=\"#empty-inbox-5\"></use></svg>"
+  },
+  {
+   "cls": "icon-empty-inbox-6 absolute inset-0",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-empty-inbox-6 absolute inset-0\" style=\"width: 168px; height: 168px; color: rgb(21, 34, 75);\"><use xlink:href=\"#empty-inbox-6\"></use></svg>"
+  },
+  {
+   "cls": "icon-empty-inbox-7 absolute inset-0",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-empty-inbox-7 absolute inset-0\" style=\"width: 168px; height: 168px; color: rgb(21, 34, 75);\"><use xlink:href=\"#empty-inbox-7\"></use></svg>"
+  },
+  {
+   "cls": "icon-empty-task-detail-1 text-grey-6 absolute bottom-0 left-1/2 -translate-x-1/2",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-empty-task-detail-1 text-grey-6 absolute bottom-0 left-1/2 -translate-x-1/2\" style=\"width: 1200px; height: 1164px;\"><use xlink:href=\"#empty-task-detail-1\"></use></svg>"
+  },
+  {
+   "cls": "icon-empty-task-detail-2 text-grey-3 absolute bottom-0 left-1/2 -translate-x-1/2",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-empty-task-detail-2 text-grey-3 absolute bottom-0 left-1/2 -translate-x-1/2\" style=\"width: 1200px; height: 1164px;\"><use xlink:href=\"#empty-task-detail-2\"></use></svg>"
+  },
+  {
+   "cls": "icon-empty-task-detail-3 text-grey-5 absolute bottom-0 left-1/2 -translate-x-1/2",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-empty-task-detail-3 text-grey-5 absolute bottom-0 left-1/2 -translate-x-1/2\" style=\"width: 1200px; height: 1164px;\"><use xlink:href=\"#empty-task-detail-3\"></use></svg>"
+  },
+  {
+   "cls": "icon-date-unselected text-grey-60 flex-none",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-date-unselected text-grey-60 flex-none\" style=\"width: 18px; height: 18px;\"><use xlink:href=\"#date-unselected\"></use></svg>"
+  },
+  {
+   "cls": "icon-priority-0 fast-transition text-grey-60 relative z-[1]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-priority-0 fast-transition text-grey-60 relative z-[1]\" style=\"width: 18px; height: 18px;\"><use xlink:href=\"#priority-0\"></use></svg>"
+  },
+  {
+   "cls": "icon-move-list flex-none text-grey-60",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-move-list flex-none text-grey-60\" style=\"width: 18px; height: 18px;\"><use xlink:href=\"#move-list\"></use></svg>"
+  },
+  {
+   "cls": "icon-tag text-grey-60 relative z-[1]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-tag text-grey-60 relative z-[1]\" style=\"width: 18px; height: 18px;\"><use xlink:href=\"#tag\"></use></svg>"
+  },
+  {
+   "cls": "icon-more-titlebar text-grey-60 relative z-[1]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-more-titlebar text-grey-60 relative z-[1]\" style=\"width: 18px; height: 18px;\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-list-sidebar text-primary w-[28px] h-[28px]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-list-sidebar text-primary w-[28px] h-[28px]\"><use xlink:href=\"#list-sidebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-calendar-sidebar w-[28px] h-[28px]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-calendar-sidebar w-[28px] h-[28px]\" style=\"color: rgba(25, 25, 25, 0.4);\"><use xlink:href=\"#calendar-sidebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-list-sidebar text-primary w-[28px] h-[28px]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-list-sidebar text-primary w-[28px] h-[28px]\"><use xlink:href=\"#list-sidebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-calendar-sidebar w-[28px] h-[28px]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-calendar-sidebar w-[28px] h-[28px]\" style=\"color: rgba(25, 25, 25, 0.4);\"><use xlink:href=\"#calendar-sidebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-today-icon-10 w-[20px] h-[20px] text-[#191919] opacity-60",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-today-icon-10 w-[20px] h-[20px] text-[#191919] opacity-60\"><use xlink:href=\"#today-icon-10\"></use></svg>"
+  },
+  {
+   "cls": "icon-today-icon-tu w-[20px] h-[20px] text-[#191919] opacity-60",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-today-icon-tu w-[20px] h-[20px] text-[#191919] opacity-60\"><use xlink:href=\"#today-icon-tu\"></use></svg>"
+  },
+  {
+   "cls": "icon-inbox-list w-[20px] h-[20px] text-[#191919] opacity-60",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-inbox-list w-[20px] h-[20px] text-[#191919] opacity-60\"><use xlink:href=\"#inbox-list\"></use></svg>"
+  },
+  {
+   "cls": "icon-list-sidebar text-primary w-[24px] h-[24px]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-list-sidebar text-primary w-[24px] h-[24px]\"><use xlink:href=\"#list-sidebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-calendar-sidebar text-primary w-[24px] h-[24px]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-calendar-sidebar text-primary w-[24px] h-[24px]\"><use xlink:href=\"#calendar-sidebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-matrix-sidebar text-grey-40 w-[24px] h-[24px]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-matrix-sidebar text-grey-40 w-[24px] h-[24px]\"><use xlink:href=\"#matrix-sidebar\"></use></svg>"
+  },
+  {
+   "cls": "rounded-full opacity-40",
+   "vb": "0 0 400 400",
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "<circle cx=\"200\" cy=\"200\" r=\"170\" stroke-width=\"60\" fill=\"none\" class=\"stroke-grey\"></circle>|<circle cx=\"200\" cy=\"200\" r=\"72\" class=\"fill-current text-grey\"></circle>",
+   "html": "<svg class=\"rounded-full opacity-40\" width=\"20\" height=\"20\" viewBox=\"0 0 400 400\"><circle cx=\"200\" cy=\"200\" r=\"170\" stroke-width=\"60\" fill=\"none\" class=\"stroke-grey\"></circle><circle cx=\"200\" cy=\"200\" r=\"72\" class=\"fill-current text-grey\"></circle></svg>"
+  },
+  {
+   "cls": "icon-habit-sidebar text-grey-40 w-[24px] h-[24px]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-habit-sidebar text-grey-40 w-[24px] h-[24px]\"><use xlink:href=\"#habit-sidebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-countdown-sidebar text-grey-40 w-[24px] h-[24px]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-countdown-sidebar text-grey-40 w-[24px] h-[24px]\"><use xlink:href=\"#countdown-sidebar\"></use></svg>"
+  },
+  {
+   "cls": "icon-v1_TabAI text-grey-40 w-[24px] h-[24px]",
+   "vb": null,
+   "stroke": null,
+   "fill": null,
+   "sw": null,
+   "paths": "",
+   "html": "<svg class=\"icon-v1_TabAI text-grey-40 w-[24px] h-[24px]\"><use xlink:href=\"#v1_TabAI\"></use></svg>"
+  }
+ ],
+ "cssVars": {},
+ "keyframes": [],
+ "rowSample": {
+  "cls": "tasklist tasks flex flex-col h-full flex-1 overflow-hidden relative g-center tasklist_1bOvH min-w-[370px]",
+  "html": "<div id=\"task-list-view\" class=\"tasklist tasks flex flex-col h-full flex-1 overflow-hidden relative g-center tasklist_1bOvH min-w-[370px]\" tabindex=\"-1\"><div class=\"hide-in-print absolute inset-0 pointer-events-none\"><div class=\"absolute inset-0 bg-main-background-90 dark:bg-screen-background\"></div></div><header class=\"tl-bar pt-[15px] flex items-center justify-between relative pb-[15px]\" style=\"padding-left: 22px; padding-right: 22px;\"><button type=\"button\" id=\"left-menu-t\" class=\"left-menu-t mr-[6px] w-[20px] h-[20px] flex-none\"><div class=\"relative flex items-center group bgIconWrapper_aJONI\"><div class=\"absolute opacity-0 z-0 bg cursor-pointer bg-grey-5 dark:bg-white-5 bg_LSNT6 rounded-hover-bg\" style=\"inset: -5px;\"></div><svg class=\"icon-sidebar-collapse w-[20px] h-[20px] toggleSideBarIcon relative z-[1]\"><use xlink:href=\"#sidebar-collapse\"></use></svg></div></button><div id=\"project-name-bar\" class=\"tl-bar-project-name overflow-hidden max-w-[calc(100%-100px)] group relative rounded-hover-bg flex items-center\" style=\"height: 34px; margin-left: -4px;\"><div class=\"tl-des select-enabled font-semibold relative z-[2] flex-auto truncate overflow-hidden\" style=\"margin: 0px 6px; font-size: 20px; line-height: 28px; padding-right: 0px;\">收集箱</div></div><div class=\"tl-bar-action-bar flex-auto items-center h-[18px] leading-[18px] flex justify-between\"><div class=\"tl-bar-action tl-bar-share-action flex items-center flex-auto px-[8px]\"></div><div class=\"flex items-center\"><div class=\"mr-[16px]\"><div id=\"group-order-option\" data-order-by=\"sortOrder\" data-group-by=\"sortOrder\" data-order=\"asc\"><div class=\"tl-bar-action\" tabindex=\"0\"><a class=\"action-btn\"><div class=\"relative flex items-center group bgIconWrapper_aJONI\"><div class=\"absolute opacity-0 z-0 bg cursor-pointer bg-grey-5 dark:bg-white-5 bg_LSNT6 rounded-hover-bg\" style=\"inset: -5px;\"></div><svg class=\"icon-sort i-o-36 i-h-o-54 w-[20px] h-[20px] cursor-pointer relative z-[1]\"><use xlink:href=\"#sort\"></use></svg></div><"
+ },
+ "rail": [
+  {
+   "i": 0,
+   "label": "#dark-empty-default-",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" style=\"position: absolute; width: 0; height: 0\" aria-hidden=\"true\" id=\"__SVG_SPRITE_NODE__\"><symbol viewBox=\"0 0 48 48\" id=\"ac-add-file\"><path d=\"M17,26 C17.4909198,26 17.8992167,26.3537503 17.9838887,26.8202487 L18,2"
+  },
+  {
+   "i": 1,
+   "label": "",
+   "svg": "<svg class=\"icon-user-icon icon-s-normal-tny absolute text-[#aeaeae]\" style=\"width: 10px; height: 10px; right: -3px; top: -3px;\"><use xlink:href=\"#user-icon\"></use></svg>"
+  },
+  {
+   "i": 2,
+   "label": "",
+   "svg": "<svg class=\"icon-list-sidebar w-[28px] h-[28px] text-grey whiteSvg_2wUcK opacity-40 hover:opacity-60\"><use xlink:href=\"#list-sidebar\"></use></svg>"
+  },
+  {
+   "i": 3,
+   "label": "",
+   "svg": "<svg class=\"icon-calendar-sidebar w-[28px] h-[28px] text-grey whiteSvg_2wUcK opacity-40 hover:opacity-60\"><use xlink:href=\"#calendar-sidebar\"></use></svg>"
+  },
+  {
+   "i": 4,
+   "label": "",
+   "svg": "<svg class=\"icon-search-sidebar w-[28px] h-[28px] text-grey whiteSvg_2wUcK opacity-40 hover:opacity-60\"><use xlink:href=\"#search-sidebar\"></use></svg>"
+  },
+  {
+   "i": 5,
+   "label": "",
+   "svg": "<svg class=\"icon-sidebar-sync w-[28px] h-[28px] text-grey opacity-40 hover:opacity-60\"><use xlink:href=\"#sidebar-sync\"></use></svg>"
+  },
+  {
+   "i": 6,
+   "label": "",
+   "svg": "<svg class=\"icon-notification-sidebar w-[28px] h-[28px] text-grey opacity-40 hover:opacity-60\"><use xlink:href=\"#notification-sidebar\"></use></svg>"
+  },
+  {
+   "i": 7,
+   "label": "",
+   "svg": "<svg class=\"icon-question-sidebar w-[28px] h-[28px] text-grey opacity-40 hover:opacity-60\"><use xlink:href=\"#question-sidebar\"></use></svg>"
+  },
+  {
+   "i": 8,
+   "label": "今天今天",
+   "svg": "<svg class=\"icon-today-icon-10 w-full h-full text-sidebar-color\"><use xlink:href=\"#today-icon-10\"></use></svg>"
+  },
+  {
+   "i": 9,
+   "label": "今天今天",
+   "svg": "<svg class=\"icon-more-titlebar w-[16px] h-[16px] hover:text-sidebar-color text-sidebar-color-40\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "i": 10,
+   "label": "今天今天",
+   "svg": "<svg class=\"icon-today-icon-10 w-full h-full text-sidebar-color\"><use xlink:href=\"#today-icon-10\"></use></svg>"
+  },
+  {
+   "i": 11,
+   "label": "最近7天最近7天",
+   "svg": "<svg class=\"icon-today-icon-tu w-full h-full text-sidebar-color\"><use xlink:href=\"#today-icon-tu\"></use></svg>"
+  },
+  {
+   "i": 12,
+   "label": "最近7天最近7天",
+   "svg": "<svg class=\"icon-more-titlebar w-[16px] h-[16px] hover:text-sidebar-color text-sidebar-color-40\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "i": 13,
+   "label": "最近7天最近7天",
+   "svg": "<svg class=\"icon-today-icon-tu w-full h-full text-sidebar-color\"><use xlink:href=\"#today-icon-tu\"></use></svg>"
+  },
+  {
+   "i": 14,
+   "label": "收集箱收集箱",
+   "svg": "<svg class=\"icon-inbox-list w-full h-full text-sidebar-color\"><use xlink:href=\"#inbox-list\"></use></svg>"
+  },
+  {
+   "i": 15,
+   "label": "收集箱收集箱",
+   "svg": "<svg class=\"icon-more-titlebar w-[16px] h-[16px] hover:text-sidebar-color text-sidebar-color-40\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "i": 16,
+   "label": "收集箱收集箱",
+   "svg": "<svg class=\"icon-inbox-list w-full h-full text-sidebar-color\"><use xlink:href=\"#inbox-list\"></use></svg>"
+  },
+  {
+   "i": 17,
+   "label": "清单清单",
+   "svg": "<svg class=\"icon-thin-triangle-down w-[12px] h-[12px] cursor-pointer transform text-sidebar-color-40 group-hover/collapsed:text-sidebar-color\"><use xlink:href=\"#thin-triangle-down\"></use></svg>"
+  },
+  {
+   "i": 18,
+   "label": "",
+   "svg": "<svg class=\"icon-add w-[16px] h-[16px] cursor-pointer transform text-sidebar-color opacity-40 hover:opacity-100\"><use xlink:href=\"#add\"></use></svg>"
+  },
+  {
+   "i": 19,
+   "label": "过滤器过滤器",
+   "svg": "<svg class=\"icon-thin-triangle-down w-[12px] h-[12px] cursor-pointer transform text-sidebar-color-40 group-hover/collapsed:text-sidebar-color\"><use xlink:href=\"#thin-triangle-down\"></use></svg>"
+  },
+  {
+   "i": 20,
+   "label": "",
+   "svg": "<svg class=\"icon-more-titlebar w-[16px] h-[16px] cursor-pointer transform text-sidebar-color opacity-40 hover:opacity-100\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "i": 21,
+   "label": "",
+   "svg": "<svg class=\"icon-add w-[16px] h-[16px] cursor-pointer transform text-sidebar-color opacity-40 hover:opacity-100\"><use xlink:href=\"#add\"></use></svg>"
+  },
+  {
+   "i": 22,
+   "label": "标签标签",
+   "svg": "<svg class=\"icon-thin-triangle-down w-[12px] h-[12px] cursor-pointer transform text-sidebar-color-40 group-hover/collapsed:text-sidebar-color\"><use xlink:href=\"#thin-triangle-down\"></use></svg>"
+  },
+  {
+   "i": 23,
+   "label": "",
+   "svg": "<svg class=\"icon-more-titlebar w-[16px] h-[16px] cursor-pointer transform text-sidebar-color opacity-40 hover:opacity-100\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "i": 24,
+   "label": "",
+   "svg": "<svg class=\"icon-add w-[16px] h-[16px] cursor-pointer transform text-sidebar-color opacity-40 hover:opacity-100\"><use xlink:href=\"#add\"></use></svg>"
+  },
+  {
+   "i": 25,
+   "label": "已完成已完成",
+   "svg": "<svg class=\"icon-sidebar-completed-list w-full h-full text-sidebar-color\"><use xlink:href=\"#sidebar-completed-list\"></use></svg>"
+  },
+  {
+   "i": 26,
+   "label": "已完成已完成",
+   "svg": "<svg class=\"icon-more-titlebar w-[16px] h-[16px] hover:text-sidebar-color text-sidebar-color-40\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "i": 27,
+   "label": "已完成已完成",
+   "svg": "<svg class=\"icon-sidebar-completed-list w-full h-full text-sidebar-color\"><use xlink:href=\"#sidebar-completed-list\"></use></svg>"
+  },
+  {
+   "i": 28,
+   "label": "垃圾桶垃圾桶",
+   "svg": "<svg class=\"icon-delete w-full h-full text-sidebar-color\"><use xlink:href=\"#delete\"></use></svg>"
+  },
+  {
+   "i": 29,
+   "label": "垃圾桶垃圾桶",
+   "svg": "<svg class=\"icon-more-titlebar w-[16px] h-[16px] hover:text-sidebar-color text-sidebar-color-40\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "i": 30,
+   "label": "垃圾桶垃圾桶",
+   "svg": "<svg class=\"icon-delete w-full h-full text-sidebar-color\"><use xlink:href=\"#delete\"></use></svg>"
+  },
+  {
+   "i": 31,
+   "label": "升级到高级会员",
+   "svg": "<svg class=\"icon-upgrade-button-bg text-sidebar-color-40\"><use xlink:href=\"#upgrade-button-bg\"></use></svg>"
+  },
+  {
+   "i": 32,
+   "label": "升级到高级会员",
+   "svg": "<svg class=\"icon-chevron-right text-sidebar-color-40\"><use xlink:href=\"#chevron-right\"></use></svg>"
+  },
+  {
+   "i": 33,
+   "label": "",
+   "svg": "<svg class=\"icon-sidebar-collapse w-[20px] h-[20px] toggleSideBarIcon relative z-[1]\"><use xlink:href=\"#sidebar-collapse\"></use></svg>"
+  },
+  {
+   "i": 34,
+   "label": "",
+   "svg": "<svg class=\"icon-sort i-o-36 i-h-o-54 w-[20px] h-[20px] cursor-pointer relative z-[1]\"><use xlink:href=\"#sort\"></use></svg>"
+  },
+  {
+   "i": 35,
+   "label": "",
+   "svg": "<svg class=\"icon-more-titlebar i-o-36 i-h-o-54 w-[20px] h-[20px] cursor-pointer relative z-[1]\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "i": 36,
+   "label": "添加任务",
+   "svg": "<svg class=\"icon-add-kanban-task text-grey-20 w-[24px] h-[24px] inline-block flex-none\"><use xlink:href=\"#add-kanban-task\"></use></svg>"
+  },
+  {
+   "i": 37,
+   "label": "",
+   "svg": "<svg class=\"icon-date-unselected text-grey-60 flex-none\" style=\"width: 18px; height: 18px;\"><use xlink:href=\"#date-unselected\"></use></svg>"
+  },
+  {
+   "i": 38,
+   "label": "",
+   "svg": "<svg class=\"icon-preset-triangle-down text-grey-60 relative z-[1]\" style=\"width: 18px; height: 18px;\"><use xlink:href=\"#preset-triangle-down\"></use></svg>"
+  },
+  {
+   "i": 39,
+   "label": "",
+   "svg": "<svg class=\"icon-empty-common-bg text-grey-3 absolute inset-0 dark:text-grey-6\" style=\"width: 168px; height: 168px;\"><use xlink:href=\"#empty-common-bg\"></use></svg>"
+  },
+  {
+   "i": 40,
+   "label": "",
+   "svg": "<svg class=\"icon-empty-inbox-2 absolute inset-0 text-white dark:text-[#DDDEE1]\" style=\"width: 168px; height: 168px;\"><use xlink:href=\"#empty-inbox-2\"></use></svg>"
+  },
+  {
+   "i": 41,
+   "label": "",
+   "svg": "<svg class=\"icon-empty-inbox-3 absolute inset-0 text-primary\" style=\"width: 168px; height: 168px;\"><use xlink:href=\"#empty-inbox-3\"></use></svg>"
+  },
+  {
+   "i": 42,
+   "label": "",
+   "svg": "<svg class=\"icon-empty-inbox-5 absolute inset-0 text-[#EDEDED] dark:text-[#CDCDCD]\" style=\"width: 168px; height: 168px;\"><use xlink:href=\"#empty-inbox-5\"></use></svg>"
+  },
+  {
+   "i": 43,
+   "label": "",
+   "svg": "<svg class=\"icon-empty-inbox-6 absolute inset-0\" style=\"width: 168px; height: 168px; color: rgb(21, 34, 75);\"><use xlink:href=\"#empty-inbox-6\"></use></svg>"
+  },
+  {
+   "i": 44,
+   "label": "",
+   "svg": "<svg class=\"icon-empty-inbox-7 absolute inset-0\" style=\"width: 168px; height: 168px; color: rgb(21, 34, 75);\"><use xlink:href=\"#empty-inbox-7\"></use></svg>"
+  },
+  {
+   "i": 45,
+   "label": "",
+   "svg": "<svg class=\"icon-empty-task-detail-1 text-grey-6 absolute bottom-0 left-1/2 -translate-x-1/2\" style=\"width: 1200px; height: 1164px;\"><use xlink:href=\"#empty-task-detail-1\"></use></svg>"
+  },
+  {
+   "i": 46,
+   "label": "",
+   "svg": "<svg class=\"icon-empty-task-detail-2 text-grey-3 absolute bottom-0 left-1/2 -translate-x-1/2\" style=\"width: 1200px; height: 1164px;\"><use xlink:href=\"#empty-task-detail-2\"></use></svg>"
+  },
+  {
+   "i": 47,
+   "label": "",
+   "svg": "<svg class=\"icon-empty-task-detail-3 text-grey-5 absolute bottom-0 left-1/2 -translate-x-1/2\" style=\"width: 1200px; height: 1164px;\"><use xlink:href=\"#empty-task-detail-3\"></use></svg>"
+  },
+  {
+   "i": 48,
+   "label": "",
+   "svg": "<svg class=\"icon-date-unselected text-grey-60 flex-none\" style=\"width: 18px; height: 18px;\"><use xlink:href=\"#date-unselected\"></use></svg>"
+  },
+  {
+   "i": 49,
+   "label": "",
+   "svg": "<svg class=\"icon-priority-0 fast-transition text-grey-60 relative z-[1]\" style=\"width: 18px; height: 18px;\"><use xlink:href=\"#priority-0\"></use></svg>"
+  },
+  {
+   "i": 50,
+   "label": "",
+   "svg": "<svg class=\"icon-move-list flex-none text-grey-60\" style=\"width: 18px; height: 18px;\"><use xlink:href=\"#move-list\"></use></svg>"
+  },
+  {
+   "i": 51,
+   "label": "",
+   "svg": "<svg class=\"icon-tag text-grey-60 relative z-[1]\" style=\"width: 18px; height: 18px;\"><use xlink:href=\"#tag\"></use></svg>"
+  },
+  {
+   "i": 52,
+   "label": "",
+   "svg": "<svg class=\"icon-more-titlebar text-grey-60 relative z-[1]\" style=\"width: 18px; height: 18px;\"><use xlink:href=\"#more-titlebar\"></use></svg>"
+  },
+  {
+   "i": 53,
+   "label": "",
+   "svg": "<svg class=\"icon-list-sidebar text-primary w-[28px] h-[28px]\"><use xlink:href=\"#list-sidebar\"></use></svg>"
+  },
+  {
+   "i": 54,
+   "label": "",
+   "svg": "<svg class=\"icon-calendar-sidebar w-[28px] h-[28px]\" style=\"color: rgba(25, 25, 25, 0.4);\"><use xlink:href=\"#calendar-sidebar\"></use></svg>"
+  },
+  {
+   "i": 55,
+   "label": "",
+   "svg": "<svg class=\"icon-list-sidebar text-primary w-[28px] h-[28px]\"><use xlink:href=\"#list-sidebar\"></use></svg>"
+  },
+  {
+   "i": 56,
+   "label": "",
+   "svg": "<svg class=\"icon-calendar-sidebar w-[28px] h-[28px]\" style=\"color: rgba(25, 25, 25, 0.4);\"><use xlink:href=\"#calendar-sidebar\"></use></svg>"
+  },
+  {
+   "i": 57,
+   "label": "今天",
+   "svg": "<svg class=\"icon-today-icon-10 w-[20px] h-[20px] text-[#191919] opacity-60\"><use xlink:href=\"#today-icon-10\"></use></svg>"
+  },
+  {
+   "i": 58,
+   "label": "最近7天",
+   "svg": "<svg class=\"icon-today-icon-tu w-[20px] h-[20px] text-[#191919] opacity-60\"><use xlink:href=\"#today-icon-tu\"></use></svg>"
+  },
+  {
+   "i": 59,
+   "label": "收集箱",
+   "svg": "<svg class=\"icon-inbox-list w-[20px] h-[20px] text-[#191919] opacity-60\"><use xlink:href=\"#inbox-list\"></use></svg>"
+  },
+  {
+   "i": 60,
+   "label": "任务",
+   "svg": "<svg class=\"icon-list-sidebar text-primary w-[24px] h-[24px]\"><use xlink:href=\"#list-sidebar\"></use></svg>"
+  },
+  {
+   "i": 61,
+   "label": "日历",
+   "svg": "<svg class=\"icon-calendar-sidebar text-primary w-[24px] h-[24px]\"><use xlink:href=\"#calendar-sidebar\"></use></svg>"
+  },
+  {
+   "i": 62,
+   "label": "四象限",
+   "svg": "<svg class=\"icon-matrix-sidebar text-grey-40 w-[24px] h-[24px]\"><use xlink:href=\"#matrix-sidebar\"></use></svg>"
+  },
+  {
+   "i": 63,
+   "label": "",
+   "svg": "<svg class=\"rounded-full opacity-40\" width=\"20\" height=\"20\" viewBox=\"0 0 400 400\"><circle cx=\"200\" cy=\"200\" r=\"170\" stroke-width=\"60\" fill=\"none\" class=\"stroke-grey\"></circle><circle cx=\"200\" cy=\"200\" r=\"72\" class=\"fill-current text-grey\"></circle></svg>"
+  },
+  {
+   "i": 64,
+   "label": "习惯打卡",
+   "svg": "<svg class=\"icon-habit-sidebar text-grey-40 w-[24px] h-[24px]\"><use xlink:href=\"#habit-sidebar\"></use></svg>"
+  },
+  {
+   "i": 65,
+   "label": "倒数纪念日",
+   "svg": "<svg class=\"icon-countdown-sidebar text-grey-40 w-[24px] h-[24px]\"><use xlink:href=\"#countdown-sidebar\"></use></svg>"
+  },
+  {
+   "i": 66,
+   "label": "AI",
+   "svg": "<svg class=\"icon-v1_TabAI text-grey-40 w-[24px] h-[24px]\"><use xlink:href=\"#v1_TabAI\"></use></svg>"
+  }
+ ],
+ "reqs": [
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/vendor/bundle.ap-a9c8b024656649f56ec1.css",
+   "type": "Stylesheet",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/userSign/bundle.ap-87356e16076f8b55d84d.css",
+   "type": "Stylesheet",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/runtime-userSign/bundle.ap-eb1ae6bcc2fdd2b7bf10.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/lodash/bundle.ap-9ab8d48fdae68e5da993.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/vendor/bundle.ap-39c2ea08674a47330672.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/3600/bundle.ap-3e2a63a473732f1a7eec.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/9956/bundle.ap-e98e5ec3416bdef4e57e.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/3983/bundle.ap-7148040411b03538a4aa.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/userSign/bundle.ap-2774172123c928ae7b37.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://open.weixin.qq.com/connect/qrconnect?appid=wxf1429a73d311aad4&redirect_uri=https://dida365.com/sign/wechat&response_type=code&scope=snsapi_login&state=Lw==",
+   "type": "Document",
+   "method": "GET"
+  },
+  {
+   "url": "https://res.wx.qq.com/t/wx_fed/weui-source/res/2.6.21/weui.min.css",
+   "type": "Stylesheet",
+   "method": "GET"
+  },
+  {
+   "url": "https://res.wx.qq.com/t/wx_fed/mp/connect/res/static/css/d2996fda982777b296a54da0555285b9.css",
+   "type": "Stylesheet",
+   "method": "GET"
+  },
+  {
+   "url": "https://open.weixin.qq.com/connect/qrcode/001Khll323PX000s",
+   "type": "Image",
+   "method": "GET"
+  },
+  {
+   "url": "https://res.wx.qq.com/t/fed_upload/937b4aa0-2cc5-42ec-81d7-e641da427fff/avatar_default.svg",
+   "type": "Image",
+   "method": "GET"
+  },
+  {
+   "url": "https://res.wx.qq.com/t/wx_fed/cdn_libs/res/jquery/1.11.3/jquery.min.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='24' height='24' viewBox='0 0 24 24'%3E  %3Cdefs%3E    %3Cpath id='0f20791c-6774-4e52-920f-6b6d8404b4dc-a' d='M6.724 0h10.552c2.338 0 3.186.243 4.04.7A4.766 4.766 0 0 1 23.3 2.684c.458.855.701 1.703.701 4.04v10.553c0 2.338-.243 3.186-.7 4.04a4.766 4.766 0 0 1-1.983 1.983c-.855.458-1.703.701-4.04.701H6.723c-2.338 0-3.186-.243-4.04-.7A4.766 4.766 0 0 1 .7 21.316c-.457-.854-.7-1.702-.7-4.039V6.723c0-2.338.243-3.186.7-4.04A4.766 4.766 0 0 1 2.684.7C3.538.243 4.386 0 6.723 0z'/%3E    %3ClinearGradient id='0f20791c-6774-4e52-920f-6b6d8404b4dc-b' x1='50%25' x2='50%25' y1='0%25' y2='100%25'%3E      %3Cstop offset='0%25' stop-color='%2302E36F'/%3E      %3Cstop offset='100%25' stop-color='%2305CD65'/%3E      %3Cstop offset='100%25' stop-color='%2307C160'/%3E    %3C/linearGradient%3E  %3C/defs%3E  %3Cg fill='none' fill-rule='evenodd'%3E    %3Cmask id='0f20791c-6774-4e52-920f-6b6d8404b4dc-c' fill='%23fff'%3E      %3Cuse xlink:href='%230f20791c-6774-4e52-920f-6b6d8404b4dc-a'/%3E    %3C/mask%3E    %3Cpath fill='url(%230f20791c-6774-4e52-920f-6b6d8404b4dc-b)' d='M0 0h24v24H0z' mask='url(%230f20791c-6774-4e52-920f-6b6d8404b4dc-c)'/%3E    %3Cpath fill='%23FFF' d='M19.095 17.63c1.141-.826 1.87-2.05 1.87-3.408 0-2.49-2.423-4.51-5.411-4.51-2.989 0-5.411 2.02-5.411 4.51 0 2.49 2.422 4.51 5.41 4.51.618 0 1.214-.089 1.767-.248a.543.543 0 0 1 .447.06l1.184.683c.033.02.065.034.104.034.1 0 .18-.08.18-.18 0-.045-.017-.09-.028-.132l-.244-.91a.36.36 0 0 1 .132-.409M13.75 13.5a.721.721 0 1 1 0-1.442.721.721 0 0 1 0 1.443M9.493 4.734c3.24 0 5.925 1.977 6.414 4.562a7.206 7.206 0 0 0-.353-.01c-3.27 0-5.922 2.21-5.922 4.936 0 .46.077.904.218 1.326a7.687 7.687 0 0 1-2.476-.288.651.651 0 0 0-.536.071l-1.421.82a.245.245 0 0 1-.125.041.216.216 0 0 1-.217-.216c0-.054.021-.107.035-.158l.292-1.092a.433.433 0 0 0-.159-.49C3.876 13.243 3 11.775 3 10.145c0-2.989 2.907-5.412 6.493-5.412zm7.865 7.323a.721.721 0 1 1 0 1.443.721.721 0 0 1 0-1.443zM7.328 7.548a.866.866 0 1 0 0 1.732.866.866 0 0 0 0-1.732zm4.33 0a.866.866 0 1 0 0 1.731.866.866 0 0 0 0-1.73z' mask='url(%230f20791c-6774-4e52-920f-6b6d8404b4dc-c)'/%3E  %3C/g%3E%3C/svg%3E",
+   "type": "Image",
+   "method": "GET"
+  },
+  {
+   "url": "https://localhost.weixin.qq.com:14013/api/check-login",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://localhost.weixin.qq.com:14013/api/check-login",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://localhost.weixin.qq.com:14014/api/check-login",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://localhost.weixin.qq.com:14015/api/check-login",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://localhost.weixin.qq.com:13013/api/check-login",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://localhost.weixin.qq.com:13014/api/check-login",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://localhost.weixin.qq.com:14014/api/check-login",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://localhost.weixin.qq.com:13015/api/check-login",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://localhost.weixin.qq.com:14015/api/check-login",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://localhost.weixin.qq.com:13013/api/check-login",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://localhost.weixin.qq.com:13014/api/check-login",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://localhost.weixin.qq.com:13015/api/check-login",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://res.wx.qq.com/a/wx_fed/assets/res/NTI4MWU5.ico",
+   "type": "Other",
+   "method": "GET"
+  },
+  {
+   "url": "https://lp.open.weixin.qq.com/connect/l/qrconnect?uuid=001Khll323PX000s",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://support.weixin.qq.com/cgi-bin/mmsupportmeshnodelogicsvr-bin/cube?biz=3512&label=connect.qrconnect&action=connect_qrconnect_checkLogin_fail&msg=wxf1429a73d311aad4&idx1=snsapi_login&idx2=https%253A%252F%252Fdida365.com%252Fsign%252Fwechat",
+   "type": "Image",
+   "method": "GET"
+  },
+  {
+   "url": "https://dida365.com/sign/wechat?code=041Onjll2FRAKi4q09ol26pdBf4Onjlh&state=Lw==",
+   "type": "Document",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/vendor/bundle.ap-a9c8b024656649f56ec1.css",
+   "type": "Stylesheet",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/thirdPartySign/bundle.ap-18186ba9c6b8c16ed1fd.css",
+   "type": "Stylesheet",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/runtime-thirdPartySign/bundle.ap-c93d9487de49d21a5559.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/lodash/bundle.ap-9ab8d48fdae68e5da993.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/vendor/bundle.ap-39c2ea08674a47330672.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/3600/bundle.ap-3e2a63a473732f1a7eec.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/2599/bundle.ap-f2b5fceea8f4b9723816.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/9956/bundle.ap-e98e5ec3416bdef4e57e.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/3983/bundle.ap-7148040411b03538a4aa.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/thirdPartySign/bundle.ap-225861c79b1dda2a2008.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/sign/wechat/validate?code=041Onjll2FRAKi4q09ol26pdBf4Onjlh&state=Lw==",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/sign/wechat/validate?code=041Onjll2FRAKi4q09ol26pdBf4Onjlh&state=Lw==",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/images/f88341f30b194f0e00bfab3596c5adf6.png",
+   "type": "Image",
+   "method": "GET"
+  },
+  {
+   "url": "https://dida365.com/",
+   "type": "Document",
+   "method": "GET"
+  },
+  {
+   "url": "https://dida365.com/webapp/",
+   "type": "Document",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/css/tt_modules.ap-99c17312.css",
+   "type": "Stylesheet",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/css/tt_commons.ap-0e8cd55b.css",
+   "type": "Stylesheet",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/css/web.ap-5b93635b.css",
+   "type": "Stylesheet",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/repeat/common-ap-3c275c92dba30db501fa.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/runtime-web.ap-c389859293c30a9ecc91.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/external_vendors.ap-72ed178e208cf9afe78b.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/react_lib.ap-4cd78ae6758ff342ec6a.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/core_vendors.ap-3a8b3e014322efa20924.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/graphic_vendors.ap-e4bcb9133ccf740f8904.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/tt_modules.ap-f029e8d8466da2960349.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/tt_libs.ap-2913c96626de010f9914.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/vendor.ap-268b138f933b8fb95c4c.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/tt_commons.ap-16d5fe3442b603fdcf0f.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/web.ap-f962bf55bba66ee7c14f.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://dida365.com/static/manifest-dida.json",
+   "type": "Manifest",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/i/f88341f30b194f0e00bfab3596c5adf6.png",
+   "type": "Image",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/svg_group.ap-4d7b83d942cf7af5c6d3.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/resources/nlp-20260409154644.wasm",
+   "type": "Fetch",
+   "method": "GET"
+  },
+  {
+   "url": "https://s.dida365.com/api/2/envelope/?sentry_key=bac84c0d974d474d90317e050096a2a6&sentry_version=7&sentry_client=sentry.javascript.react%2F7.15.0",
+   "type": "Fetch",
+   "method": "POST"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/locale_zh_cn-json.ap-e9d47c9a9670ea87637a.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://dida365.com/static/img/pwa/icons-256.png",
+   "type": "Other",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/pluginSettings",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/pluginSettings",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/featurePrompt",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/featurePrompt",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/configs/limits",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/settings?includeWeb=true",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/dailyReminder",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/ext?mtime=0",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/configs/limits",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/settings?includeWeb=true",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/dailyReminder",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/ext?mtime=0",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/calendar/subscription",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/calendar/subscription",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/habit?platform=web",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/templates",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/settings?includeWeb=true",
+   "type": "XHR",
+   "method": "PUT"
+  },
+  {
+   "url": "https://api.dida365.com/api/v1/attachment/isUnderQuota",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/isJustRegistered",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/habit?platform=web",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/templates",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/settings?includeWeb=true",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v1/attachment/isUnderQuota",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/isJustRegistered",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/settings?includeWeb=true",
+   "type": "XHR",
+   "method": "PUT"
+  },
+  {
+   "url": "https://api.dida365.com/pub/api/v1/app/config?from=login",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/pub/api/v1/app/config?from=login",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/templates/task",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/templates/note",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/templates/task",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/templates/note",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/pub/v1/ab/group",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/pub/v1/ab/group",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/pub/v1/ab/group",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/pub/v1/ab/group",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://pull.dida365.com/common/calendar/holiday_cn.json?timeStamp=1794240000000",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/profile",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/notification/unread",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/column/project/inbox1029333180",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/project/inbox1029333180/completed/?from=&to=2026-11-10%2005:51:17&limit=100",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/status",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/mfa",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/6017.ap-59cbd09e203698d4e459.js",
+   "type": "Script",
+   "method": "GET"
+  },
+  {
+   "url": "https://pull.dida365.com/common/calendar/holiday_cn.json?timeStamp=1794240000000",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "data:image/png;base64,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",
+   "type": "Image",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/i/b2b361e8919c0076c42dcc26e45d4784.png",
+   "type": "Image",
+   "method": "GET"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/i/4b4f28b8068f69f31a45ad8acecf97c4.png",
+   "type": "Image",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/ext?mtime=0",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/profile",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/notification/unread",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v1/attachment/isUnderQuota",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/column/project/inbox1029333180",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/project/inbox1029333180/completed/?from=&to=2026-11-10%2005:51:17&limit=100",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/status",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/mfa",
+   "type": "XHR",
+   "method": "GET"
+  },
+  {
+   "url": "https://pull.dida365.com/common/pomodoro/pomo-v1.mp3",
+   "type": "Media",
+   "method": "GET"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/ext",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/ext",
+   "type": "Other",
+   "method": "OPTIONS"
+  },
+  {
+   "url": "https://profile-photo.s3.cn-north-1.amazonaws.com.cn/files/avatar/51466/MTAyOTMzMzE4MGlwbm5mZzUz/avatar.png?v=%22f9ea4b472217d5ccadde30d7c81c7dab%22",
+   "type": "Image",
+   "method": "GET"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/push/register",
+   "type": "XHR",
+   "method": "POST"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/push/register",
+   "type": "Other",
+   "method": "OPTIONS"
+  }
+ ],
+ "resps": [
+  {
+   "url": "https://dida365.com/signin",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/vendor/bundle.ap-a9c8b024656649f56ec1.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/userSign/bundle.ap-87356e16076f8b55d84d.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/runtime-userSign/bundle.ap-eb1ae6bcc2fdd2b7bf10.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/3600/bundle.ap-3e2a63a473732f1a7eec.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/3983/bundle.ap-7148040411b03538a4aa.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/9956/bundle.ap-e98e5ec3416bdef4e57e.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/lodash/bundle.ap-9ab8d48fdae68e5da993.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/userSign/bundle.ap-2774172123c928ae7b37.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/vendor/bundle.ap-39c2ea08674a47330672.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://open.weixin.qq.com/connect/qrconnect?appid=wxf1429a73d311aad4&redirect_uri=https://dida365.com/sign/wechat&response_type=code&scope=snsapi_login&state=Lw==",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document"
+  },
+  {
+   "url": "https://open.weixin.qq.com/connect/qrcode/001Khll323PX000s",
+   "status": 200,
+   "mime": "image/jpeg",
+   "type": "Image"
+  },
+  {
+   "url": "https://res.wx.qq.com/t/wx_fed/weui-source/res/2.6.21/weui.min.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet"
+  },
+  {
+   "url": "https://res.wx.qq.com/t/wx_fed/mp/connect/res/static/css/d2996fda982777b296a54da0555285b9.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet"
+  },
+  {
+   "url": "https://res.wx.qq.com/t/fed_upload/937b4aa0-2cc5-42ec-81d7-e641da427fff/avatar_default.svg",
+   "status": 200,
+   "mime": "image/svg+xml",
+   "type": "Image"
+  },
+  {
+   "url": "https://res.wx.qq.com/t/wx_fed/cdn_libs/res/jquery/1.11.3/jquery.min.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='24' height='24' viewBox='0 0 24 24'%3E  %3Cdefs%3E    %3Cpath id='0f20791c-6774-4e52-920f-6b6d8404b4dc-a' d='M6.724 0h10.552c2.338 0 3.186.243 4.04.7A4.766 4.766 0 0 1 23.3 2.684c.458.855.701 1.703.701 4.04v10.553c0 2.338-.243 3.186-.7 4.04a4.766 4.766 0 0 1-1.983 1.983c-.855.458-1.703.701-4.04.701H6.723c-2.338 0-3.186-.243-4.04-.7A4.766 4.766 0 0 1 .7 21.316c-.457-.854-.7-1.702-.7-4.039V6.723c0-2.338.243-3.186.7-4.04A4.766 4.766 0 0 1 2.684.7C3.538.243 4.386 0 6.723 0z'/%3E    %3ClinearGradient id='0f20791c-6774-4e52-920f-6b6d8404b4dc-b' x1='50%25' x2='50%25' y1='0%25' y2='100%25'%3E      %3Cstop offset='0%25' stop-color='%2302E36F'/%3E      %3Cstop offset='100%25' stop-color='%2305CD65'/%3E      %3Cstop offset='100%25' stop-color='%2307C160'/%3E    %3C/linearGradient%3E  %3C/defs%3E  %3Cg fill='none' fill-rule='evenodd'%3E    %3Cmask id='0f20791c-6774-4e52-920f-6b6d8404b4dc-c' fill='%23fff'%3E      %3Cuse xlink:href='%230f20791c-6774-4e52-920f-6b6d8404b4dc-a'/%3E    %3C/mask%3E    %3Cpath fill='url(%230f20791c-6774-4e52-920f-6b6d8404b4dc-b)' d='M0 0h24v24H0z' mask='url(%230f20791c-6774-4e52-920f-6b6d8404b4dc-c)'/%3E    %3Cpath fill='%23FFF' d='M19.095 17.63c1.141-.826 1.87-2.05 1.87-3.408 0-2.49-2.423-4.51-5.411-4.51-2.989 0-5.411 2.02-5.411 4.51 0 2.49 2.422 4.51 5.41 4.51.618 0 1.214-.089 1.767-.248a.543.543 0 0 1 .447.06l1.184.683c.033.02.065.034.104.034.1 0 .18-.08.18-.18 0-.045-.017-.09-.028-.132l-.244-.91a.36.36 0 0 1 .132-.409M13.75 13.5a.721.721 0 1 1 0-1.442.721.721 0 0 1 0 1.443M9.493 4.734c3.24 0 5.925 1.977 6.414 4.562a7.206 7.206 0 0 0-.353-.01c-3.27 0-5.922 2.21-5.922 4.936 0 .46.077.904.218 1.326a7.687 7.687 0 0 1-2.476-.288.651.651 0 0 0-.536.071l-1.421.82a.245.245 0 0 1-.125.041.216.216 0 0 1-.217-.216c0-.054.021-.107.035-.158l.292-1.092a.433.433 0 0 0-.159-.49C3.876 13.243 3 11.775 3 10.145c0-2.989 2.907-5.412 6.493-5.412zm7.865 7.323a.721.721 0 1 1 0 1.443.721.721 0 0 1 0-1.443zM7.328 7.548a.866.866 0 1 0 0 1.732.866.866 0 0 0 0-1.732zm4.33 0a.866.866 0 1 0 0 1.731.866.866 0 0 0 0-1.73z' mask='url(%230f20791c-6774-4e52-920f-6b6d8404b4dc-c)'/%3E  %3C/g%3E%3C/svg%3E",
+   "status": 200,
+   "mime": "image/svg+xml",
+   "type": "Image"
+  },
+  {
+   "url": "https://res.wx.qq.com/a/wx_fed/assets/res/NTI4MWU5.ico",
+   "status": 200,
+   "mime": "image/x-icon",
+   "type": "Other"
+  },
+  {
+   "url": "https://lp.open.weixin.qq.com/connect/l/qrconnect?uuid=001Khll323PX000s",
+   "status": 200,
+   "mime": "text/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://dida365.com/sign/wechat?code=041Onjll2FRAKi4q09ol26pdBf4Onjlh&state=Lw==",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/vendor/bundle.ap-a9c8b024656649f56ec1.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/3600/bundle.ap-3e2a63a473732f1a7eec.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/lodash/bundle.ap-9ab8d48fdae68e5da993.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/3983/bundle.ap-7148040411b03538a4aa.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/9956/bundle.ap-e98e5ec3416bdef4e57e.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/vendor/bundle.ap-39c2ea08674a47330672.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/runtime-thirdPartySign/bundle.ap-c93d9487de49d21a5559.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/2599/bundle.ap-f2b5fceea8f4b9723816.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/thirdPartySign/bundle.ap-225861c79b1dda2a2008.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/thirdPartySign/bundle.ap-18186ba9c6b8c16ed1fd.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/sign/wechat/validate?code=041Onjll2FRAKi4q09ol26pdBf4Onjlh&state=Lw==",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/sites/images/f88341f30b194f0e00bfab3596c5adf6.png",
+   "status": 200,
+   "mime": "image/png",
+   "type": "Image"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "status": 200,
+   "mime": "text/plain",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/sign/wechat/validate?code=041Onjll2FRAKi4q09ol26pdBf4Onjlh&state=Lw==",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://dida365.com/webapp/",
+   "status": 200,
+   "mime": "text/html",
+   "type": "Document"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/css/tt_modules.ap-99c17312.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/css/web.ap-5b93635b.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/css/tt_commons.ap-0e8cd55b.css",
+   "status": 200,
+   "mime": "text/css",
+   "type": "Stylesheet"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/react_lib.ap-4cd78ae6758ff342ec6a.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://dida365.com/static/manifest-dida.json",
+   "status": 200,
+   "mime": "application/json",
+   "type": "Manifest"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/runtime-web.ap-c389859293c30a9ecc91.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/external_vendors.ap-72ed178e208cf9afe78b.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/core_vendors.ap-3a8b3e014322efa20924.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/repeat/common-ap-3c275c92dba30db501fa.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/graphic_vendors.ap-e4bcb9133ccf740f8904.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/tt_modules.ap-f029e8d8466da2960349.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/tt_libs.ap-2913c96626de010f9914.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/vendor.ap-268b138f933b8fb95c4c.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/tt_commons.ap-16d5fe3442b603fdcf0f.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/i/f88341f30b194f0e00bfab3596c5adf6.png",
+   "status": 200,
+   "mime": "image/png",
+   "type": "Image"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/web.ap-f962bf55bba66ee7c14f.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/resources/nlp-20260409154644.wasm",
+   "status": 200,
+   "mime": "application/wasm",
+   "type": "Fetch"
+  },
+  {
+   "url": "https://s.dida365.com/api/2/envelope/?sentry_key=bac84c0d974d474d90317e050096a2a6&sentry_version=7&sentry_client=sentry.javascript.react%2F7.15.0",
+   "status": 200,
+   "mime": "application/json",
+   "type": "Fetch"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/svg_group.ap-4d7b83d942cf7af5c6d3.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/locale_zh_cn-json.ap-e9d47c9a9670ea87637a.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://dida365.com/static/img/pwa/icons-256.png",
+   "status": 200,
+   "mime": "image/png",
+   "type": "Other"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/pluginSettings",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/dailyReminder",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/configs/limits",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/ext?mtime=0",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/featurePrompt",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/settings?includeWeb=true",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/configs/limits",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/pluginSettings",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/dailyReminder",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/settings?includeWeb=true",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/featurePrompt",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/ext?mtime=0",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/calendar/subscription",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/habit?platform=web",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/templates",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/settings?includeWeb=true",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v1/attachment/isUnderQuota",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/isJustRegistered",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/calendar/subscription",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v1/attachment/isUnderQuota",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/isJustRegistered",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/habit?platform=web",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/settings?includeWeb=true",
+   "status": 200,
+   "mime": "text/plain",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/templates",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/pub/api/v1/app/config?from=login",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/templates/task",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/templates/note",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/settings?includeWeb=true",
+   "status": 200,
+   "mime": "text/plain",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/pub/api/v1/app/config?from=login",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/templates/note",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/templates/task",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "status": 200,
+   "mime": "text/plain",
+   "type": "XHR"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/pub/v1/ab/group",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/pub/v1/ab/group",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/pub/v1/ab/group",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/pub/v1/ab/group",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/notification/unread",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/column/project/inbox1029333180",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/status",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/mfa",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/profile",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/project/inbox1029333180/completed/?from=&to=2026-11-10%2005:51:17&limit=100",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "data:image/png;base64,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",
+   "status": 200,
+   "mime": "image/png",
+   "type": "Image"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/i/4b4f28b8068f69f31a45ad8acecf97c4.png",
+   "status": 200,
+   "mime": "image/png",
+   "type": "Image"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/i/b2b361e8919c0076c42dcc26e45d4784.png",
+   "status": 200,
+   "mime": "image/png",
+   "type": "Image"
+  },
+  {
+   "url": "https://cncdn.dida365.com/web/static/build/app/6017.ap-59cbd09e203698d4e459.js",
+   "status": 200,
+   "mime": "application/javascript",
+   "type": "Script"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/ext?mtime=0",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v1/attachment/isUnderQuota",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/notification/unread",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/mfa",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/profile",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/status",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/column/project/inbox1029333180",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/project/inbox1029333180/completed/?from=&to=2026-11-10%2005:51:17&limit=100",
+   "status": 200,
+   "mime": "application/json",
+   "type": "XHR"
+  },
+  {
+   "url": "https://api.dida365.com/api/v2/user/preferences/ext",
+   "status": 200,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://pull.dida365.com/common/calendar/holiday_cn.json?timeStamp=1794240000000",
+   "status": 204,
+   "mime": "",
+   "type": "Preflight"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "status": 200,
+   "mime": "text/plain",
+   "type": "XHR"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "status": 200,
+   "mime": "text/plain",
+   "type": "XHR"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "status": 200,
+   "mime": "text/plain",
+   "type": "XHR"
+  },
+  {
+   "url": "https://xapi.dida365.com/datacollect/event/push",
+   "status": 200,
+   "mime": "text/plain",
+   "type": "XHR"
+  }
+ ]
+}
