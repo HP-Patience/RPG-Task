@@ -10,6 +10,8 @@ export const S = {
   async init() {
     const res = await fetch(API, { cache: 'no-store' });
     this.state = await res.json();
+    // 记一份基线：保存时服务端用它做三路合并，避免覆盖别的入口（如 CLI）写的数据
+    this.base = JSON.parse(JSON.stringify({ tasks: this.state.tasks, projects: this.state.projects, tags: this.state.tags, habits: this.state.habits, pomodoros: this.state.pomodoros, filters: this.state.filters, countdowns: this.state.countdowns, settings: this.state.settings }));
     this.migrate();
     return this.state;
   },
@@ -62,11 +64,17 @@ export const S = {
     if (!this._dirty) return;
     this._dirty = false;
     try {
-      await fetch(API, {
+      const res = await fetch(API, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(this.state)
+        body: JSON.stringify({ state: this.state, base: this.base || null })
       });
+      if (res.ok) {
+        const j = await res.json().catch(() => null);
+        // 服务端做了三路合并（别的入口写过数据），但不回推状态给界面，
+        // 否则会把用户正在编辑的详情面板整个重渲染。下次打开时自然就是合并后的数据。
+        if (j && j.merged) this.emit('external-change');
+      }
       this.emit('saved');
     } catch (err) {
       this._dirty = true;
@@ -82,7 +90,7 @@ export const S = {
       fetch(API, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(this.state),
+        body: JSON.stringify({ state: this.state, base: this.base || null }),
         keepalive: true
       });
       this._dirty = false;

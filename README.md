@@ -126,6 +126,27 @@ node tools/seed.js      # 更完整的演示数据：28 条任务、标签、习
 
 `Enter` 保存，`Ctrl + Enter` 保存并打开详情。
 
+## 命令行工具 dida
+
+界面之外还有一套终端命令（写法参考官方 [DIDA CLI](https://help.dida365.com/articles/7464976698707017728)），直接读写同一份数据，**不需要启动服务**，服务开着时也双向即时同步。
+
+```powershell
+npm link        # 一次即可，之后任意目录都能用 dida
+```
+
+```powershell
+dida today                              # 今天要做的
+dida task add "明天下午3点 开会 #工作 !!"   # 和界面一样的中文自然语言
+dida task complete 开会                  # 也可写任务 ID
+dida task list --json                   # 给脚本 / AI Agent 用
+dida search 周报
+dida habit check 喝水
+dida focus list --days 7
+dida server status
+```
+
+完整命令：`dida --help`；详见 [使用说明.md](使用说明.md#七命令行工具-dida)。
+
 ## 快捷键
 
 | 操作 | 按键 |
@@ -162,22 +183,37 @@ node tools/import-ticktick.js --apply --replace   # 完全覆盖
 ```
 open_dida/
 ├─ 启动滴答.cmd          Windows 双击启动
+├─ dida.cmd              命令行入口
 ├─ server.js             本地服务：静态文件 + 状态读写 + 自动快照
+├─ bin/dida.cjs          命令行工具（全部命令行子命令）
+├─ lib/
+│  ├─ store.cjs          存储层（服务与 CLI 共用，原子写入 + 快照）
+│  ├─ core.cjs           任务/清单/习惯等业务操作（两边共用）
+│  └─ date.cjs           日期工具
 ├─ data/store.json       你的数据（不入库）
 ├─ public/
 │  ├─ index.html
 │  ├─ css/app.css        全部样式，含深色主题
 │  └─ js/
 │     ├─ app.js          外壳、侧栏、路由、快捷键、设置
-│     ├─ store.js        数据模型与增删改查
-│     ├─ nlp.js          中文自然语言解析
+│     ├─ store.js        前端的数据模型与增删改查
+│     ├─ nlp.js          中文自然语言解析（CLI 也复用）
 │     ├─ detail.js       右侧任务详情面板
 │     ├─ ui.js           菜单 / 弹窗 / 日期选择器
 │     └─ views/          列表、看板、日历、时间线、四象限、番茄、习惯
-└─ tools/                演示数据、重置、导入、截图与冒烟测试
+└─ tools/                演示数据、重置、导入、截图与测试
 ```
 
 改样式只动 `public/css/app.css`，改交互在 `public/js/`，不需要构建，刷新即生效。
+命令行改 `bin/dida.cjs`，业务逻辑改 `lib/core.cjs`（服务和 CLI 共用，改一处两边一致）。
+
+### 测试
+
+```powershell
+node tools/cli-test.cjs                     # 命令行 40 项
+# 界面回归（需服务已启动）
+node tools/shot.js --url http://127.0.0.1:7799/ --out /tmp/s.png --eval-file tools/smoke.js
+```
 
 ## 已知限制
 

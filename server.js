@@ -6,18 +6,14 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const os = require('os');
+const store = require('./lib/store.cjs');
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
-const DATA_DIR = path.join(ROOT, 'data');
-const BACKUP_DIR = path.join(DATA_DIR, 'backups');
-const STORE_FILE = path.join(DATA_DIR, 'store.json');
-const MAX_BACKUPS = 40;
+const STORE_FILE = store.STORE_FILE;
+const DATA_DIR = store.DATA_DIR;
 
-for (const dir of [DATA_DIR, BACKUP_DIR]) {
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-}
+store.ensureDirs();
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -37,107 +33,8 @@ const MIME = {
   '.wav': 'audio/wav'
 };
 
-/* ---------------------------------- 存储 ---------------------------------- */
-
-function emptyState() {
-  const now = Date.now();
-  return {
-    schema: 1,
-    rev: 0,
-    updatedAt: now,
-    settings: {
-      theme: 'light',
-      accent: '#4772FA',
-      sidebarWidth: 245,
-      showCompleted: true,
-      showDetail: true,
-      detailStyle: 'sidebar',
-      dateFormat: 'task',
-      weekStart: 1,
-      userName: '我',
-      sortMode: 'smart',
-      hideEmptyLists: false,
-      pomo: { focus: 25, short: 5, long: 15, longEvery: 4, dailyGoal: 4, autoStart: false, sound: true },
-      shortcuts: { addTask: 'Alt+Shift+A', palette: 'Ctrl+K', today: 'T', search: 'Ctrl+F' }
-    },
-    projects: [
-      { id: 'inbox', name: '收集箱', color: '', isInbox: true, viewMode: 'list', sortOrder: 0, closed: false }
-    ],
-    tasks: [],
-    tags: [],
-    habits: [],
-    pomodoros: [],
-    countdowns: [],
-    filters: []
-  };
-}
-
-function readStore() {
-  try {
-    const raw = fs.readFileSync(STORE_FILE, 'utf8');
-    const data = JSON.parse(raw);
-    return normalize(data);
-  } catch (err) {
-    if (err.code !== 'ENOENT') console.error('[store] 读取失败，使用空数据：', err.message);
-    return emptyState();
-  }
-}
-
-function normalize(data) {
-  const base = emptyState();
-  const out = Object.assign(base, data || {});
-  out.settings = Object.assign(base.settings, (data && data.settings) || {});
-  out.settings.pomo = Object.assign(base.settings.pomo, (data && data.settings && data.settings.pomo) || {});
-  out.settings.shortcuts = Object.assign(base.settings.shortcuts, (data && data.settings && data.settings.shortcuts) || {});
-  for (const key of ['projects', 'tasks', 'tags', 'habits', 'pomodoros', 'filters', 'countdowns']) {
-    if (!Array.isArray(out[key])) out[key] = [];
-  }
-  if (!out.projects.some((p) => p.id === 'inbox')) out.projects.unshift(base.projects[0]);
-  return out;
-}
-
-let writeChain = Promise.resolve();
-
-function writeStore(state) {
-  writeChain = writeChain.then(
-    () =>
-      new Promise((resolve, reject) => {
-        try {
-          state.rev = (Number(state.rev) || 0) + 1;
-          state.updatedAt = Date.now();
-          const tmp = STORE_FILE + '.tmp';
-          fs.writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8');
-          if (fs.existsSync(STORE_FILE)) {
-            const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-            try {
-              fs.copyFileSync(STORE_FILE, path.join(BACKUP_DIR, `store-${stamp}.json`));
-            } catch (_) {}
-          }
-          fs.renameSync(tmp, STORE_FILE);
-          pruneBackups();
-          resolve();
-        } catch (err) {
-          reject(err);
-        }
-      })
-  );
-  return writeChain;
-}
-
-function pruneBackups() {
-  try {
-    const files = fs
-      .readdirSync(BACKUP_DIR)
-      .filter((f) => f.startsWith('store-') && f.endsWith('.json'))
-      .sort();
-    while (files.length > MAX_BACKUPS) {
-      const victim = files.shift();
-      try {
-        fs.unlinkSync(path.join(BACKUP_DIR, victim));
-      } catch (_) {}
-    }
-  } catch (_) {}
-}
+const readStore = store.readStore;
+const writeStore = store.writeStore;
 
 /* --------------------------------- HTTP --------------------------------- */
 
@@ -203,9 +100,26 @@ const server = http.createServer(async (req, res) => {
 
     if (p === '/api/state' && (req.method === 'PUT' || req.method === 'POST')) {
       const body = JSON.parse(await readBody(req));
-      const incoming = normalize(body);
-      incoming.rev = readStore().rev;
+      // 兼容旧格式（直接发 state）与新格式（{ state, base }）
+      const incomingRaw = body && body.state ? body.state : body;
+      const base = body && body.state ? body.base : null;
+      const disk = readStore();
+
+      let incoming = store.normalize(incomingRaw);
+      let merged = false;
+      if (base) {
+        // 三路合并：界面只覆盖自己改过的部分，别人（CLI / 另一个窗口）的改动保留
+        const combined = store.mergeStates(store.normalize(base), disk, incoming);
+        merged = JSON.stringify(combined) !== JSON.stringify(incoming);
+        incoming = combined;
+      }
+      incoming.rev = disk.rev;
       await writeStore(incoming);
+
+      if (base && merged) {
+        // 只告诉前端"发生了合并"，不把整份状态推回去（避免打断正在编辑的界面）
+        return sendJson(res, 200, { ok: true, rev: incoming.rev, updatedAt: incoming.updatedAt, merged: true });
+      }
       return sendJson(res, 200, { ok: true, rev: incoming.rev, updatedAt: incoming.updatedAt });
     }
 
@@ -219,31 +133,21 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p === '/api/backups' && req.method === 'GET') {
-      const files = fs
-        .readdirSync(BACKUP_DIR)
-        .filter((f) => f.endsWith('.json'))
-        .sort()
-        .reverse()
-        .slice(0, 30)
-        .map((f) => {
-          const st = fs.statSync(path.join(BACKUP_DIR, f));
-          return { name: f, size: st.size, time: st.mtimeMs };
-        });
-      return sendJson(res, 200, { backups: files });
+      return sendJson(res, 200, { backups: store.listBackups().slice(0, 30) });
     }
 
     if (p === '/api/backups/restore' && req.method === 'POST') {
       const { name } = JSON.parse(await readBody(req));
       const safe = path.basename(String(name || ''));
-      const file = path.join(BACKUP_DIR, safe);
+      const file = path.join(store.BACKUP_DIR, safe);
       if (!fs.existsSync(file)) return sendJson(res, 404, { error: '备份不存在' });
-      const data = normalize(JSON.parse(fs.readFileSync(file, 'utf8')));
+      const data = store.normalize(JSON.parse(fs.readFileSync(file, 'utf8')));
       await writeStore(data);
       return sendJson(res, 200, { ok: true, state: readStore() });
     }
 
     if (p === '/api/health') {
-      return sendJson(res, 200, { ok: true, pid: process.pid, data: STORE_FILE });
+      return sendJson(res, 200, { ok: true, pid: process.pid, data: STORE_FILE, rev: readStore().rev });
     }
 
     if (p.startsWith('/api/')) return sendJson(res, 404, { error: 'not found' });

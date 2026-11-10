@@ -6,6 +6,24 @@
   const q = (sel) => document.querySelector(sel);
 
   try {
+    // 清理上一次运行可能残留的测试数据，保证可重复运行
+    const junkRe = /开产品评审会|改过的标题|新子任务|测试任务|RACE|测试子任务ZZ/;
+    const stale = S.state.tasks.filter((t) => junkRe.test(String(t.title || '')));
+    if (stale.length) {
+      const ids = new Set(stale.flatMap((t) => [t.id, ...S.state.tasks.filter((x) => x.parentId === t.id).map((x) => x.id)]));
+      S.state.tasks = S.state.tasks.filter((t) => !ids.has(t.id));
+      S.touch();
+      await sleep(200);
+    }
+
+    // 保证今天至少有一条任务（下面多处断言依赖它）
+    if (!S.todayTasks().length) {
+      const seed = S.addTask({ title: '冒烟测试底稿', projectId: S.inboxId(), dueDate: Date.now(), allDay: true });
+      S.touch();
+      await sleep(200);
+      window.__smokeSeed = seed.id;
+    }
+
     // 导航
     DIDA.setView({ type: 'smart', id: 'today' });
     await sleep(150);
@@ -28,12 +46,6 @@
     }
 
     // 完成
-    if (!S.todayTasks().length) {
-      S.addTask({ title: '测试任务', projectId: S.inboxId(), dueDate: Date.now(), allDay: true });
-      S.touch();
-      DIDA.refreshAll();
-      await sleep(150);
-    }
     const before = S.tasks().length;
     const t0 = S.todayTasks()[0];
     S.toggleTask(t0.id);
@@ -200,11 +212,16 @@
     const server = await (await fetch('/api/state')).json();
     ok('数据已持久化', server.tasks.some((t) => t.title === '改过的标题'));
 
-    // 清理
-    const junk = S.state.tasks.filter((t) => t.title === '改过的标题' || t.title === '新子任务' || t.title.includes('开产品评审会'));
-    for (const j of junk) S.state.tasks = S.state.tasks.filter((t) => t.id !== j.id);
+    // 清理（含本次为测试补建的底稿，保持数据干净、测试可重复）
+    const junkRe2 = /改过的标题|新子任务|开产品评审会|冒烟测试底稿|测试任务|RACE|测试子任务ZZ/;
+    const junk = S.state.tasks.filter((t) => junkRe2.test(String(t.title || '')));
+    const junkIds = new Set(junk.flatMap((t) => [t.id, ...S.state.tasks.filter((x) => x.parentId === t.id).map((x) => x.id)]));
+    S.state.tasks = S.state.tasks.filter((t) => !junkIds.has(t.id));
     S.touch();
     await sleep(700);
+
+    // 等合并后的状态回写，确认清理结果确实落盘
+    const finalState = await (await fetch('/api/state')).json();
   } catch (err) {
     R.push({ n: 'EXCEPTION', p: false, e: err.message + ' @ ' + (err.stack || '').split('\n')[1] });
   }

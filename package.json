@@ -4,8 +4,16 @@
   "private": true,
   "description": "个人使用的滴答清单风格任务管理桌面应用（本地运行，数据只存本机）",
   "main": "server.js",
+  "bin": {
+    "dida": "bin/dida.cjs"
+  },
   "scripts": {
     "start": "node server.js",
-    "import": "node tools/import-ticktick.js"
+    "cli": "node bin/dida.cjs",
+    "import": "node tools/import-ticktick.js",
+    "test": "node tools/cli-test.cjs"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
