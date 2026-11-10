@@ -346,7 +346,7 @@ function renderTopbar() {
     actions.push(`<button class="icon-btn" data-act="add-cd" title="新建倒数日">${icon('plus', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="more" title="更多">${icon('more', 20)}</button>`);
   } else if (view.id === 'matrix') {
-    actions.push(`<button class="icon-btn" data-act="more" title="更多">${icon('more', 20)}</button>`);
+    actions.push(`<button class="icon-btn" data-act="more" title="管理多个四象限视图">${icon('more', 20)}</button>`);
   } else if (view.id === 'calendar' || view.id === 'habits' || view.id === 'stats') {
     actions.push(`<button class="icon-btn" data-act="add-here" title="新建">${icon('plus', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="more" title="更多">${icon('more', 20)}</button>`);
@@ -595,6 +595,9 @@ function renderContent() {
 
 function refreshAll() {
   const fullWidth = view.type === 'smart' && FULL_WIDTH.includes(view.id);
+  // 官方：四象限视图整页底色 #fafafa，标题为 20px/600
+  const isMatrix = view.type === 'smart' && view.id === 'matrix';
+  document.body.classList.toggle('view-matrix', isMatrix);
   renderRail();
   renderPanel();
   panelEl.classList.toggle('collapsed', fullWidth);

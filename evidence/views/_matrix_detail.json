@@ -1,0 +1,50 @@
+{
+ "q4html": "<div id=\"quadrant4\" class=\"quadrant-sortable quadrant flex flex-col h-full rounded-[12px] relative bg-white dark:bg-card-mode-color quadrant_1bHV2\" style=\"opacity: 1;\"><div class=\"quadrant-header h-[40px] flex-none flex px-[12px] items-center justify-between\"><div class=\"flex-auto flex items-center overflow-hidden\"><svg class=\"icon-quadrant4-icon w-[16px] h-[16px] flex-none text-[#0CCE9C]\"><use xlink:href=\"#quadrant4-icon\"></use></svg><h3 class=\"ml-[8px] text-[13px] leading-[18px] font-medium truncate text-[#0CCE9C]\">不重要不紧急</h3></div><div class=\"flex-none flex items-center\"><div><div class=\"addBtn_1__Jx cursor-pointer invisible\"><div class=\"relative flex items-center group bgIconWrapper_aJONI\"><div class=\"absolute opacity-0 z-0 bg cursor-pointer bg-grey-5 dark:bg-white-5 bg_LSNT6 rounded-hover-bg\" style=\"inset: -5px;\"></div><svg class=\"icon-add w-[20px] h-[20px] text-grey-60 relative z-[1]\"><use xlink:href=\"#add\"></use></svg></div></div></div><div class=\"moreBtn_3aaCM ml-[12px] cursor-pointer invisible\"><a class=\"action-btn\"><div class=\"relative flex items-center group bgIconWrapper_aJONI\"><div class=\"absolute opacity-0 z-0 bg cursor-pointer bg-grey-5 dark:bg-white-5 bg_LSNT6 rounded-hover-bg\" style=\"inset: -5px;\"></div><svg class=\"icon-more-titlebar i-o-36 i-h-o-54 w-[20px] h-[20px] opacity-60 cursor-pointer relative z-[1]\"><use xlink:href=\"#more-titlebar\"></use></svg></div></a></div></div></div><div id=\"task-list-view-quadrant4\" tabindex=\"-1\" class=\"tasklist tasks g-center pb-[6px] flex flex-col h-full flex-1 overflow-hidden relative l-high:min-w-[370px]\"><div id=\"task-list-body\" class=\"task-list-body tl-body relative overflow-hidden flex-1 flex flex-col\"><div class=\"task-ul-list tl-wrap antiscroll-wrap w-full flex-auto flex flex-col absolute\" style=\"flex: 1 1 468px;\"><div class=\"auto-sizer flex-auto flex flex-col overflow-hidden\"><div id=\"task-list-content\" class=\"antiscroll-inner flex-auto relative h-full overflow-auto\" style=\"width: 100%; height: 331px; will-change: transform; direction: ltr;\"><ul class=\"relative\" style=\"min-height: 468px;\"><div class=\"section-header open leading-[36px] cursor-pointer px-[12px] relative flex items-center justify-between group\" style=\"position: absolute; width: 100%; top: 0px; height: 28px; padding-top: 0px;\"><span class=\"w-[16px] h-[12px] cursor-pointer inline-block group collapse-icon collapsed_3aecU\" tabindex=\"0\" style=\"margin-left: 6px; margin-right: 2px;\"><svg class=\"icon-thin-triangle-down w-[12px] h-[12px] text-grey-40 transform mx-auto\"><use xlink:href=\"#thin-triangle-down\"></use></svg></span><div class=\"flex flex-auto items-baseline overflow-hidden\"><h6 class=\"section-title font-semibold truncate text-s\">无日期</h6><span class=\"count badge text-grey-40 text-xs leading-none font-normal ml-[8px] align-baseline\">11</span></div></div><div section-id=\"noDate\" class=\"absolute top bottom sectionHoverBg pointer-events-none\" style=\"top: 0px; height: 468px;\"></div><li class=\"task taskItemWrapper_36-ES relative block transition duration-200\" order=\"0\" taskid=\"6af2b0dd34d6f94b6dfa666c\" data-ui-type=\"0\" style=\"position: absolute; width: 100%; top: 28px; height: 40px;\"><a taskid=\"6af2b0dd34d6f94b6dfa666c\" projectid=\"6af2b0dd34d6f94b6dfa6668\"></a><div class=\"l-task group relative flex flex-col z-[1] h-full can-not-select\" tabindex=\"0\" style=\"padding-left: 18px;\"><div class=\"l-task-bg hide-in-drag-preview absolute top-0 left-0 bottom-0 z-0 ml-[18px] right-[16px] group-hover:bg-grey-4 group-hover:opacity-100 dark:group-hover:bg-grey-5 l-task-bg_2MFkc rounded-[10px]\" style=\"left: 2px;\"></div><div class=\"t-line absolute left-0 h-[1px] bottom-0 bg-grey-5 group-hover:invisible z-10\" style=\"left: 0px; margin-left: 58px; right: 30px;\"></div><div class=\"t-inner task-inner relative leading-[40px] flex items-center overflow-hidden pr-[20px] h-[40px]\" style=\"padding-top: 0px; margin-bottom: 0px;\"><span data-dbl-ignore=\"true\" class=\"t-check check-toggle cr-pointer absolute h-[40px] leading-[40px] flex items-cen",
+ "sections": [
+  {
+   "box": [
+    775,
+    497,
+    687,
+    28
+   ],
+   "h": "28px",
+   "pad": "0px 12px",
+   "lh": "36px",
+   "pos": "absolute",
+   "title": "无日期",
+   "titleColor": "rgb(25, 25, 25)",
+   "titleSize": "14px",
+   "titleWeight": "600",
+   "cnt": "11",
+   "cntColor": "rgba(25, 25, 25, 0.4)",
+   "cntSize": "12px",
+   "html": "<div class=\"section-header open leading-[36px] cursor-pointer px-[12px] relative flex items-center justify-between group\" style=\"position: absolute; width: 100%; top: 0px; height: 28px; padding-top: 0px;\"><span class=\"w-[16px] h-[12px] cursor-pointer inline-block group collapse-icon collapsed_3aecU\" tabindex=\"0\" style=\"margin-left: 6px; margin-right: 2px;\"><svg class=\"icon-thin-triangle-down w-[12px] h-[12px] text-grey-40 transform mx-auto\"><use xlink:href=\"#thin-triangle-down\"></use></svg></span><div class=\"flex flex-auto items-baseline overflow-hidden\"><h6 class=\"section-title font-semibold truncate text-s\">无日期</h6><span class=\"count badge text-grey-40 text-xs leading-none font-normal ml-["
+  }
+ ],
+ "taskLi": {
+  "box": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "h": "10px",
+  "pad": "0px",
+  "radius": "100%",
+  "html": "<li></li>"
+ },
+ "h1": {
+  "box": [
+   70,
+   0,
+   70,
+   65
+  ],
+  "size": "20px",
+  "weight": "600",
+  "color": "rgb(25, 25, 25)",
+  "pad": "18px 0px 19px 10px"
+ },
+ "titlebar": "<div class=\"flex items-center min-w-0 flex-auto pr-[8px]\"><h1 class=\"pl-[10px] text-[20px] font-semibold leading-[28px] text-grey mr-[6px] truncate\" style=\"padding-top: 18px; padding-bottom: 19px; max-width: 600px;\">四象限</h1></div>"
+}

@@ -1,0 +1,132 @@
+[
+ {
+  "step": "titleEl",
+  "tag": "DIV.t-content",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0
+  },
+  "font": {
+   "size": "14px",
+   "weight": "400",
+   "color": "rgb(25, 25, 25)",
+   "lh": "normal"
+  },
+  "html": "<div class=\"content-print hidden has-text\"><div class=\"t-content\">如果你每天有很多事情要做，使用四象限功能，可以帮助你聚焦重要且紧急的工作。\n\n[文件]\n</div><div class=\"t-desc\"></div><div class=\"t-subtask\"></div></div>"
+ },
+ {
+  "step": "quadAncestor",
+  "tag": "DIV.auto-sizer flex-auto flex flex-col overflow-hidden",
+  "box": {
+   "x": 775,
+   "y": 497,
+   "w": 687,
+   "h": 331
+  },
+  "bg": "rgba(0, 0, 0, 0)",
+  "radius": "0px",
+  "border": "0px none rgb(25, 25, 25)",
+  "shadow": "none",
+  "pad": "0px"
+ },
+ {
+  "step": "head",
+  "tag": "DIV.content-print hidden has-text",
+  "box": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0
+  },
+  "disp": "none",
+  "gap": "normal",
+  "pad": "0px",
+  "mb": "0px",
+  "html": "<div class=\"content-print hidden has-text\"><div class=\"t-content\">如果你每天有很多事情要做，使用四象限功能，可以帮助你聚焦重要且紧急的工作。\n\n[文件]\n</div><div class=\"t-desc\"></div><div class=\"t-subtask\"></div></div>"
+ },
+ {
+  "step": "empty",
+  "tag": "SPAN.text-[13px] leading-[16px] text-grey-40",
+  "box": {
+   "x": 390,
+   "y": 261,
+   "w": 52,
+   "h": 16
+  },
+  "font": {
+   "size": "13px",
+   "color": "rgba(25, 25, 25, 0.4)"
+  }
+ },
+ {
+  "step": "empty",
+  "tag": "SPAN.text-[13px] leading-[16px] text-grey-40",
+  "box": {
+   "x": 1093,
+   "y": 261,
+   "w": 52,
+   "h": 16
+  },
+  "font": {
+   "size": "13px",
+   "color": "rgba(25, 25, 25, 0.4)"
+  }
+ },
+ {
+  "step": "empty",
+  "tag": "SPAN.text-[13px] leading-[16px] text-grey-40",
+  "box": {
+   "x": 390,
+   "y": 654,
+   "w": 52,
+   "h": 16
+  },
+  "font": {
+   "size": "13px",
+   "color": "rgba(25, 25, 25, 0.4)"
+  }
+ },
+ {
+  "step": "pageTitle",
+  "tag": "H1.pl-[10px] text-[20px] font-semibold leading-[28px] text-grey mr-[6px] truncate",
+  "box": {
+   "x": 70,
+   "y": 0,
+   "w": 70,
+   "h": 65
+  },
+  "font": {
+   "size": "20px",
+   "weight": "600",
+   "color": "rgb(25, 25, 25)"
+  }
+ },
+ {
+  "step": "pageTitle",
+  "tag": "DIV.text-white text-[13px] leading-[18px] break-words text-left",
+  "box": {
+   "x": 62,
+   "y": 175,
+   "w": 39,
+   "h": 18
+  },
+  "font": {
+   "size": "13px",
+   "weight": "400",
+   "color": "rgb(255, 255, 255)"
+  }
+ },
+ {
+  "step": "taskRow",
+  "tag": "DIV.flex-auto h-full overflow-hidden",
+  "box": {
+   "x": 833,
+   "y": 525,
+   "w": 609,
+   "h": 40
+  },
+  "html": "<div class=\"flex-auto h-full overflow-hidden\" style=\"margin-left: 40px;\"><div class=\"flex-auto flex h-full overflow-hidden\"><div class=\"title-wrap h-full mr-[5px] flex-auto overflow-hidden\"><div class=\"title text-def line-left ap-inline-editor taskTitle_10zJs flex items-center py-[8px]\"><span tabindex=\"-1\" translate=\"no\" class=\"tasklist-static-title-editor flex-auto staticView_3VDnb inline_3zuKd\">📊 看板、时间线视图：可视化管理</span></div></div><div class=\"tips overflow-hidden flex-none flex items-center mr-[12px]\"><span class=\"flex flex-none mr-[4px] last:mr-0 items-center tip project-hint !flex-auto overflow-hidden show\"><span class=\"text-tny text-xs leading-[18px] font-normal text-grey-40 inline-flex overflow-hidden hover:underline cursor-pointer\"><span class=\"text-grey-40\">👋</span><span class=\"project-name text-grey-40 truncate pointer-events-none max-w-[72px]\">欢迎</span></span></span><span class=\"flex flex-none mr-[4px] last:mr-0 items-center tip note-hint active show w-[14px] h-[14px]\"><svg class=\"icon-item-text color-isolate w-full h-full text-grey-40 mr-[4px] last:mr-0\"><use xlink:href=\"#item-text\"></use></svg></span></div></div></div>"
+ }
+]

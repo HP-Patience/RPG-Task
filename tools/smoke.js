@@ -119,11 +119,15 @@
     q('[data-mode="month"]').click();
     await sleep(200);
 
-    // 四象限
+    // 四象限（官方规格：4 张圆角 12 白卡 + 分组头 28 + 任务行 40）
     DIDA.setView({ type: 'smart', id: 'matrix' });
     await sleep(200);
     ok('四象限 4 格', document.querySelectorAll('.mx-quad').length === 4);
     ok('四象限有任务', document.querySelectorAll('.mx-task').length >= 1, document.querySelectorAll('.mx-task').length);
+    ok('四象限卡片圆角 12', q('.mx-quad') && getComputedStyle(q('.mx-quad')).borderRadius === '12px');
+    ok('四象限标题 20px', getComputedStyle(q('#tb-name')).fontSize === '20px', getComputedStyle(q('#tb-name')).fontSize);
+    ok('四象限任务行 40px', Math.round(q('.mx-task').getBoundingClientRect().height) === 40);
+    ok('四象限有分组头', document.querySelectorAll('.mx-ghead').length >= 1, document.querySelectorAll('.mx-ghead').length);
 
     // 番茄
     DIDA.setView({ type: 'smart', id: 'pomodoro' });

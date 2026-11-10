@@ -1,0 +1,26 @@
+{
+ "row": [
+  290,
+  147,
+  678,
+  40
+ ],
+ "chk": [
+  324,
+  17,
+  40
+ ],
+ "innerBox": [
+  17,
+  17,
+  0
+ ],
+ "innerCss": {
+  "border": "0px none rgb(25, 25, 25)",
+  "radius": "0px",
+  "bg": "rgba(0, 0, 0, 0)",
+  "boxShadow": "none"
+ },
+ "chkHtml": "<span data-dbl-ignore=\"true\" class=\"t-check check-toggle cr-pointer absolute h-[40px] leading-[40px] flex items-center cursor-pointer\" style=\"top: 0px; left: 16px;\"><span class=\"checker avoid-event checkerWrapper_1hxkj\"><svg class=\"icon-checkbox i-4 text-grey-40\" style=\"width: 17px; height: 17px;\"><use xlink:href=\"#checkbox\"></use></svg><svg class=\"icon-hover-checkbox i-4 i-sml text-grey-40 hidden\" style=\"width: 17px; height: 17px;\"><use xlink:href=\"#hover-checkbox\"></use></svg></span></span>",
+ "liHtml": "<li class=\"task taskItemWrapper_36-ES relative block transition duration-200\" order=\"0\" taskid=\"6af2b0dd34d6f94b6dfa6671\" data-ui-type=\"0\" style=\"position: absolute; width: 100%; top: 28px; height: 40px;\"><a taskid=\"6af2b0dd34d6f94b6dfa6671\" projectid=\"6af2b0dd34d6f94b6dfa6668\"></a><div class=\"l-task group relative flex flex-col z-[1] h-full\" tabindex=\"0\" style=\"padding-left: 18px;\"><span data-dbl-ignore=\"true\" class=\"drag w-[12px] h-[12px] invisible group-hover:visible absolute left-0 top-1/2 transform -translate-y-1/2 cursor-move hide-in-drag-preview z-[1]\" style=\"left: 5px;\"><svg class=\"icon-drag w-full h-full text-grey-40 hover:text-grey\"><use xlink:href=\"#drag\"></use></svg></span><div class=\"l-task-bg hide-in-drag-preview absolute top-0 left-0 bottom-0 z-0 ml-[18px] right-[18px] group-hover:bg-grey-4 group-hover:opacity-100 dark:group-hover:bg-grey-5 l-task-bg_2MFkc rounded-[10px]\" style=\"left: 2px;\"></div><div class=\"t-line absolute left-0 h-[1px] bottom-0 bg-grey-5 group-hover:invisible z-10\" style=\"left: 0px; margin-left: 58px; right: 30px;\"></div><div data-dbl-ignore=\"true\" class=\"t-menu-toggle hide-in-drag-preview invisible absolute top-1/2 transform -translate-y-1/2  group-hover:visible z-[11] cursor-pointer right-[4px]\"><svg class=\"icon-more-for-task w-[12px] h-[12px] text-grey-40 hover:text-grey\"><use xlink:href=\"#more-for-task\"></use></svg></div><div class=\"t-inner task-inner relative leading-[40px] flex items-center overflow-hidden pr-[20px] h-[40px]\" style=\"padding-top: 0px; margin-bottom: 0px;\"><span data-dbl-ignore=\"true\" class=\"t-check check-toggle cr-pointer absolute h-[40px] leading-[40px] flex items-center cursor-pointer\" style=\"top: 0px; left: 16px;\"><span class=\"checker avoid-event checkerWrapper_1hxkj\"><svg class=\"icon-checkbox i-4 text-grey-40\" style=\"width: 17px; height: 17px;\"><use xlink:href=\"#checkbox\"></use></svg><svg class=\"icon-hover-checkbox i-4 i-sml text-grey-40 hidden\" style=\"width: 17px; height: 17px;\"><use xlink:href=\"#hover-checkbox\"></use></svg></span></span><div class=\"flex-auto h-full overflow-hidden\" style=\"margin-left: 40px;\"><div class=\"flex-auto flex h-full overflow-hidden\"><div class=\"title-wrap h-full mr-[5px] flex-auto overflow-hidden\"><div class=\"title text-def line-left ap-inline-editor taskTitle_10zJs flex items-center py-[8px]\"><span data-dbl-ignore=\"true\" translate=\"no\" class=\"tasklist-static-title-editor flex-auto staticView_3VDnb editableView_KYyqL inline_3zuKd\">✅ 点击输入框，创建任务</span></div></div><div class=\"tips overflow-hidden flex-none flex items-center mr-[12px]\"><span class=\"flex flex-none mr-[4px] last:mr-0 items-center tip note-hint active show w-[14px] h-[14px]\"><svg class=\"icon-item-text color-isolate w-full h-full text-grey-40 mr-[4px] last:mr-0\"><use xlink:href=\"#item-text\"></use></svg></span></div></div></div></div><div class=\"content-print hidden has-text\"><div class=\"t-content\">如果你经常忘记要做的事情，不妨将这些事情记录下来，设置提醒，解放你的大脑。\n\n[文件]\n\n</div><div class=\"t-desc\"></div><div class=\"t-subtask\"></div></div></div></li>"
+}

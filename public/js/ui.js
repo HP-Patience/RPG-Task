@@ -68,11 +68,7 @@ export function menu(anchor, items, opts = {}) {
     row.innerHTML = `${it.icon ? icon(it.icon, 16) : '<span style="width:16px"></span>'}<span>${esc(it.label)}</span>${
       it.checked
         ? `<span class="m-check">${icon('check', 15)}</span>`
-        : it.sub
-          ? `<span class="m-arrow">${icon('chevronRight', 14)}</span>`
-          : it.hint
-            ? `<span class="m-hint">${esc(it.hint)}</span>`
-            : ''
+        : `${it.hint ? `<span class="m-hint">${esc(it.hint)}</span>` : ''}${it.sub ? `<span class="m-arrow">${icon('chevronRight', 14)}</span>` : ''}`
     }`;
     row.addEventListener('click', (e) => {
       e.stopPropagation();
