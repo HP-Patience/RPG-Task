@@ -45,7 +45,6 @@ export function renderCalendar(container, ctx) {
 
   const switcher = `<div class="cal-switch">
       ${MODES.map(([k, label]) => `<button data-mode="${k}" class="${mode === k ? 'on' : ''}">${label}</button>`).join('')}
-      <button class="cal-upgrade">立即升级</button>
     </div>`;
 
   let body = '';

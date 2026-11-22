@@ -10,6 +10,10 @@ const fs = require('fs');
 const os = require('os');
 const core = require('../lib/core.cjs');
 const store = require('../lib/store.cjs');
+const rpg = require('../lib/rpg.cjs');
+const shop = require('../lib/shop.cjs');
+const review = require('../lib/review.cjs');
+const achievements = require('../lib/achievements.cjs');
 const D = require('../lib/date.cjs');
 
 const VERSION = require('../package.json').version;
@@ -124,12 +128,24 @@ function parseArgs(argv) {
 }
 
 /* ------------------------------ 状态读写 ------------------------------ */
+// 保存前拿「读出来的快照」做差异比对，把任务完成 / 习惯达标 / 番茄折算成 RPG 奖励
+let LAST_LOADED = null;
+
 function load() {
-  return store.readStore();
+  const st = store.readStore();
+  // 深拷贝一份快照：业务操作会就地改 st，比对必须拿改之前的副本
+  LAST_LOADED = JSON.parse(JSON.stringify(st));
+  return st;
 }
 
 async function save(st) {
+  if (LAST_LOADED) rpg.reconcile(LAST_LOADED, st);
+  const fresh = achievements.check(st);
   await store.writeStore(st);
+  LAST_LOADED = null;
+  if (fresh.length && !JSON_OUT) {
+    for (const a of fresh) ok(`${a.emoji} 解锁成就：${a.name} —— ${a.desc}`);
+  }
 }
 
 /* ------------------------------ 日期解析 ------------------------------ */
@@ -287,6 +303,24 @@ ${bold('习惯 / 专注 / 倒数日')}
   dida focus list [--days 7]         专注记录
   dida focus add --minutes 25 [--task <任务>]
   dida countdown list                倒数日
+
+${bold('RPG')}
+  dida player                        角色状态：等级 / 经验 / 血量 / 金币
+  dida player events [--limit 10]    最近的结算流水
+  dida shop [--type weapon] [--owned] [--all]   装备商店 / 已拥有
+  dida buy <key或名称>               买一件装备
+  dida equip                         查看当前装备
+  dida equip <槽位> [key或名称|none]   换装 / 卸下（槽位可用中文：武器 护甲 头盔 副手 背饰 饰装 头饰 眼镜）
+  dida pet                           宠物与坐骑一览
+  dida pet buy <名称|key>             领养宠物（15 金币）
+  dida pet feed <名称|key>            喂养为坐骑（30 金币）
+  dida pet ride [名称|key|none]       骑乘 / 下马
+  dida reward                        奖励清单（金币能换什么）
+  dida reward add <名称> --price 20   添加奖励，可加 --note / --emoji
+  dida reward buy <名称>              花金币兑换
+  dida reward rm <名称>               删除奖励
+  dida review [--period week|lastWeek|days:7] [--md]   周期回顾（--md 输出 markdown）
+  dida achievements                  成就进度（别名 badge）
 
 ${bold('其他')}
   dida auth status                   查看数据文件与服务状态
@@ -484,6 +518,15 @@ async function cmdTask(args) {
     if (kids.length) {
       out(`  ${dim('子任务')}    ${kids.filter((k) => k.status === 2).length}/${kids.length}`);
       for (const k of kids) out(`    ${k.status === 2 ? green('✓') : '○'} ${k.title}`);
+    }
+    if (t.status !== 2) {
+      const proj = st.projects.find((p) => p.id === t.projectId);
+      const weight = Number(proj && proj.xpWeight) || 1;
+      const rw = rpg.taskReward(t, { subtasks: kids.length, weight });
+      const extra = [];
+      if (rw.complexity) extra.push(`难度 +${rw.complexity}`);
+      if (weight !== 1) extra.push(`清单 ${weight}x`);
+      out(`  ${dim('完成可得')}  ${yellow(`+${rw.xp} XP`)} · ${yellow(`+${rw.gold} 金币`)}${extra.length ? dim('（' + extra.join(' · ') + '）') : ''}`);
     }
     return;
   }
@@ -862,6 +905,440 @@ function openBrowser(url) {
   else spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
 }
 
+/* ------------------------------ RPG 状态 ------------------------------ */
+const KLASS_NAME = { warrior: '战士', rogue: '盗贼', wizard: '法师', healer: '治疗师' };
+
+function bar(pct, width = 12) {
+  const filled = Math.round(Math.max(0, Math.min(1, pct)) * width);
+  return '▓'.repeat(filled) + '░'.repeat(width - filled);
+}
+
+async function cmdPlayer(args) {
+  const st = load();
+  rpg.ensure(st);
+  const daily = rpg.dailyCheck(st);
+  if (!daily.skipped && (daily.firstRun || daily.hpLost > 0)) await save(st);
+
+  const p = st.player;
+  const pr = rpg.progress(p);
+
+  if (args._[1] === 'events') {
+    const limit = Number(args.flags.limit) || 10;
+    const list = st.events.slice(-limit).reverse();
+    if (JSON_OUT) return jsonOut(list);
+    if (!list.length) return out(dim('还没有结算记录'));
+    for (const e of list) {
+      const when = new Date(e.t).toLocaleString('zh-CN', { hour12: false });
+      const bits = [];
+      if (e.xp) bits.push(`${e.xp > 0 ? '+' : ''}${e.xp} XP`);
+      if (e.gold) bits.push(`${e.gold > 0 ? '+' : ''}${e.gold} 金币`);
+      if (e.hp) bits.push(`${e.hp > 0 ? '+' : ''}${e.hp} HP`);
+      out(`${dim(when)}  ${bits.join('  ').padEnd(24)}  ${e.note || e.type}`);
+    }
+    return;
+  }
+
+  if (JSON_OUT) {
+    return jsonOut(Object.assign({}, pr, {
+      counters: p.counters,
+      lastDailyCheck: p.lastDailyCheck,
+      equipment: p.equipment
+    }));
+  }
+
+  out('');
+  out(`  ${bold(`Lv ${pr.level}`)}  ${KLASS_NAME[p.klass] || p.klass}   ${yellow(`金币 ${pr.gold}`)}`);
+  out(`  ${dim('XP')}  ${bar(pr.pct)}  ${pr.xp} / ${pr.need}`);
+  out(`  ${dim('HP')}  ${bar(pr.hpPct)}  ${pr.hp} / ${pr.maxHp}`);
+  out(`  ${dim(`完成 ${p.counters.tasks} · 习惯 ${p.counters.habits} · 番茄 ${p.counters.pomodoros} · 倒下 ${p.counters.faints}`)}`);
+  if (daily.firstRun) out(dim('  首次结算：已记录今天，明天起过期任务才会扣血'));
+  else if (daily.overdue) out(red(`  今日结算：${daily.overdue} 个过期任务，-${daily.hpLost} HP`));
+  out('');
+}
+
+/* ------------------------------ 商店 / 装备 ------------------------------ */
+function printEquipment(st) {
+  const p = rpg.ensure(st);
+  const idx = shop.catalog();
+  out('');
+  out(`  ${bold('金币 ' + p.gold)}   已拥有 ${p.owned.length} 件`);
+  for (const slot of shop.SLOTS) {
+    const key = p.equipment[slot];
+    const name = key && idx[key] ? idx[key].n : dim('未装备');
+    out(`  ${dim(shop.SLOT_NAME[slot].padEnd(3))}  ${key ? name + dim('  ' + key) : name}`);
+  }
+  out('');
+}
+
+async function cmdShop(args) {
+  const sub = args._[1];
+  if (sub === 'buy') return cmdBuy(args._.slice(2));
+  if (sub === 'owned') args.flags.owned = true;
+
+  const st = load();
+  const p = rpg.ensure(st);
+  const type = args.flags.type ? shop.normalizeSlot(args.flags.type) : null;
+  if (args.flags.type && !type) fail(`未知类型「${args.flags.type}」，可用：${shop.SLOTS.join(' / ')}`);
+
+  const list = args.flags.owned ? shop.ownedList(st, type) : shop.shopList({ type });
+  if (JSON_OUT) return jsonOut({ gold: p.gold, type: type || 'all', items: list });
+
+  const limit = args.flags.all ? list.length : 24;
+  out('');
+  out(`  ${bold('金币 ' + p.gold)}   ${args.flags.owned ? '已拥有' : '商店'}${type ? ' · ' + shop.SLOT_NAME[type] : ''}   共 ${list.length} 件`);
+  if (!list.length) return out(dim('  这里还什么都没有'));
+  for (const it of list.slice(0, limit)) {
+    const owned = p.owned.includes(it.key);
+    const equipped = p.equipment[it.type] === it.key;
+    const price = `${String(it.value).padStart(4)} 金`;
+    const priceTxt = owned ? dim(price) : p.gold >= it.value ? yellow(price) : dim(price);
+    out(`  ${equipped ? green('●') : owned ? dim('○') : ' '} ${priceTxt}  ${it.name}  ${dim(it.key)}`);
+  }
+  if (list.length > limit) out(dim(`  …还有 ${list.length - limit} 件，加 --all 看全部`));
+  out(dim('  买：dida buy <key或名称>   装：dida equip <槽位> <key或名称>'));
+}
+
+async function cmdBuy(words) {
+  const raw = words.join(' ').trim();
+  if (!raw) fail('要买哪件？例如：dida buy "Training Sword" 或 dida buy weapon_warrior_1');
+  const st = load();
+  const item = shop.resolveItem(raw);
+  if (!item) fail(`找不到装备「${raw}」`);
+  try {
+    const r = shop.buy(st, item.key);
+    await save(st);
+    if (JSON_OUT) return jsonOut({ ok: true, item: r.item, gold: st.player.gold });
+    ok(`买入 ${r.item.name}（-${r.item.value} 金币，剩余 ${st.player.gold}）`);
+    out(dim(`  装备它：dida equip ${r.item.type} ${r.item.key}`));
+  } catch (err) {
+    fail(err.message);
+  }
+}
+
+async function cmdEquip(args) {
+  const st = load();
+  const p = rpg.ensure(st);
+  const slot = shop.normalizeSlot(args._[1]);
+
+  if (!args._[1]) return printEquipment(st);
+  if (!slot) fail(`未知槽位「${args._[1]}」，可用：${shop.SLOTS.map((s) => `${s}(${shop.SLOT_NAME[s]})`).join(' / ')}`);
+
+  const words = args._.slice(2);
+  if (!words.length) {
+    // 列出这个槽位能装的东西
+    const list = shop.ownedList(st, slot);
+    const idx = shop.catalog();
+    const cur = p.equipment[slot];
+    out('');
+    out(`  ${bold(shop.SLOT_NAME[slot])}   当前：${cur && idx[cur] ? idx[cur].n : dim('未装备')}`);
+    if (!list.length) return out(dim('  还没有这个槽位的装备，先去商店买'));
+    for (const it of list) out(`  ${it.key === cur ? green('●') : '○'} ${it.name}  ${dim(it.key)}`);
+    out('');
+    return;
+  }
+
+  const raw = words.join(' ').trim();
+  const isNone = ['none', '-', '卸下', 'off'].includes(raw.toLowerCase()) || ['none', '-', '卸下', 'off'].includes(raw);
+  try {
+    let target = null;
+    if (!isNone) {
+      const item = shop.resolveItem(raw);
+      if (!item) fail(`找不到装备「${raw}」`);
+      target = item.key;
+    }
+    const r = shop.equip(st, slot, target);
+    await save(st);
+    if (JSON_OUT) return jsonOut({ ok: true, slot, item: r.item });
+    ok(target ? `已装备 ${r.item.name}（${shop.SLOT_NAME[slot]}）` : `已卸下${shop.SLOT_NAME[slot]}`);
+  } catch (err) {
+    fail(err.message);
+  }
+}
+
+/* ------------------------------ 宠物 / 坐骑 ------------------------------ */
+async function cmdPet(args) {
+  const sub = args._[1];
+  const st = load();
+  const p = rpg.ensure(st);
+  const s = shop.stable();
+  const nameOf = (key) => (s.pets.find((x) => x.key === key) || {}).name || key;
+
+  if (!sub) {
+    if (JSON_OUT) {
+      return jsonOut({
+        gold: p.gold,
+        currentPet: p.currentPet,
+        currentMount: p.currentMount,
+        pets: p.pets,
+        mounts: p.mounts
+      });
+    }
+    out('');
+    out(`  ${bold('金币 ' + p.gold)}   宠物 ${p.pets.length} / ${s.pets.length}   坐骑 ${p.mounts.length} / ${s.mounts.length}`);
+    out(`  ${dim('跟随')}  ${p.currentPet ? nameOf(p.currentPet) : dim('无')}`);
+    out(`  ${dim('骑乘')}  ${p.currentMount ? nameOf(p.currentMount) : dim('无')}`);
+    if (!p.pets.length) return out(dim(`\n  还没有宠物。领养：dida pet buy "Base Alligator"（${shop.PET_PRICE} 金币）`));
+    out('');
+    for (const key of p.pets.slice(0, 20)) {
+      const marks = [p.currentPet === key ? green('跟随') : '', p.mounts.includes(key) ? yellow('坐骑') : ''].filter(Boolean).join(' ');
+      out(`  ${key === p.currentPet ? green('●') : '○'} ${nameOf(key)}  ${dim(key)}${marks ? '  ' + marks : ''}`);
+    }
+    if (p.pets.length > 20) out(dim(`  …还有 ${p.pets.length - 20} 只`));
+    out(dim(`\n  领养 ${shop.PET_PRICE} 金 · 喂养为坐骑 ${shop.MOUNT_PRICE} 金`));
+    return;
+  }
+
+  if (sub === 'buy') {
+    const raw = args._.slice(2).join(' ').trim();
+    if (!raw) fail('要养哪只？例如：dida pet buy "Base Alligator"');
+    const pet = shop.resolvePet(raw);
+    if (!pet) fail(`找不到宠物「${raw}」`);
+    try {
+      shop.buyPet(st, pet.key);
+      await save(st);
+      if (JSON_OUT) return jsonOut({ ok: true, pet: pet.key, gold: st.player.gold });
+      ok(`领养了 ${pet.name}（-${shop.PET_PRICE} 金币，剩余 ${st.player.gold}）`);
+    } catch (err) {
+      fail(err.message);
+    }
+    return;
+  }
+
+  if (sub === 'feed') {
+    const raw = args._.slice(2).join(' ').trim();
+    if (!raw) fail('要喂养哪只？例如：dida pet feed "Base Alligator"');
+    const pet = shop.resolvePet(raw);
+    if (!pet) fail(`找不到宠物「${raw}」`);
+    try {
+      shop.feedPet(st, pet.key);
+      await save(st);
+      if (JSON_OUT) return jsonOut({ ok: true, mount: pet.key, gold: st.player.gold });
+      ok(`${pet.name} 长大了，可以骑（-${shop.MOUNT_PRICE} 金币，剩余 ${st.player.gold}）`);
+    } catch (err) {
+      fail(err.message);
+    }
+    return;
+  }
+
+  if (sub === 'ride') {
+    const raw = args._.slice(2).join(' ').trim();
+    const isNone = !raw || ['none', '-', '下马', 'off'].includes(raw.toLowerCase()) || ['none', '-', '下马', 'off'].includes(raw);
+    try {
+      if (isNone) {
+        shop.setMount(st, null);
+        await save(st);
+        if (JSON_OUT) return jsonOut({ ok: true, currentMount: null });
+        return ok('已下坐骑');
+      }
+      const pet = shop.resolvePet(raw);
+      if (!pet) fail(`找不到宠物「${raw}」`);
+      shop.setMount(st, pet.key);
+      await save(st);
+      if (JSON_OUT) return jsonOut({ ok: true, currentMount: pet.key });
+      ok(`骑上了 ${pet.name}`);
+    } catch (err) {
+      fail(err.message);
+    }
+    return;
+  }
+
+  fail(`未知子命令「${sub}」，可用：buy / feed / ride`);
+}
+
+/* ------------------------------ 自定义奖励 ------------------------------ */
+function findReward(st, key) {
+  const k = String(key || '').trim();
+  if (!k) return null;
+  const list = st.rewards || [];
+  const byId = list.find((r) => r.id === k);
+  if (byId) return byId;
+  const exact = list.filter((r) => r.name === k);
+  if (exact.length === 1) return exact[0];
+  const fuzzy = list.filter((r) => String(r.name).toLowerCase().includes(k.toLowerCase()));
+  if (fuzzy.length === 1) return fuzzy[0];
+  if (fuzzy.length > 1) {
+    const err = new Error(`「${k}」匹配到多个奖励：\n` + fuzzy.map((r) => `  ${r.id}  ${r.name}`).join('\n'));
+    err.code = 'AMBIGUOUS';
+    throw err;
+  }
+  return null;
+}
+
+async function cmdReward(args) {
+  const sub = args._[1];
+  const st = load();
+  const p = rpg.ensure(st);
+  if (!Array.isArray(st.rewards)) st.rewards = [];
+  const list = st.rewards.slice().sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+
+  if (!sub) {
+    if (JSON_OUT) return jsonOut({ gold: p.gold, rewards: list });
+    out('');
+    out(`  ${bold('金币 ' + p.gold)}   奖励 ${list.length} 个`);
+    if (!list.length) {
+      return out(dim('  还没有奖励。加一个：dida reward add 看一集剧 --price 20'));
+    }
+    for (const r of list) {
+      const price = Number(r.price) || 0;
+      const afford = p.gold >= price;
+      const times = r.redeemCount ? dim(`  已换 ${r.redeemCount} 次`) : '';
+      out(`  ${afford ? green('●') : '○'} ${String(price).padStart(4)} 金  ${r.name}${r.note ? dim('  ' + r.note) : ''}${times}`);
+    }
+    out(dim('\n  兑换：dida reward buy <名称>    添加：dida reward add <名称> --price 20 [--note ...] [--emoji 🎁]'));
+    return;
+  }
+
+  if (sub === 'add') {
+    const name = args._.slice(2).join(' ').trim();
+    if (!name) fail('要加什么奖励？例如：dida reward add 看一集剧 --price 20');
+    const price = Number(args.flags.price);
+    if (!Number.isFinite(price) || price < 0) fail('用 --price 指定金币数，例如：--price 20');
+    const reward = {
+      id: core.uid('rw'),
+      name,
+      price: Math.round(price),
+      note: typeof args.flags.note === 'string' ? args.flags.note : '',
+      emoji: typeof args.flags.emoji === 'string' ? args.flags.emoji : '🎁',
+      createdAt: Date.now(),
+      redeemCount: 0
+    };
+    st.rewards.push(reward);
+    await save(st);
+    if (JSON_OUT) return jsonOut({ ok: true, reward });
+    return ok(`已添加「${name}」（${reward.price} 金币）`);
+  }
+
+  if (sub === 'rm' || sub === 'remove' || sub === 'del') {
+    const name = args._.slice(2).join(' ').trim();
+    if (!name) fail('要删哪个奖励？');
+    const r = findReward(st, name);
+    if (!r) fail(`找不到奖励「${name}」`);
+    st.rewards = st.rewards.filter((x) => x.id !== r.id);
+    await save(st);
+    if (JSON_OUT) return jsonOut({ ok: true, removed: r.id });
+    return ok(`已删除「${r.name}」`);
+  }
+
+  if (sub === 'buy' || sub === 'redeem') {
+    const name = args._.slice(2).join(' ').trim();
+    if (!name) fail('要兑换哪个奖励？例如：dida reward buy 看一集剧');
+    const r = findReward(st, name);
+    if (!r) fail(`找不到奖励「${name}」`);
+    try {
+      shop.redeemReward(st, r.id);
+      await save(st);
+      if (JSON_OUT) return jsonOut({ ok: true, reward: r, gold: st.player.gold });
+      ok(`兑换了「${r.name}」(-${r.price} 金币，剩余 ${st.player.gold})`);
+      out(dim('  好好享受，不用内疚。'));
+    } catch (err) {
+      fail(err.message);
+    }
+    return;
+  }
+
+  fail(`未知子命令「${sub}」，可用：add / rm / buy`);
+}
+
+/* ------------------------------ 周期回顾 ------------------------------ */
+function blockBar(value, max, width = 14) {
+  if (!max) return dim('░'.repeat(width));
+  const n = Math.max(0, Math.min(width, Math.round((value / max) * width)));
+  return green('█'.repeat(n)) + dim('░'.repeat(width - n));
+}
+
+async function cmdReview(args) {
+  const st = load();
+  const period = typeof args.flags.period === 'string' ? args.flags.period : args.flags.week ? 'week' : 'week';
+  const report = review.build(st, { period });
+
+  if (JSON_OUT) return jsonOut(report);
+  if (args.flags.md) {
+    process.stdout.write(review.toMarkdown(report) + '\n');
+    return;
+  }
+
+  const c = report.current;
+  const d = report.delta;
+  const arrow = (n) => (n === null ? dim('上期无记录') : n > 0 ? green(`+${n}%`) : n < 0 ? red(`${n}%`) : dim('±0%'));
+
+  out('');
+  out(`  ${bold(report.label + '回顾')}   ${dim(`${report.fromDate} ~ ${report.toDate}`)}`);
+  out('');
+  out(`  完成 ${bold(c.done)} 个${c.subs ? dim(` + ${c.subs} 子项`) : ''} ${dim('(' + arrow(d.done) + ')')}   经验 ${bold(c.xp + ' XP')} ${dim('(' + arrow(d.xp) + ')')}`);
+  out(`  专注 ${bold((c.minutes / 60).toFixed(1) + ' h')} ${dim(c.pomodoros + ' 个番茄')}   习惯打卡 ${c.habits} 次   平均每任务 ${c.avgXp} XP / 难度 ${c.avgComplexity}`);
+  out(`  金币 收入 ${green('+' + c.goldIn)}  支出 ${red('-' + c.goldOut)}  净 ${c.goldNet >= 0 ? green('+' + c.goldNet) : red(String(c.goldNet))}`);
+
+  if (c.spend.length) {
+    out('');
+    out(`  ${bold('金币去向')}`);
+    const max = Math.max(...c.spend.map((s) => s.gold));
+    for (const s of c.spend) out(`    ${String(s.gold).padStart(4)} 金  ${s.label.padEnd(6)} ${blockBar(s.gold, max)}`);
+  }
+
+  const bucketTotal = c.buckets.reduce((n, b) => n + b.count, 0);
+  if (bucketTotal) {
+    out('');
+    out(`  ${bold('难度分布')}`);
+    const max = Math.max(...c.buckets.map((b) => b.count));
+    for (const b of c.buckets) {
+      if (!b.count) continue;
+      const avg = Math.round(b.xp / b.count);
+      out(`    ${b.label.padEnd(4)} ${String(b.count).padStart(3)} 个  ${blockBar(b.count, max, 10)}  平均 ${avg} XP`);
+    }
+  }
+
+  if (report.daily.length) {
+    out('');
+    out(`  ${bold('每日完成')}`);
+    const max = Math.max(1, ...report.daily.map((x) => x.done));
+    for (const x of report.daily) {
+      out(`    ${x.label}  ${blockBar(x.done, max, 16)}  ${x.done ? x.done : dim(0)}${x.xp ? dim('  +' + x.xp + ' XP') : ''}`);
+    }
+  }
+
+  if (c.top.length) {
+    out('');
+    out(`  ${bold('最值钱的三个')}`);
+    for (const t of c.top) out(`    ${yellow(('+' + t.xp).padStart(4) + ' XP')}  ${t.title}${t.complexity ? dim('  难度 +' + t.complexity) : ''}`);
+  }
+
+  out('');
+  out(`  ${bold('看点')}`);
+  for (const line of report.insights) out(`    · ${line}`);
+  out('');
+}
+
+/* ------------------------------ 成就 ------------------------------ */
+async function cmdAchievements(args) {
+  const st = load();
+  achievements.check(st);
+  const list = achievements.progressList(st);
+  const unlocked = list.filter((a) => a.unlocked);
+  const locked = list.filter((a) => !a.unlocked).sort((a, b) => b.pct - a.pct);
+
+  if (JSON_OUT) return jsonOut({ unlocked: unlocked.length, total: list.length, list });
+
+  out('');
+  out(`  ${bold(`已解锁 ${unlocked.length} / ${list.length}`)}`);
+  if (unlocked.length) {
+    for (const a of unlocked) out(`  ${a.emoji} ${bold(a.name)}  ${dim(a.desc)}`);
+  } else {
+    out(dim('  还没有成就，完成第一个任务就能拿到「开张」'));
+  }
+
+  if (locked.length) {
+    out('');
+    out(`  ${dim('还差一点')}`);
+    for (const a of locked.slice(0, 8)) {
+      const barW = 10;
+      const filled = Math.max(0, Math.min(barW, Math.round((a.pct / 100) * barW)));
+      out(`  ${a.emoji} ${a.name.padEnd(8)} ${green('█'.repeat(filled))}${dim('░'.repeat(barW - filled))} ${String(a.value).padStart(4)}/${a.target}`);
+    }
+    if (locked.length > 8) out(dim(`  …还有 ${locked.length - 8} 个`));
+  }
+  out('');
+}
+
 /* ------------------------------ 入口 ------------------------------ */
 (async () => {
   const argv = process.argv.slice(2);
@@ -899,6 +1376,23 @@ function openBrowser(url) {
         return await cmdViews(args);
       case 'search':
         return await cmdSearch(args);
+      case 'player':
+        return await cmdPlayer(args);
+      case 'shop':
+        return await cmdShop(args);
+      case 'buy':
+        return await cmdBuy(args._.slice(1));
+      case 'equip':
+        return await cmdEquip(args);
+      case 'pet':
+        return await cmdPet(args);
+      case 'reward':
+        return await cmdReward(args);
+      case 'review':
+        return await cmdReview(args);
+      case 'achievements':
+      case 'badge':
+        return await cmdAchievements(args);
       case 'auth':
         return await cmdAuth(args);
       case 'server':

@@ -11,7 +11,8 @@
     "start": "node server.js",
     "cli": "node bin/dida.cjs",
     "import": "node tools/import-ticktick.js",
-    "test": "node tools/cli-test.cjs"
+    "test": "node tools/cli-test.cjs",
+    "rpg": "node tools/build-rpg-data.cjs"
   },
   "engines": {
     "node": ">=18"

@@ -1,5 +1,6 @@
 // 状态与数据操作
 import { uid, startOfDay, endOfDay, addDays, isSameDay, dayKey, clamp } from './util.js';
+import { rewardForTask, taskContext, applyDelta } from './rpg.js';
 
 const API = '/api/state';
 
@@ -11,9 +12,25 @@ export const S = {
     const res = await fetch(API, { cache: 'no-store' });
     this.state = await res.json();
     // 记一份基线：保存时服务端用它做三路合并，避免覆盖别的入口（如 CLI）写的数据
-    this.base = JSON.parse(JSON.stringify({ tasks: this.state.tasks, projects: this.state.projects, tags: this.state.tags, habits: this.state.habits, pomodoros: this.state.pomodoros, filters: this.state.filters, countdowns: this.state.countdowns, settings: this.state.settings }));
+    this.base = this.snapshotBase();
     this.migrate();
     return this.state;
+  },
+
+  /** 三路合并用的基线快照（只含需要按 id 合并的集合） */
+  snapshotBase() {
+    const st = this.state;
+    return JSON.parse(JSON.stringify({
+      tasks: st.tasks || [],
+      projects: st.projects || [],
+      tags: st.tags || [],
+      habits: st.habits || [],
+      pomodoros: st.pomodoros || [],
+      filters: st.filters || [],
+      countdowns: st.countdowns || [],
+      rewards: st.rewards || [],
+      settings: st.settings || {}
+    }));
   },
 
   migrate() {
@@ -74,6 +91,11 @@ export const S = {
         // 服务端做了三路合并（别的入口写过数据），但不回推状态给界面，
         // 否则会把用户正在编辑的详情面板整个重渲染。下次打开时自然就是合并后的数据。
         if (j && j.merged) this.emit('external-change');
+        // player 的权威值在服务端（自动结算 + 商店），用它校正本地的乐观更新
+        if (j && j.player) this.applyPlayer(j.player, true);
+        if (j && Array.isArray(j.achievements) && j.achievements.length) this.emit('achievements', j.achievements);
+        // 保存成功后更新基线：否则「本次会话里新增后又删除」的条目，服务端会当成没删过
+        this.base = this.snapshotBase();
       }
       this.emit('saved');
     } catch (err) {
@@ -95,6 +117,37 @@ export const S = {
       });
       this._dirty = false;
     } catch (_) {}
+  },
+
+  /* ------------------------------- RPG 状态 ----------------------------- */
+  /** 用服务端返回的 player 覆盖本地（silent 时不触发界面重绘，交给调用方决定） */
+  applyPlayer(player, silent = false) {
+    if (!player) return;
+    this.state.player = player;
+    if (!silent) this.emit('player-change', player);
+  },
+
+  /**
+   * 商店 / 换装 / 外观：统一交给服务端处理，成功后用返回值刷新本地 player。
+   * 返回 { ok, player?, error? }
+   */
+  async rpgAction(action) {
+    try {
+      const res = await fetch('/api/rpg', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(action)
+      });
+      const j = await res.json().catch(() => null);
+      if (!res.ok || !j || j.ok === false) {
+        return { ok: false, error: (j && j.error) || `操作失败（${res.status}）` };
+      }
+      this.applyPlayer(j.player);
+      if (Array.isArray(j.achievements) && j.achievements.length) this.emit('achievements', j.achievements);
+      return { ok: true, player: j.player, item: j.item };
+    } catch (err) {
+      return { ok: false, error: String(err && err.message ? err.message : err) };
+    }
   },
 
   /* ------------------------------- 选择器 ----------------------------- */
@@ -268,33 +321,54 @@ export const S = {
     if (t.status === 2) {
       t.status = 0;
       t.completedTime = null;
-    } else {
-      // 重复任务：留一条已完成的历史副本，原任务滚动到下一次
-      if (t.repeat) {
-        const next = nextRepeatDate(t.dueDate || Date.now(), t.repeat, t.allDay);
-        if (next) {
-          const history = Object.assign({}, t, {
-            id: uid('t'),
-            status: 2,
-            completedTime: Date.now(),
-            repeat: null,
-            reminders: [],
-            modifiedTime: Date.now()
-          });
-          this.state.tasks.push(history);
-          t.dueDate = next;
-          if (t.startDate) t.startDate = next;
-          t.modifiedTime = Date.now();
-          this.touch();
-          return { repeated: true, next };
-        }
-      }
-      t.status = 2;
-      t.completedTime = Date.now();
+      t.modifiedTime = Date.now();
+      this.touch();
+      this._rpgFor(t, -1); // 取消完成：退经验金币，不飘字
+      return { repeated: false };
     }
+    // 重复任务：留一条已完成的历史副本，原任务滚动到下一次
+    if (t.repeat) {
+      const next = nextRepeatDate(t.dueDate || Date.now(), t.repeat, t.allDay);
+      if (next) {
+        const history = Object.assign({}, t, {
+          id: uid('t'),
+          status: 2,
+          completedTime: Date.now(),
+          repeat: null,
+          reminders: [],
+          modifiedTime: Date.now()
+        });
+        this.state.tasks.push(history);
+        t.dueDate = next;
+        if (t.startDate) t.startDate = next;
+        t.modifiedTime = Date.now();
+        this.touch();
+        this._rpgFor(history, 1);
+        return { repeated: true, next };
+      }
+    }
+    t.status = 2;
+    t.completedTime = Date.now();
     t.modifiedTime = Date.now();
     this.touch();
+    this._rpgFor(t, 1);
     return { repeated: false };
+  },
+
+  /**
+   * RPG 乐观结算：界面点完成立即涨经验/金币，服务端保存时会用同一套规则再算一遍。
+   * sign：1 完成，-1 取消完成。
+   */
+  _rpgFor(task, sign) {
+    try {
+      const ctx = taskContext(this.state, task);
+      const reward = rewardForTask(task, ctx);
+      const result = applyDelta(this.state, { xp: reward.xp * sign, gold: reward.gold * sign });
+      if (sign > 0) this.emit('rpg-reward', { task, reward, result });
+      else this.emit('rpg-refund', { task, result });
+    } catch (err) {
+      console.error('RPG 结算失败', err);
+    }
   },
 
   removeTask(id) {

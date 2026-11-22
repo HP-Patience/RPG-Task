@@ -15,6 +15,9 @@ import { renderHabits } from './views/habits.js';
 import { renderTimeline } from './views/timeline.js';
 import { renderStats } from './views/stats.js';
 import { renderCountdown, addCountdown } from './views/countdown.js';
+import { renderPlayer } from './views/player.js';
+import { renderReward } from './views/reward.js';
+import { ensurePlayer, progress, avatarHtml } from './rpg.js';
 import { renderDetail } from './detail.js';
 import { taskMenuItems, dateLabel } from './renderers.js';
 
@@ -35,7 +38,7 @@ const addbarEl = document.getElementById('addbar');
 const qaInput = document.getElementById('qa-input');
 const qaHint = document.getElementById('qa-hint');
 
-const FULL_WIDTH = ['calendar', 'matrix', 'pomodoro', 'habits', 'stats', 'countdown', 'assistant'];
+const FULL_WIDTH = ['calendar', 'matrix', 'pomodoro', 'habits', 'stats', 'countdown', 'assistant', 'player', 'reward'];
 
 const SMART = {
   inbox: { name: '收集箱', ico: 'inbox' },
@@ -48,6 +51,8 @@ const SMART = {
   habits: { name: '习惯', ico: 'habit' },
   stats: { name: '统计', ico: 'chart' },
   countdown: { name: '倒数纪念日', ico: 'starBadge' },
+  player: { name: '角色', ico: 'crown' },
+  reward: { name: '奖励', ico: 'starBadge' },
   assistant: { name: '滴答助手', ico: 'sparkle' },
   completed: { name: '已完成', ico: 'check' },
   trash: { name: '垃圾桶', ico: 'trash' }
@@ -141,9 +146,10 @@ function railItem({ key, ico, off, count, active, cls = '', title, act }) {
 
 function renderRail() {
   const k = viewKey();
-  railTop.innerHTML = `<div class="rail-avatar" data-act="profile" title="${esc(S.settings.userName || '我')}">${(
-    S.settings.userName || '我'
-  ).slice(0, 1)}<span class="crown">${icon('crown', 10)}</span></div>`;
+  const p = ensurePlayer(S.state);
+  railTop.innerHTML = `<div class="rail-avatar rpg-rail-avatar" data-act="player" title="${esc(
+    (S.settings.userName || '我')
+  )} · Lv ${p.level} · 点击查看角色">${avatarHtml(p, 30)}<span class="crown rpg-level">${p.level}</span></div>`;
 
   // 官方顺序（实测）：列表 → 日历 → 四象限 → 习惯 → AI → 倒数日 → 番茄 → 搜索
   railMain.innerHTML = [
@@ -154,6 +160,7 @@ function renderRail() {
     railItem({ key: 'smart:assistant', off: 'v1_TabAI', active: k === 'smart:assistant', title: '滴答助手' }),
     railItem({ key: 'smart:countdown', off: 'countdown-sidebar', active: k === 'smart:countdown', title: '倒数纪念日' }),
     railItem({ key: 'smart:pomodoro', off: 'pomodoro-circle', active: k === 'smart:pomodoro', title: '番茄专注' }),
+    railItem({ key: 'smart:reward', ico: 'starBadge', active: k === 'smart:reward', title: '奖励（金币兑换）' }),
     railItem({ act: 'search', off: 'search-sidebar', title: '搜索（Ctrl+F）' })
   ].join('');
 
@@ -162,6 +169,8 @@ function renderRail() {
     railItem({ act: 'notice', ico: 'bell', title: '提醒' }),
     railItem({ act: 'help', ico: 'help', title: '更多' })
   ].join('');
+
+  railTop.querySelector('[data-act="player"]')?.addEventListener('click', () => setView({ type: 'smart', id: 'player' }));
 
   document.getElementById('rail').querySelectorAll('[data-view]').forEach((node) => {
     node.addEventListener('click', () => {
@@ -327,6 +336,17 @@ function currentMeta() {
   return { name: '任务', ico: 'list' };
 }
 
+/* RPG 小徽章：等级 + 经验条 + 金币，点开角色页 */
+function rpgChipHtml() {
+  const p = ensurePlayer(S.state);
+  const pr = progress(p);
+  return `<button class="rpg-chip" data-act="rpg" title="Lv ${pr.level} · ${pr.xp}/${pr.need} XP · ${pr.gold} 金币">
+    <span class="rpg-chip-lv">Lv ${pr.level}</span>
+    <span class="rpg-chip-bar"><i style="width:${(pr.pct * 100).toFixed(1)}%"></i></span>
+    <span class="rpg-chip-gold"><em></em>${pr.gold}</span>
+  </button>`;
+}
+
 function renderTopbar() {
   const meta = currentMeta();
   topName.textContent = meta.name;
@@ -338,6 +358,8 @@ function renderTopbar() {
   topCount.textContent = n ? n : '';
 
   const actions = [];
+  actions.push(rpgChipHtml());
+  actions.push('<span class="tb-sep"></span>');
   if (!fullWidth) {
     actions.push(`<button class="icon-btn" data-act="display" title="显示设置">${icon('bulb', 20)}</button>`);
     actions.push(`<button class="icon-btn" data-act="sort" title="排序">${icon('sort', 20)}</button>`);
@@ -356,6 +378,7 @@ function renderTopbar() {
   topActions.innerHTML = actions.join('');
 
   topActions.querySelector('[data-act="display"]')?.addEventListener('click', () => openDisplaySettings());
+  topActions.querySelector('[data-act="rpg"]')?.addEventListener('click', () => setView({ type: 'smart', id: 'player' }));
   topActions.querySelector('[data-act="sort"]')?.addEventListener('click', (e) => openSortMenu(e.currentTarget));
   topActions.querySelector('[data-act="more"]')?.addEventListener('click', (e) => {
     if (view.type === 'smart' && view.id === 'matrix') return openMatrixSettings(ctx);
@@ -565,7 +588,6 @@ function renderAssistant(container, ctx) {
   container.innerHTML = `<div class="ai-wrap">
     <div class="ai-logo">${icon('sparkle', 44)}</div>
     <div class="ai-title">下午好，${esc(name)}</div>
-    <div class="ai-banner">${icon('crown', 14)}<span class="grow">本地版没有接入 AI 服务，这里只做界面还原</span><button class="btn-up">了解</button></div>
     <div class="ai-input">${icon('plus', 16)}<span class="grow">记录你的想法或安排…</span>${icon('arrowUp', 16)}</div>
     <div class="ai-chips">
       <span class="ai-chip">${icon('search', 14)}今天有哪些任务</span>
@@ -587,6 +609,8 @@ function renderContent() {
     if (view.id === 'stats') return renderStats(contentEl, ctx);
     if (view.id === 'countdown') return renderCountdown(contentEl, ctx);
     if (view.id === 'assistant') return renderAssistant(contentEl, ctx);
+    if (view.id === 'player') return renderPlayer(contentEl, ctx);
+    if (view.id === 'reward') return renderReward(contentEl, ctx);
   }
   if (mode === 'kanban') return renderKanban(contentEl, ctx);
   if (mode === 'timeline') return renderTimeline(contentEl, ctx);
@@ -598,6 +622,9 @@ function refreshAll() {
   // 官方：四象限视图整页底色 #fafafa，标题为 20px/600
   const isMatrix = view.type === 'smart' && view.id === 'matrix';
   document.body.classList.toggle('view-matrix', isMatrix);
+  // 供 CSS 判断「当前是画布类页面还是内容列页面」
+  document.body.dataset.view = view.type === 'smart' ? view.id : view.type;
+  document.body.dataset.mode = getViewMode();
   renderRail();
   renderPanel();
   panelEl.classList.toggle('collapsed', fullWidth);
@@ -990,8 +1017,7 @@ function openSearch() {
   let tab = 'task';
   const panel = document.createElement('div');
   panel.className = 'search-panel';
-  panel.innerHTML = `<div class="overlay" style="position:fixed"></div>
-    <div class="search-card">
+  panel.innerHTML = `<div class="search-card">
       <div class="sc-head">
         <span class="sc-ico">${icon('search', 17)}</span>
         <input placeholder="搜索" />
@@ -1072,7 +1098,10 @@ function openSearch() {
     }
   });
   panel.querySelector('[data-close]').addEventListener('click', closeSearch);
-  panel.querySelector('.overlay').addEventListener('mousedown', closeSearch);
+  // 点面板空白处关闭（不再用灰色遮罩，背景保持原样）
+  panel.addEventListener('mousedown', (e) => {
+    if (!e.target.closest('.search-card')) closeSearch();
+  });
   input.focus();
   run('');
 }
@@ -1191,6 +1220,20 @@ function openProjectMenu(pid, anchor) {
   if (!p) return;
   menu(anchor, [
     { label: '编辑', icon: 'edit', onClick: () => projectDialog(p) },
+    {
+      label: '经验倍率',
+      icon: 'starBadge',
+      hint: `${Number(p.xpWeight) || 1}x`,
+      sub: [1, 1.5, 2, 2.5, 3].map((w) => ({
+        label: `${w}x${w === 1 ? '（默认）' : ''}`,
+        checked: (Number(p.xpWeight) || 1) === w,
+        onClick: () => {
+          S.updateProject(p.id, { xpWeight: w });
+          refreshAll();
+          toast(`「${p.name}」里的任务经验 ${w}x`);
+        }
+      }))
+    },
     { label: '置顶', icon: 'arrowUp', onClick: () => { S.updateProject(p.id, { pinnedTime: p.pinnedTime ? null : Date.now() }); refreshAll(); } },
     { label: '复制', icon: 'note', onClick: () => {
       const np = S.addProject(p.name + '（副本）', p.color, { viewMode: p.viewMode });
@@ -1439,10 +1482,59 @@ function notifyTask(t) {
   }
 }
 
+/* ------------------------------ RPG 即时反馈 ------------------------------ */
+// 记录鼠标位置，飘字出现在刚点的地方
+let pointer = { x: window.innerWidth - 220, y: 96 };
+document.addEventListener('mousemove', (e) => { pointer = { x: e.clientX, y: e.clientY }; }, { passive: true });
+
+function floatText(text, x, y, kind = 'xp') {
+  const node = document.createElement('div');
+  node.className = `rpg-float ${kind}`;
+  node.textContent = text;
+  node.style.left = `${Math.round(x)}px`;
+  node.style.top = `${Math.round(y)}px`;
+  document.body.appendChild(node);
+  setTimeout(() => node.remove(), 1100);
+}
+
+function bindRpgFeedback() {
+  S.on('rpg-reward', ({ reward, result }) => {
+    if (reward.xp > 0) floatText(`+${reward.xp} XP`, pointer.x - 12, pointer.y - 30);
+    if (reward.gold > 0) floatText(`+${reward.gold} 金币`, pointer.x - 12, pointer.y - 8, 'gold');
+    if (result.levels && result.levels.length) {
+      const lv = result.levels[result.levels.length - 1];
+      toast(`升级！现在是 Lv ${lv}`, 'crown');
+    }
+    if (result.fainted) toast('生命归零，掉了一级', 'info');
+    renderRail();
+    renderTopbar();
+  });
+  S.on('rpg-refund', () => {
+    renderRail();
+    renderTopbar();
+  });
+  // 商店/换装/外观走服务端，成功后刷新左栏与顶栏（角色页自己会重绘）
+  S.on('player-change', () => {
+    renderRail();
+    renderTopbar();
+  });
+  // 成就解锁：服务端判定后回传，这里只负责报喜
+  S.on('achievements', (list) => {
+    for (const a of list) toast(`${a.emoji || '🏅'} 解锁成就：${a.name}`, 'starBadge');
+  });
+}
+
 /* -------------------------------- 启动 -------------------------------- */
 async function boot() {
   await S.init();
   applyTheme();
+  bindRpgFeedback();
+  // 支持 ?v=smart:player 这类深链，直接打开指定视图（也方便截图与演示）
+  const deepView = new URLSearchParams(location.search).get('v');
+  if (deepView && deepView.includes(':')) {
+    const [type, ...rest] = deepView.split(':');
+    if (['smart', 'project', 'tag'].includes(type) && rest.length) view = { type, id: rest.join(':') };
+  }
   document.querySelector('.qa-plus').innerHTML = icon('plus', 16);
   refreshAll();
 
