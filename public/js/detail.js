@@ -36,6 +36,7 @@ export function renderDetail(card, ctx) {
       </div>
       <span class="spacer"></span>
       <button class="icon-btn" data-prop="priority" title="优先级" style="${t.priority ? `color:${PRIO_COLOR[t.priority]}` : ''}">${icon('flag', 18)}</button>
+      <button class="icon-btn" data-prop="reminder" title="${t.reminders && t.reminders.length ? esc(reminderText(t)) : '提醒'}" style="${t.reminders && t.reminders.length ? 'color:var(--accent)' : ''}">${icon('bell', 18)}</button>
       <button class="icon-btn" data-act="more" title="更多">${icon('more', 18)}</button>
       <button class="icon-btn dc-x" data-act="close" title="关闭">${icon('close', 17)}</button>
     </div>
@@ -306,7 +307,8 @@ function reminderText(t) {
   const at = t.reminders[0].at;
   if (!t.dueDate) return fmtDateTime(at);
   const diff = Math.round((t.dueDate - at) / 60000);
-  if (diff <= 0) return '准时提醒';
+  if (diff === 0) return '准时提醒';
+  if (diff < 0) return fmtDateTime(at);
   if (diff < 60) return `提前 ${diff} 分钟`;
   if (diff < 1440) return `提前 ${Math.round(diff / 60)} 小时`;
   return `提前 ${Math.round(diff / 1440)} 天`;
@@ -384,17 +386,33 @@ function openReminder(anchor, t, ctx) {
         }
       });
     }
-    if (t.reminders && t.reminders.length)
-      items.push({ label: '移除提醒', icon: 'close', danger: true, onClick: () => { S.updateTask(t.id, { reminders: [] }); ctx.refreshAll(); } });
   } else {
-    items.push({ label2: '先设置任务日期，才能按提前量提醒' });
     items.push({ label: '1 小时后提醒', icon: 'bell', onClick: () => {
       S.updateTask(t.id, { reminders: [{ id: 'r' + Date.now(), at: Date.now() + 3600000 }] });
       ctx.refreshAll();
       toast('已设置 1 小时后提醒');
     } });
+    items.push({ label2: '设置任务日期后可按提前量提醒' });
   }
+  items.push({ label: '自定义时间…', icon: 'clock', onClick: () => openReminderCustom(anchor, t, ctx) });
+  if (t.reminders && t.reminders.length)
+    items.push({ label: '移除提醒', icon: 'close', danger: true, onClick: () => { S.updateTask(t.id, { reminders: [] }); ctx.refreshAll(); } });
   menu(anchor, items);
+}
+
+function openReminderCustom(anchor, t, ctx) {
+  const el = anchor && anchor.isConnected ? anchor : document.querySelector('.dc-top') || document.body;
+  const cur = t.reminders && t.reminders[0] ? t.reminders[0].at : Date.now() + 3600000;
+  datePicker(el, {
+    value: cur,
+    allDay: false,
+    onPick: (ts) => {
+      if (!ts) return;
+      S.updateTask(t.id, { reminders: [{ id: 'r' + Date.now(), at: ts }] });
+      ctx.refreshAll();
+      toast('已设置提醒');
+    }
+  });
 }
 
 function openRepeat(anchor, t, ctx) {

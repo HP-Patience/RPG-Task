@@ -275,6 +275,7 @@ export function renderPomodoro(container, ctx) {
           <button data-kind="stopwatch" class="${P.kind === 'stopwatch' ? 'on' : ''}">正计时</button>
         </div>
         <span class="spacer"></span>
+        <button class="icon-btn" data-immersive title="沉浸模式">${icon('expand', 17)}</button>
         <button class="icon-btn" data-bind title="绑定任务或习惯">${icon('plus', 18)}</button>
         <button class="icon-btn" data-act="more" title="更多">${icon('more', 18)}</button>
       </div>
@@ -295,7 +296,7 @@ export function renderPomodoro(container, ctx) {
                      transform="rotate(-90 170 170)"/>`
             }
           </svg>
-          <div class="pomo-time2"><div class="t">${timeText}</div></div>
+          <div class="pomo-time2"><div class="t" data-pomo-time>${timeText}</div></div>
         </div>
         <button class="pomo-btn2 ${P.running ? 'running' : ''}" data-act="toggle">${P.running ? '暂停' : '开始'}</button>
       </div>
@@ -439,20 +440,108 @@ export function renderPomodoro(container, ctx) {
     })
   );
 
-  container.querySelector('[data-act="toggle"]').addEventListener('click', () => {
-    if (P.running) {
-      P.running = false;
-      P.startedAt = null;
-    } else {
-      if (P.kind === 'pomodoro' && P.remaining <= 0) P.remaining = P.total;
-      P.running = true;
-      P.startedAt = Date.now();
-    }
-    save();
-    ctx.refreshList();
-  });
+  container.querySelector('[data-act="toggle"]').addEventListener('click', () => toggleRun(ctx));
+
+  container.querySelector('[data-immersive]').addEventListener('click', () => openImmersive(ctx));
 
   startTicker(ctx);
+}
+
+function toggleRun(ctx) {
+  if (P.running) {
+    P.running = false;
+    P.startedAt = null;
+  } else {
+    if (P.kind === 'pomodoro' && P.remaining <= 0) P.remaining = P.total;
+    P.running = true;
+    P.startedAt = Date.now();
+  }
+  save();
+  immSync();
+  ctx.refreshList();
+}
+
+/* ------------------------------ 沉浸模式 ------------------------------ */
+let immEl = null;
+
+function immSync() {
+  if (!immEl) return;
+  const btn = immEl.querySelector('[data-imm-toggle]');
+  if (btn) btn.textContent = P.running ? '暂停' : P.kind === 'pomodoro' && P.remaining <= 0 ? '再来一轮' : '开始';
+  const kind = immEl.querySelector('.pomo-imm-kind');
+  if (kind) kind.textContent = P.kind === 'pomodoro' ? '番茄计时' : '正计时';
+}
+
+export function closeImmersive() {
+  if (!immEl) return;
+  const el = immEl;
+  immEl = null;
+  el.classList.remove('in');
+  document.removeEventListener('keydown', immKey);
+  setTimeout(() => el.remove(), 220);
+}
+
+function immKey(e) {
+  if (e.key === 'Escape') closeImmersive();
+}
+
+function openImmersive(ctx) {
+  if (immEl) return;
+  const task = P.taskId ? S.task(P.taskId) : null;
+  const habit = P.habitId ? (S.state.habits || []).find((h) => h.id === P.habitId) : null;
+  const boundName = task ? task.title : habit ? habit.name : '自由专注';
+  const todayRecs = (S.state.pomodoros || [])
+    .filter((p) => p.type === 'focus' || !p.type)
+    .filter((p) => isSameDay(p.startTime, new Date()));
+  const todayMin = todayRecs.reduce((n, p) => n + (p.duration || 0), 0);
+
+  immEl = document.createElement('div');
+  immEl.className = 'pomo-imm';
+  immEl.innerHTML = `<div class="pomo-imm-top">
+      <span class="pomo-imm-kind">${P.kind === 'pomodoro' ? '番茄计时' : '正计时'}</span>
+      <span class="spacer"></span>
+      <button class="icon-btn" data-imm-exit title="退出沉浸（Esc）">${icon('close', 18)}</button>
+    </div>
+    <div class="pomo-imm-mid">
+      <div class="pomo-imm-bound">${esc(boundName)}</div>
+      <div class="pomo-imm-ring">
+        <svg viewBox="0 0 440 440">
+          <circle class="track" cx="220" cy="220" r="210" fill="none" stroke-width="1.5"/>
+          <circle class="prog" data-imm-ring cx="220" cy="220" r="210" fill="none" stroke="var(--accent)" stroke-width="2.5"
+                  stroke-linecap="round" ${P.kind === 'stopwatch' ? 'style="display:none"' : ''}/>
+        </svg>
+        <div class="pomo-imm-time" data-pomo-time>${pad(Math.floor((P.kind === 'pomodoro' ? P.remaining : P.elapsed) / 60))}:${pad(
+          (P.kind === 'pomodoro' ? P.remaining : P.elapsed) % 60
+        )}</div>
+      </div>
+      <div class="pomo-imm-acts">
+        <button class="pomo-imm-btn" data-imm-reset>重置</button>
+        <button class="pomo-imm-btn primary" data-imm-toggle>${P.running ? '暂停' : '开始'}</button>
+        <button class="pomo-imm-btn" data-imm-done>结束并记录</button>
+      </div>
+    </div>
+    <div class="pomo-imm-foot">今日 ${todayRecs.length} 个番茄 · ${todayMin} 分钟</div>`;
+
+  document.body.appendChild(immEl);
+  requestAnimationFrame(() => immEl && immEl.classList.add('in'));
+
+  immEl.querySelector('[data-imm-exit]').addEventListener('click', closeImmersive);
+  immEl.querySelector('[data-imm-toggle]').addEventListener('click', () => toggleRun(ctx));
+  immEl.querySelector('[data-imm-reset]').addEventListener('click', () => {
+    P.running = false;
+    P.startedAt = null;
+    P.total = focusSeconds();
+    P.remaining = P.total;
+    P.elapsed = 0;
+    save();
+    paintTime(P.kind === 'pomodoro' ? P.remaining : P.elapsed);
+    immSync();
+    ctx.refreshList();
+  });
+  immEl.querySelector('[data-imm-done]').addEventListener('click', () => finish(ctx, false));
+  document.addEventListener('keydown', immKey);
+
+  paintTime(P.kind === 'pomodoro' ? P.remaining : P.elapsed);
 }
 
 function dayTitle(k) {
@@ -481,13 +570,24 @@ function startTicker(ctx) {
 }
 
 function paintTime(secs) {
-  const node = document.querySelector('.pomo-time2 .t');
-  if (node) node.textContent = `${pad(Math.floor(secs / 60))}:${pad(secs % 60)}`;
+  const text = `${pad(Math.floor(secs / 60))}:${pad(secs % 60)}`;
+  document.querySelectorAll('[data-pomo-time]').forEach((n) => {
+    n.textContent = text;
+  });
+  const ring = document.querySelector('[data-imm-ring]');
+  if (ring && P.kind === 'pomodoro') {
+    const r = Number(ring.getAttribute('r')) || 210;
+    const circ = 2 * Math.PI * r;
+    const prog = P.total ? Math.min(1, Math.max(0, 1 - secs / P.total)) : 0;
+    ring.style.strokeDasharray = String(circ);
+    ring.style.strokeDashoffset = String(circ * (1 - prog));
+  }
 }
 
 function finish(ctx, skipped) {
   const wasFocus = P.kind === 'pomodoro';
   const seconds = wasFocus ? P.total : P.elapsed;
+  closeImmersive();
   P.running = false;
   P.startedAt = null;
   if (!skipped && seconds >= 60) {

@@ -1299,6 +1299,7 @@ body.view-matrix #content > .matrix { flex: 1; min-height: 0; }
 .rpg-hero-head h2 { font-size: 26px; font-weight: 600; margin: 0; font-variant-numeric: tabular-nums; }
 .rpg-klass { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
 .rpg-gold { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.rpg-power { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--accent); font-variant-numeric: tabular-nums; }
 .rpg-bar-row { display: flex; align-items: center; gap: 10px; margin: 9px 0; font-size: 12px; color: var(--text-2); }
 .rpg-bar-label { width: 28px; flex: none; color: var(--text-3); }
 .rpg-bar { flex: 1; height: 8px; border-radius: 4px; background: var(--bg-sel); overflow: hidden; }
@@ -1630,3 +1631,104 @@ body[data-mode="timeline"] .tb-inner { max-width: none; padding: 0 24px; }
 /* 四象限：官方顶栏是 16px 内边距 + 标题再缩进 10px = 22px，与卡片左边对齐 */
 body.view-matrix #topbar { padding: 0 12px; }
 body.view-matrix .tb-inner { padding: 0; }
+
+/* ==========================================================================
+   番茄钟 · 沉浸模式（整屏，Esc 退出）
+   ========================================================================== */
+.pomo-imm {
+  position: fixed; inset: 0; z-index: 250;
+  display: flex; flex-direction: column;
+  background: var(--bg);
+  opacity: 0; transition: opacity 0.22s var(--ease);
+}
+.pomo-imm.in { opacity: 1; }
+.pomo-imm-top { display: flex; align-items: center; gap: 8px; padding: 16px 20px; }
+.pomo-imm-kind { font-size: 12.5px; color: var(--text-3); letter-spacing: 0.3px; }
+.pomo-imm-top .spacer { flex: 1; }
+.pomo-imm-mid {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 30px; padding: 0 24px 40px; min-height: 0;
+}
+.pomo-imm-bound {
+  max-width: 60vw; font-size: 15px; color: var(--text-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pomo-imm-ring { position: relative; width: min(52vh, 440px); height: min(52vh, 440px); flex: none; }
+.pomo-imm-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.pomo-imm-ring .track { stroke: var(--border-strong); stroke-width: 1.5; }
+.pomo-imm-ring .prog { transition: stroke-dashoffset 0.5s linear; }
+.pomo-imm-time {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: clamp(52px, 10vh, 100px); font-weight: 300; letter-spacing: 2px;
+  font-variant-numeric: tabular-nums; color: var(--text);
+}
+.pomo-imm-acts { display: flex; align-items: center; gap: 12px; }
+.pomo-imm-btn {
+  height: 42px; padding: 0 22px; border-radius: 21px;
+  background: var(--bg-input); color: var(--text); font-size: 13.5px;
+}
+.pomo-imm-btn:hover { background: var(--bg-hover); }
+.pomo-imm-btn.primary { min-width: 132px; background: var(--accent); color: #fff; }
+.pomo-imm-btn.primary:hover { background: var(--accent-hover); }
+.pomo-imm-foot { padding: 0 20px 20px; text-align: center; font-size: 12.5px; color: var(--text-3); }
+
+/* 新建行 · 日期快捷按钮 */
+.qa-date {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px;
+  border-radius: 6px; font-size: 12px; color: var(--text-3); flex: none; white-space: nowrap;
+}
+.qa-date:hover { background: var(--bg-sel); color: var(--text); }
+.qa-date.on { background: var(--accent-soft); color: var(--accent); }
+
+/* 装备槽战力分 + 宠物羁绊文案 */
+.rpg-slot-pow { flex: none; font-size: 11px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.rpg-pet-bond { font-size: 12px; color: var(--text-2); margin: -4px 0 10px; }
+
+/* Boss 挑战 */
+.rpg-boss .rpg-tip { margin: 0 0 12px; }
+.boss-list { display: flex; flex-direction: column; gap: 10px; }
+.boss-row { padding: 10px 12px; border-radius: 9px; background: var(--bg-input); }
+.boss-row.cleared { opacity: 0.62; }
+.boss-head { display: flex; align-items: center; gap: 8px; }
+.boss-name { font-size: 13px; font-weight: 500; }
+.boss-tag { font-size: 11px; color: var(--text-3); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; }
+.boss-tag.ok { color: var(--accent); border-color: var(--accent); }
+.boss-tag.done { color: var(--green); border-color: var(--green); }
+.boss-head .spacer, .boss-foot .spacer { flex: 1; }
+.boss-cost { font-size: 11.5px; color: var(--text-3); }
+.boss-desc { margin: 5px 0 8px; font-size: 12px; color: var(--text-2); }
+.boss-hp { height: 7px; border-radius: 4px; background: var(--bg-sel); overflow: hidden; }
+.boss-hp i { display: block; height: 100%; background: var(--p1); border-radius: 4px; transition: width 0.3s var(--ease); }
+.boss-row.cleared .boss-hp i { background: var(--green); }
+.boss-foot { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.boss-hpnum { font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.boss-foot .btn { height: 28px; padding: 0 14px; font-size: 12.5px; }
+.boss-foot .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+/* 角色头像 · 换形象入口 */
+.rpg-hero-art { position: relative; cursor: pointer; }
+.rpg-hero-art:hover { background: var(--bg-hover); }
+.rpg-hero-edit {
+  position: absolute; right: 8px; bottom: 8px; width: 24px; height: 24px;
+  border-radius: 50%; background: var(--card); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; color: var(--text-2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); transition: color 0.15s;
+}
+.rpg-hero-art:hover .rpg-hero-edit { color: var(--accent); }
+.rpg-sheet-tip { margin: 0 0 10px; font-size: 12px; color: var(--text-3); }
+
+/* 习惯：本周 / 近 30 天切换 */
+.habit-range { display: flex; justify-content: flex-end; padding: 0 4px 10px; }
+.habit-days.many {
+  display: grid; grid-template-columns: repeat(15, 16px); gap: 4px;
+  justify-content: space-between;
+}
+.habit-days.many .hd { width: 16px; height: 16px; font-size: 0; }
+.habit-days.many .hd svg { width: 10px; height: 10px; }
+
+/* 纪念日设置表格 */
+.cd-table { display: flex; flex-direction: column; gap: 8px; }
+.cd-tr { display: grid; grid-template-columns: 1fr 148px 52px 30px; gap: 8px; align-items: center; }
+.cd-th { font-size: 11.5px; color: var(--text-3); padding: 0 2px; }
+.cd-color { width: 100%; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-input); cursor: pointer; }
+.cd-addrow { align-self: flex-start; margin-top: 2px; }

@@ -1,5 +1,5 @@
 // 状态与数据操作
-import { uid, startOfDay, endOfDay, addDays, isSameDay, dayKey, clamp } from './util.js';
+import { uid, startOfDay, endOfDay, addDays, isSameDay, dayKey, clamp, beep } from './util.js';
 import { rewardForTask, taskContext, applyDelta } from './rpg.js';
 
 const API = '/api/state';
@@ -144,7 +144,7 @@ export const S = {
       }
       this.applyPlayer(j.player);
       if (Array.isArray(j.achievements) && j.achievements.length) this.emit('achievements', j.achievements);
-      return { ok: true, player: j.player, item: j.item };
+      return { ok: true, player: j.player, item: j.item, boss: j.boss || null };
     } catch (err) {
       return { ok: false, error: String(err && err.message ? err.message : err) };
     }
@@ -344,6 +344,7 @@ export const S = {
         t.modifiedTime = Date.now();
         this.touch();
         this._rpgFor(history, 1);
+        this._doneSound();
         return { repeated: true, next };
       }
     }
@@ -352,7 +353,15 @@ export const S = {
     t.modifiedTime = Date.now();
     this.touch();
     this._rpgFor(t, 1);
+    this._doneSound();
     return { repeated: false };
+  },
+
+  /* 勾选完成时的提示音，可在设置里关闭 */
+  _doneSound() {
+    const cfg = (this.state && this.state.settings && this.state.settings.sound) || {};
+    if (cfg.taskDone === false) return;
+    beep('done');
   },
 
   /**
@@ -364,6 +373,8 @@ export const S = {
       const ctx = taskContext(this.state, task);
       const reward = rewardForTask(task, ctx);
       const result = applyDelta(this.state, { xp: reward.xp * sign, gold: reward.gold * sign });
+      const plus = sign > 0 ? 1 : -1;
+      this.state.player.counters.battle = Math.max(0, (Number(this.state.player.counters.battle) || 0) + plus);
       if (sign > 0) this.emit('rpg-reward', { task, reward, result });
       else this.emit('rpg-refund', { task, result });
     } catch (err) {

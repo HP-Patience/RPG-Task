@@ -19,6 +19,22 @@ const DATA_DIR = store.DATA_DIR;
 
 store.ensureDirs();
 
+/** 当前战力：等级 + 装备（按道具目录折算）+ 宠物/坐骑 + 已解锁成就 */
+function powerOf(state) {
+  const p = rpg.ensure(state);
+  let gearScore = 0;
+  try {
+    const cat = shop.catalog();
+    for (const slot of Object.keys(p.equipment || {})) {
+      const key = p.equipment[slot];
+      if (key && cat[key]) gearScore += rpg.gearPower(cat[key].v);
+    }
+  } catch (_) {}
+  achievements.check(state);
+  const unlocked = achievements.progressList(state).filter((a) => a.unlocked).length;
+  return rpg.power(p, { gearScore, achievements: unlocked });
+}
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -157,7 +173,8 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, {
         ok: true,
         prices: { pet: shop.PET_PRICE, mount: shop.MOUNT_PRICE },
-        counts: { pets: shop.stable().pets.length, mounts: shop.stable().mounts.length }
+        counts: { pets: shop.stable().pets.length, mounts: shop.stable().mounts.length },
+        bosses: rpg.BOSSES
       });
     }
 
@@ -182,6 +199,8 @@ const server = http.createServer(async (req, res) => {
           result = shop.setMount(state, body.key == null ? null : String(body.key));
         } else if (body.action === 'redeem') {
           result = shop.redeemReward(state, String(body.id || ''));
+        } else if (body.action === 'challenge') {
+          result = rpg.challenge(state, String(body.id || ''), { power: powerOf(state) });
         } else {
           return sendJson(res, 400, { ok: false, error: `未知操作：${body.action}` });
         }
@@ -190,7 +209,13 @@ const server = http.createServer(async (req, res) => {
       }
       const freshAchv = achievements.check(state);
       await writeStore(state);
-      return sendJson(res, 200, { ok: true, player: state.player, item: result.item || null, achievements: freshAchv });
+      return sendJson(res, 200, {
+        ok: true,
+        player: state.player,
+        item: result.item || null,
+        boss: result && result.boss ? result : null,
+        achievements: freshAchv
+      });
     }
 
     if (p === '/api/export' && req.method === 'GET') {

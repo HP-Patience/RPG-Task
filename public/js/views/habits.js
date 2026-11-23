@@ -6,13 +6,25 @@ import { menu, promptDialog, confirmDialog, modal, toast } from '../ui.js';
 
 const ICONS = ['⭐', '🏃', '📖', '💧', '🧘', '💪', '🌙', '🥗', '🎸', '✍️', '🧹', '☀️'];
 let selectedHabit = null;
+// 左侧格子显示范围：本周 7 格，或最近 30 天（记录一直保留，随时可以回看）
+let habitRange = 7;
 
 export function renderHabits(container, ctx) {
   const habits = S.state.habits.filter((h) => !h.archived);
   const weekStart = weekStartDate(new Date(), 1);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  const days =
+    habitRange === 7
+      ? Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
+      : Array.from({ length: 30 }, (_, i) => addDays(startOfDay(), i - 29));
   if (!selectedHabit || !habits.some((h) => h.id === selectedHabit)) selectedHabit = habits[0] ? habits[0].id : null;
   const cur = habits.find((h) => h.id === selectedHabit);
+
+  const rangeBar = `<div class="habit-range">
+      <div class="seg">
+        <button data-range="7" class="${habitRange === 7 ? 'on' : ''}">本周</button>
+        <button data-range="30" class="${habitRange === 30 ? 'on' : ''}">近 30 天</button>
+      </div>
+    </div>`;
 
   const weekHeader = `<div class="habit-week">
       <div style="width:100%;display:flex;gap:8px;justify-content:flex-end;padding-right:2px">
@@ -27,7 +39,8 @@ export function renderHabits(container, ctx) {
 
   container.innerHTML = `<div class="habit-wrap">
     <div class="habit-left">
-      ${habits.length ? weekHeader : ''}
+      ${habits.length ? rangeBar : ''}
+      ${habits.length && habitRange === 7 ? weekHeader : ''}
       ${
         habits.length
           ? `<div class="habit-grid">${habits
@@ -43,7 +56,7 @@ export function renderHabits(container, ctx) {
                     </div>
                     <button class="row-more" data-more style="opacity:0">${icon('more', 15)}</button>
                   </div>
-                  <div class="habit-days">
+                  <div class="habit-days${habitRange > 7 ? ' many' : ''}">
                     ${days
                       .map((d) => {
                         const k = dayKey(d);
@@ -95,6 +108,13 @@ export function renderHabits(container, ctx) {
       }
     </div>
   </div>`;
+
+  container.querySelectorAll('[data-range]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      habitRange = Number(btn.dataset.range) || 7;
+      ctx.refreshList();
+    })
+  );
 
   container.querySelectorAll('.habit-card').forEach((card) => {
     const id = card.dataset.id;

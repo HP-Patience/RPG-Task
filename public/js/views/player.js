@@ -3,7 +3,7 @@ import { S } from '../store.js';
 import { esc } from '../util.js';
 import { icon } from '../icons.js';
 import { menu, modal, toast } from '../ui.js';
-import { ensurePlayer, progress, avatarHtml, KLASS_NAME, RULES } from '../rpg.js';
+import { ensurePlayer, progress, avatarHtml, KLASS_NAME, RULES, power, gearPower } from '../rpg.js';
 
 const SLOTS = [
   { key: 'weapon', name: '武器' },
@@ -27,7 +27,7 @@ const APPEARANCE_ROWS = [
 
 const ASSET = 'assets/rpg/';
 
-const data = { gear: null, appearance: null, stable: null, achievements: null, prices: { pet: 15, mount: 30 } };
+const data = { gear: null, appearance: null, stable: null, achievements: null, bosses: null, prices: { pet: 15, mount: 30 } };
 let loading = null;
 let shopType = 'weapon';
 let elRef = null;
@@ -48,6 +48,7 @@ function loadData() {
         data.appearance = appearance || {};
         data.stable = stable && stable.pets ? stable : { pets: [], mounts: [] };
         if (cfg && cfg.prices) data.prices = cfg.prices;
+        if (cfg && Array.isArray(cfg.bosses)) data.bosses = cfg.bosses;
         if (achv && Array.isArray(achv.list)) data.achievements = achv.list;
         return data;
       })
@@ -128,6 +129,24 @@ function pickerOption(kind, value, label, previewHtml) {
     <span class="rpg-pick-art">${previewHtml}</span>
     <span class="rpg-pick-label">${esc(label)}</span>
   </button>`;
+}
+
+function openAppearanceSheet() {
+  const p = ensurePlayer(S.state);
+  const m = modal({
+    title: '更换形象',
+    width: 460,
+    body: `<p class="rpg-sheet-tip">选一项继续，改完看上面的头像即可。</p><div class="rpg-appear-list">${appearanceHtml(p)}</div>`,
+    footer: `<button class="btn" data-close>关闭</button>`
+  });
+  m.box.querySelectorAll('[data-appear]').forEach((node) => {
+    node.addEventListener('click', () => {
+      const row = APPEARANCE_ROWS.find((r) => r.key === node.dataset.appear);
+      m.close();
+      setTimeout(() => openAppearancePicker(node.dataset.appear, row ? row.label : '外观'), 140);
+    });
+  });
+  m.box.querySelector('[data-close]').onclick = () => m.close();
 }
 
 function openAppearancePicker(kind, label) {
@@ -294,6 +313,7 @@ function petCardHtml(p) {
   const pets = data.stable && data.stable.pets ? data.stable.pets : [];
   const total = pets.length;
   const mounted = p.currentMount ? (mountByKey(p.currentMount) || {}).name : '';
+  const curPet = p.currentPet ? (petByKey(p.currentPet) || {}).name : '';
   const thumbs = p.pets.slice(0, 48).map((key) => {
     const pet = petByKey(key);
     const on = p.currentPet === key;
@@ -307,6 +327,7 @@ function petCardHtml(p) {
       <span class="rpg-shop-gold">已养 ${p.pets.length} / ${total}</span>
       <button class="rpg-link" data-act="adopt">领养</button>
     </h3>
+    ${curPet ? `<p class="rpg-pet-bond">「${esc(curPet)}」陪你完成 ${p.counters.tasks} 个任务、专注 ${p.counters.pomodoros} 次</p>` : ''}
     ${mounted ? `<p class="rpg-pet-mount">正在骑乘：${esc(mounted)}</p>` : ''}
     ${thumbs
       ? `<div class="rpg-pet-row">${thumbs}</div>`
@@ -372,15 +393,57 @@ function achievementsCardHtml() {
   </section>`;
 }
 
+/* ------------------------------ Boss ------------------------------ */
+
+function bossCardHtml(p, pw) {
+  const bosses = data.bosses || [];
+  if (!bosses.length) return '';
+  const battle = Number(p.counters.battle) || 0;
+  const rows = bosses
+    .map((b) => {
+      const cleared = (p.bossCleared || []).includes(b.id);
+      const hp = cleared ? 0 : (p.bossHp || {})[b.id] || b.hp;
+      const lackPower = pw < b.power;
+      const lackCost = battle < b.cost;
+      const disabled = cleared || lackPower || lackCost;
+      const pct = Math.max(0, Math.min(100, Math.round((1 - hp / b.hp) * 100)));
+      return `<div class="boss-row${cleared ? ' cleared' : ''}">
+        <div class="boss-head">
+          <span class="boss-name">${esc(b.name)}</span>
+          ${cleared ? '<span class="boss-tag done">已通关</span>' : lackPower ? `<span class="boss-tag">战力需 ${b.power}</span>` : '<span class="boss-tag ok">可挑战</span>'}
+          <span class="spacer"></span>
+          <span class="boss-cost">${b.cost} 战绩点</span>
+        </div>
+        <p class="boss-desc">${esc(b.desc)}</p>
+        <div class="boss-hp"><i style="width:${pct}%"></i></div>
+        <div class="boss-foot">
+          <span class="boss-hpnum">${hp} / ${b.hp} HP</span>
+          <span class="spacer"></span>
+          <button class="btn${disabled ? '' : ' primary'}" data-boss="${b.id}" ${disabled ? 'disabled' : ''}>${cleared ? '已通关' : '挑战'}</button>
+        </div>
+      </div>`;
+    })
+    .join('');
+  return `<section class="rpg-card rpg-boss">
+    <h3>Boss <span class="rpg-shop-gold">战绩点 ${battle}</span></h3>
+    <p class="rpg-tip">完成任务 +1 战绩点，专注一次 +2；战力越高单次伤害越大。</p>
+    <div class="boss-list">${rows}</div>
+  </section>`;
+}
+
 /* ------------------------------ 渲染 ------------------------------ */
 
-function heroHtml(p, pr) {
+function heroHtml(p, pr, pw) {
   return `<section class="rpg-hero">
-    <div class="rpg-hero-art">${avatarHtml(p, 180, 'rpg-hero-avatar')}</div>
+    <div class="rpg-hero-art" data-act="appearance" title="点击更换形象">
+      ${avatarHtml(p, 180, 'rpg-hero-avatar')}
+      <span class="rpg-hero-edit">${icon('edit', 13)}</span>
+    </div>
     <div class="rpg-hero-main">
       <div class="rpg-hero-head">
         <h2>Lv ${pr.level}</h2>
         <span class="rpg-klass">${KLASS_NAME[p.klass] || p.klass}</span>
+        <span class="rpg-power" title="战力 = 等级×10 + 装备 + 宠物/坐骑 + 成就">${icon('flag', 13)} 战力 ${pw}</span>
         <span class="rpg-gold">${icon('crown', 14)} ${pr.gold}</span>
       </div>
       <div class="rpg-bar-row">
@@ -482,11 +545,13 @@ function slotsHtml(p) {
   return SLOTS.map((slot) => {
     const key = p.equipment[slot.key];
     const it = key ? data.gear && data.gear[key] : null;
+    const pow = it ? gearPower(it.v) : 0;
     // 槽位名在前、图标在后：8 个槽位的名称因此左对齐成一列（图标有无都不会挤动名称）
     return `<button class="rpg-slot${key ? '' : ' empty'}" data-slot="${slot.key}">
       <span class="rpg-slot-label">${slot.name}</span>
       <span class="rpg-slot-ico">${key ? `<img data-spr="${gearSpritePath(key, slot.key, size)}" alt="" onerror="this.remove()">` : ''}</span>
       <span class="rpg-slot-name">${key ? esc(it ? it.n : key) : '未装备'}</span>
+      ${pow ? `<span class="rpg-slot-pow">+${pow}</span>` : ''}
     </button>`;
   }).join('');
 }
@@ -563,9 +628,10 @@ export function renderPlayer(el, ctx) {
   ctxRef = ctx;
   const p = ensurePlayer(S.state);
   const pr = progress(p);
+  const pw = power(p, data.gear, data.achievements ? data.achievements.filter((a) => a.unlocked).length : 0);
 
   el.innerHTML = `<div class="rpg-page">
-    ${heroHtml(p, pr)}
+    ${heroHtml(p, pr, pw)}
     <section class="rpg-cols">
       <div class="rpg-card">
         <h3>装备</h3>
@@ -581,6 +647,8 @@ export function renderPlayer(el, ctx) {
       ${data.stable ? petCardHtml(p) : ''}
       ${achievementsCardHtml()}
     </section>
+
+    ${bossCardHtml(p, pw)}
 
     <section class="rpg-card rpg-shop">
       <h3>商店 <span class="rpg-shop-gold">${icon('crown', 13)} ${pr.gold}</span></h3>
@@ -602,12 +670,27 @@ export function renderPlayer(el, ctx) {
           <span>番茄结束 <b>+${RULES.pomodoro.xp} XP / +${RULES.pomodoro.gold} 金币</b></span>
           <span>过期任务每个 <b>−${RULES.daily.hpPerTask} HP</b>，每日上限 <b>−${RULES.daily.hpCap}</b></span>
           <span>血量归零 <b>掉一级 · 金币减半 · 回满血</b></span>
+          <span>升级 <b>+${RULES.levelUp.hpGain} 生命上限</b>，战力随之提高（战力 = 等级×10 + 装备 + 宠物/坐骑 + 成就）</span>
+          <span>宠物每只 <b>+2 战力</b>、坐骑每个 <b>+5 战力</b>，装备按价值折算战力</span>
         </div>
       </div>
     </section>
   </div>`;
 
   hydrateGearIcons(el);
+
+  el.querySelectorAll('[data-boss]').forEach((btn) =>
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      const ok = await act({ action: 'challenge', id: btn.dataset.boss }, (res) => {
+        const r = res.boss;
+        if (!r) return '挑战完成';
+        if (r.cleared) return `击败「${r.boss.name}」 +${r.gold} 金币 +${r.xp} XP`;
+        return `造成 ${r.damage} 点伤害，剩 ${r.hp} HP`;
+      });
+      if (!ok) btn.disabled = false;
+    })
+  );
 
   el.querySelectorAll('.rpg-slot').forEach((node) => {
     node.addEventListener('click', () => {
@@ -623,6 +706,11 @@ export function renderPlayer(el, ctx) {
       const row = APPEARANCE_ROWS.find((r) => r.key === node.dataset.appear);
       openAppearancePicker(node.dataset.appear, row ? row.label : '外观');
     });
+  });
+
+  el.querySelector('[data-act="appearance"]')?.addEventListener('click', () => {
+    if (!data.appearance) return toast('外观清单还没载入完', 'info');
+    openAppearanceSheet();
   });
 
   el.querySelectorAll('[data-tab]').forEach((node) => {

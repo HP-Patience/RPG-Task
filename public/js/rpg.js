@@ -22,7 +22,9 @@ export const RULES = {
   habit: { xp: 5, gold: 1 },
   pomodoro: { xp: 3, gold: 2 },
   daily: { hpPerTask: 3, hpCap: 15 },
-  faint: { goldKeep: 0.5, levelLoss: 1 }
+  faint: { goldKeep: 0.5, levelLoss: 1 },
+  // 升级的实打实收益：生命上限增加（与 lib/rpg.cjs 保持一致）
+  levelUp: { hpGain: 5 }
 };
 
 export const KLASS_NAME = { warrior: '战士', rogue: '盗贼', wizard: '法师', healer: '治疗师' };
@@ -60,7 +62,9 @@ export function defaultPlayer() {
     currentPet: null,
     currentMount: null,
     appearance: { size: 'broad', skin: '0ff591', shirt: 'broad_shirt_white', hairStyle: 'bangs_1', hairColor: 'black', hairBase: 'base_10' },
-    counters: { tasks: 0, habits: 0, pomodoros: 0, faints: 0 },
+    counters: { tasks: 0, habits: 0, pomodoros: 0, faints: 0, battle: 0 },
+    bossHp: {},
+    bossCleared: [],
     lastDailyCheck: null,
     createdTime: Date.now()
   };
@@ -74,12 +78,16 @@ export function ensurePlayer(state) {
   p.appearance = Object.assign(base.appearance, (state.player && state.player.appearance) || {});
   p.counters = Object.assign(base.counters, (state.player && state.player.counters) || {});
   for (const key of ['owned', 'pets', 'mounts']) if (!Array.isArray(p[key])) p[key] = [];
+  if (!p.bossHp || typeof p.bossHp !== 'object' || Array.isArray(p.bossHp)) p.bossHp = {};
+  if (!Array.isArray(p.bossCleared)) p.bossCleared = [];
   if (p.currentPet === undefined) p.currentPet = null;
   if (p.currentMount === undefined) p.currentMount = null;
   // 早期版本把基础头部当成头盔存过，它其实是固定图层
   if (p.equipment.head === 'head_0') p.equipment.head = null;
   p.level = clamp(Math.round(Number(p.level) || 1), 1, MAX_LEVEL);
   p.maxHp = Math.max(1, Number(p.maxHp) || BASE_HP);
+  // 老存档补齐升级应得的生命上限
+  p.maxHp = Math.max(p.maxHp, BASE_HP + (p.level - 1) * RULES.levelUp.hpGain);
   p.hp = clamp(Number(p.hp) || 0, 0, p.maxHp);
   p.xp = Math.max(0, Number(p.xp) || 0);
   p.gold = Math.max(0, Number(p.gold) || 0);
@@ -101,6 +109,29 @@ export function progress(player) {
     gold: p.gold,
     klass: p.klass
   };
+}
+
+/** 单件装备价值折算成战力分（与 lib/rpg.cjs 的 gearPower 保持一致） */
+export function gearPower(value) {
+  return Math.round((Number(value) || 0) / 25);
+}
+
+/**
+ * 战力：等级 + 装备 + 宠物/坐骑 + 成就。
+ * gear 传道具目录（rpg/gear-index.json），用来把已穿戴装备折算成分数。
+ */
+export function power(player, gear, achCount = 0) {
+  const p = player || defaultPlayer();
+  const eq = p.equipment || {};
+  let gearScore = 0;
+  for (const slot of Object.keys(eq)) {
+    const key = eq[slot];
+    if (!key || !gear || !gear[key]) continue;
+    gearScore += gearPower(gear[key].v);
+  }
+  return Math.round(
+    (p.level || 1) * 10 + gearScore + (p.pets || []).length * 2 + (p.mounts || []).length * 5 + (achCount || 0) * 3
+  );
 }
 
 /** 复杂度加成（与 lib/rpg.cjs 的 complexity 保持一致） */
@@ -155,11 +186,15 @@ export function applyDelta(state, delta) {
   while (p.level < MAX_LEVEL && p.xp >= xpToNext(p.level)) {
     p.xp -= xpToNext(p.level);
     p.level += 1;
+    p.maxHp += RULES.levelUp.hpGain;
+    p.hp = Math.min(p.maxHp, p.hp + RULES.levelUp.hpGain);
     levels.push(p.level);
   }
   while (p.xp < 0 && p.level > 1) {
     p.level -= 1;
     p.xp += xpToNext(p.level);
+    p.maxHp = Math.max(BASE_HP, p.maxHp - RULES.levelUp.hpGain);
+    p.hp = Math.min(p.hp, p.maxHp);
   }
   if (p.xp < 0) p.xp = 0;
 

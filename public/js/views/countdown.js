@@ -2,7 +2,7 @@
 import { icon } from '../icons.js';
 import { S } from '../store.js';
 import { esc, startOfDay, PROJECT_COLORS } from '../util.js';
-import { menu, promptDialog, confirmDialog, toast } from '../ui.js';
+import { menu, modal, confirmDialog, toast } from '../ui.js';
 
 export function renderCountdown(container, ctx) {
   const items = (S.state.countdowns || []).slice().sort((a, b) => a.date - b.date);
@@ -28,7 +28,7 @@ export function renderCountdown(container, ctx) {
     const id = card.dataset.id;
     card.addEventListener('click', (e) => {
       menu(e.currentTarget, [
-        { label: '编辑', icon: 'edit', onClick: () => editCountdown(id, ctx) },
+        { label: '编辑', icon: 'edit', onClick: () => openCountdownTable(ctx) },
         {
           label: '删除', icon: 'trash', danger: true,
           onClick: async () => {
@@ -45,20 +45,74 @@ export function renderCountdown(container, ctx) {
 }
 
 export function addCountdown(ctx) {
-  editCountdown(null, ctx);
+  openCountdownTable(ctx);
 }
 
-function editCountdown(id, ctx) {
-  const c = id ? (S.state.countdowns || []).find((x) => x.id === id) : null;
-  const name = window.prompt('名称', c ? c.name : '');
-  if (!name) return;
-  const dateStr = window.prompt('日期（YYYY-MM-DD）', c ? new Date(c.date).toISOString().slice(0, 10) : '');
-  if (!dateStr) return;
-  const date = new Date(dateStr + 'T00:00:00').getTime();
-  if (isNaN(date)) { toast('日期格式不对'); return; }
-  if (!S.state.countdowns) S.state.countdowns = [];
-  if (c) Object.assign(c, { name, date });
-  else S.state.countdowns.push({ id: 'cd' + Date.now(), name, date, color: PROJECT_COLORS[S.state.countdowns.length % PROJECT_COLORS.length] });
-  S.touch();
-  ctx.refreshList();
+function isoDay(ts) {
+  const d = new Date(ts);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function rowHtml(r) {
+  return `<div class="cd-tr" data-row>
+    <input class="input" data-f="name" value="${esc(r.name || '')}" placeholder="例如：生日" />
+    <input class="input" data-f="date" type="date" value="${r.date || ''}" />
+    <input class="cd-color" data-f="color" type="color" value="${r.color || PROJECT_COLORS[0]}" title="颜色" />
+    <button class="icon-btn" data-row-del title="删除这一行">${icon('close', 15)}</button>
+  </div>`;
+}
+
+/* 纪念日设置：一张表格里填名称/日期/颜色，一次保存多条 */
+function openCountdownTable(ctx) {
+  const list = (S.state.countdowns || []).slice().sort((a, b) => a.date - b.date);
+  const draft = list.length
+    ? list.map((c) => ({ name: c.name, date: isoDay(c.date), color: c.color || PROJECT_COLORS[0] }))
+    : [{ name: '', date: isoDay(Date.now()), color: PROJECT_COLORS[0] }];
+
+  const m = modal({
+    title: '纪念日设置',
+    width: 660,
+    body: `<div class="cd-table">
+        <div class="cd-tr cd-th"><span>名称</span><span>日期</span><span>颜色</span><span></span></div>
+        <div class="cd-rows">${draft.map(rowHtml).join('')}</div>
+        <button class="btn ghost cd-addrow" data-add-row>${icon('plus', 14)} 添加一行</button>
+      </div>`,
+    footer: `<button class="btn" data-cancel>取消</button><button class="btn primary" data-save>保存</button>`
+  });
+
+  const rowsBox = m.box.querySelector('.cd-rows');
+  m.box.querySelector('[data-add-row]').onclick = () => {
+    rowsBox.insertAdjacentHTML('beforeend', rowHtml({ name: '', date: isoDay(Date.now()), color: PROJECT_COLORS[0] }));
+    const names = rowsBox.querySelectorAll('[data-f="name"]');
+    names[names.length - 1].focus();
+  };
+  rowsBox.addEventListener('click', (e) => {
+    const del = e.target.closest('[data-row-del]');
+    if (del) del.closest('.cd-tr').remove();
+  });
+
+  m.box.querySelector('[data-cancel]').onclick = () => m.close();
+  m.box.querySelector('[data-save]').onclick = () => {
+    const keepId = new Map(list.map((c) => [`${c.name}|${isoDay(c.date)}`, c.id]));
+    const out = [];
+    rowsBox.querySelectorAll('[data-row]').forEach((row, i) => {
+      const name = row.querySelector('[data-f="name"]').value.trim();
+      const dateStr = row.querySelector('[data-f="date"]').value;
+      if (!name || !dateStr) return;
+      const ts = new Date(dateStr + 'T00:00:00').getTime();
+      if (isNaN(ts)) return;
+      out.push({
+        id: keepId.get(`${name}|${dateStr}`) || 'cd' + Date.now() + i,
+        name,
+        date: ts,
+        color: row.querySelector('[data-f="color"]').value || PROJECT_COLORS[0]
+      });
+    });
+    S.state.countdowns = out;
+    S.touch();
+    m.close();
+    ctx.refreshList();
+    toast(out.length ? `已保存 ${out.length} 个纪念日` : '已清空纪念日');
+  };
 }

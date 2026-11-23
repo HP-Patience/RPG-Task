@@ -10,7 +10,7 @@ import { renderList, collectTasks } from './views/list.js';
 import { renderKanban } from './views/kanban.js';
 import { renderCalendar } from './views/calendar.js';
 import { renderMatrix, openMatrixSettings } from './views/matrix.js';
-import { renderPomodoro, startFocusOn } from './views/pomodoro.js';
+import { renderPomodoro, startFocusOn, closeImmersive } from './views/pomodoro.js';
 import { renderHabits } from './views/habits.js';
 import { renderTimeline } from './views/timeline.js';
 import { renderStats } from './views/stats.js';
@@ -37,6 +37,7 @@ const addbarWrap = document.getElementById('addbar-wrap');
 const addbarEl = document.getElementById('addbar');
 const qaInput = document.getElementById('qa-input');
 const qaHint = document.getElementById('qa-hint');
+const qaDateBtn = document.getElementById('qa-date');
 
 const FULL_WIDTH = ['calendar', 'matrix', 'pomodoro', 'habits', 'stats', 'countdown', 'assistant', 'player', 'reward'];
 
@@ -635,6 +636,7 @@ function refreshAll() {
 }
 
 function setView(v) {
+  closeImmersive();
   view = v;
   searchQuery = '';
   saveView();
@@ -865,6 +867,45 @@ function currentProjectId() {
   return view.type === 'project' ? view.id : S.inboxId();
 }
 
+/* 新建行上的日期：只作用于下一次添加；文字里显式写了日期以文字为准 */
+let qaDue = null;
+
+function qaDateText(ts) {
+  const d = new Date(ts);
+  const diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - startOfDay()) / 86400000);
+  if (diff === 0) return '今天';
+  if (diff === 1) return '明天';
+  if (diff === 2) return '后天';
+  if (diff === -1) return '昨天';
+  if (d.getFullYear() === new Date().getFullYear()) return `${d.getMonth() + 1}月${d.getDate()}日`;
+  return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+}
+
+function paintQaDate() {
+  if (!qaDateBtn) return;
+  qaDateBtn.classList.toggle('on', !!qaDue);
+  qaDateBtn.innerHTML = `${icon('calendar', 13)}<span>${qaDue ? esc(qaDateText(qaDue.ts)) : '日期'}</span>`;
+}
+
+function resetQaDue() {
+  qaDue = null;
+  paintQaDate();
+}
+
+paintQaDate();
+
+qaDateBtn.addEventListener('click', () => {
+  datePicker(qaDateBtn, {
+    value: qaDue ? qaDue.ts : null,
+    allDay: qaDue ? qaDue.allDay : true,
+    onPick: (ts, allDay) => {
+      qaDue = ts ? { ts, allDay } : null;
+      paintQaDate();
+      qaInput.focus();
+    }
+  });
+});
+
 qaInput.addEventListener('input', () => {
   const p = parseQuickAdd(qaInput.value);
   const bits = describeParse(p);
@@ -875,6 +916,7 @@ qaInput.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     qaInput.value = '';
     qaHint.innerHTML = '';
+    resetQaDue();
     qaInput.blur();
     return;
   }
@@ -889,11 +931,14 @@ qaInput.addEventListener('keydown', (e) => {
       if (found) projectId = found.id;
     }
     let dueDate = p.dueDate;
+    if (dueDate == null && qaDue) dueDate = qaDue.ts;
     if (!dueDate && view.type === 'smart' && (view.id === 'today' || view.id === 'week')) dueDate = startOfDay().getTime();
+    const allDay = p.dueDate != null ? p.allDay : qaDue ? qaDue.allDay : p.allDay;
     for (const g of p.tags) S.addTag(g);
-    const t = S.addTask({ title: p.title || raw, projectId, priority: p.priority, dueDate, allDay: p.allDay, repeat: p.repeat, tags: p.tags, startDate: dueDate });
+    const t = S.addTask({ title: p.title || raw, projectId, priority: p.priority, dueDate, allDay, repeat: p.repeat, tags: p.tags, startDate: dueDate });
     qaInput.value = '';
     qaHint.innerHTML = '';
+    resetQaDue();
     refreshAll();
     if (e.ctrlKey || e.metaKey) openTask(t.id, { focusTitle: true });
     qaInput.focus();
@@ -1344,13 +1389,18 @@ function openSettings() {
           <div class="switch ${S.settings.showCompleted ? 'on' : ''}" id="s-showdone" style="cursor:pointer"></div></div>
       </div>
       <div class="settings-section">
+        <h3>提示音</h3>
+        <div class="setting-row"><div class="label">任务完成音效<div class="desc">勾选完成任务时播放提示音</div></div>
+          <div class="switch ${S.settings.sound && S.settings.sound.taskDone === false ? '' : 'on'}" id="s-task-sound" style="cursor:pointer"></div></div>
+      </div>
+      <div class="settings-section">
         <h3>番茄专注</h3>
         <div class="setting-row"><div class="label">专注时长（分钟）</div><input class="input" id="s-focus" type="number" min="1" max="180" value="${c.focus}" style="width:80px" /></div>
         <div class="setting-row"><div class="label">短休息（分钟）</div><input class="input" id="s-short" type="number" min="1" max="60" value="${c.short}" style="width:80px" /></div>
         <div class="setting-row"><div class="label">长休息（分钟）</div><input class="input" id="s-long" type="number" min="1" max="120" value="${c.long}" style="width:80px" /></div>
         <div class="setting-row"><div class="label">每几个番茄后长休息</div><input class="input" id="s-every" type="number" min="1" max="12" value="${c.longEvery}" style="width:80px" /></div>
         <div class="setting-row"><div class="label">每日目标（个）</div><input class="input" id="s-goal" type="number" min="1" max="30" value="${c.dailyGoal}" style="width:80px" /></div>
-        <div class="setting-row"><div class="label">完成时提示音</div><div class="switch ${c.sound ? 'on' : ''}" id="s-sound" style="cursor:pointer"></div></div>
+        <div class="setting-row"><div class="label">专注结束提示音</div><div class="switch ${c.sound ? 'on' : ''}" id="s-sound" style="cursor:pointer"></div></div>
       </div>
       <div class="settings-section">
         <h3>数据</h3>
@@ -1383,6 +1433,13 @@ function openSettings() {
   m.box.querySelector('#s-showdone').addEventListener('click', (e) => {
     S.settings.showCompleted = !S.settings.showCompleted;
     e.currentTarget.classList.toggle('on', S.settings.showCompleted);
+    S.touch();
+  });
+  m.box.querySelector('#s-task-sound').addEventListener('click', (e) => {
+    const cfg = Object.assign({}, S.settings.sound);
+    cfg.taskDone = cfg.taskDone === false;
+    S.settings.sound = cfg;
+    e.currentTarget.classList.toggle('on', cfg.taskDone);
     S.touch();
   });
   m.box.querySelector('#s-sound').addEventListener('click', (e) => {
