@@ -1633,44 +1633,105 @@ body.view-matrix #topbar { padding: 0 12px; }
 body.view-matrix .tb-inner { padding: 0; }
 
 /* ==========================================================================
-   番茄钟 · 沉浸模式（整屏，Esc 退出）
+   番茄钟 · 沉浸模式（翻页时钟，整屏，Esc 退出）
    ========================================================================== */
 .pomo-imm {
   position: fixed; inset: 0; z-index: 250;
-  display: flex; flex-direction: column;
-  background: var(--bg);
-  opacity: 0; transition: opacity 0.22s var(--ease);
+  display: flex; align-items: center; justify-content: center;
+  background: #000;
+  opacity: 0; transition: opacity 0.24s var(--ease);
 }
 .pomo-imm.in { opacity: 1; }
-.pomo-imm-top { display: flex; align-items: center; gap: 8px; padding: 16px 20px; }
-.pomo-imm-kind { font-size: 12.5px; color: var(--text-3); letter-spacing: 0.3px; }
-.pomo-imm-top .spacer { flex: 1; }
-.pomo-imm-mid {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 30px; padding: 0 24px 40px; min-height: 0;
+
+.imm-exit {
+  position: absolute; top: 16px; right: 16px; width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; color: #3a3a3a; background: transparent;
+  transition: color 0.15s, background 0.15s;
 }
-.pomo-imm-bound {
-  max-width: 60vw; font-size: 15px; color: var(--text-2);
+.imm-exit:hover { color: #d0d0d0; background: rgba(255, 255, 255, 0.06); }
+
+.imm-stage {
+  display: flex; flex-direction: column; align-items: center;
+  gap: clamp(18px, 3.6vh, 36px);
+}
+
+/* --cw 卡片宽，--ch 卡片高（近正方形），字号由宽度反推 */
+.imm-clock {
+  --cw: clamp(124px, 16.5vw, 210px);
+  --ch: calc(var(--cw) * 1.02);
+  --cr: calc(var(--cw) * 0.15);
+  display: flex; align-items: center; gap: clamp(10px, 1.6vw, 22px);
+}
+
+/* 一张卡：整块背景 + 居中数字 + 中线 + 下半区压暗 */
+.flip-card {
+  position: relative; flex: none;
+  width: var(--cw); height: var(--ch);
+  border-radius: var(--cr);
+  background: #1a1a1c;
+  overflow: hidden;
+  box-shadow: 0 1px 20px rgba(0, 0, 0, 0.5);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.flip-card > span {
+  display: block;
+  font-family: var(--font);
+  font-size: calc(var(--cw) * 0.66);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #c8c8c8;
+  user-select: none;
+  transform: translateY(0);
+}
+
+/* 下半区压暗，模拟翻页卡片上下两片的明暗差 */
+.flip-card::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 50%; background: rgba(0, 0, 0, 0.16); pointer-events: none;
+}
+
+/* 中间的横向分割线 */
+.flip-line {
+  position: absolute; left: 0; right: 0; top: 50%; height: 2px;
+  margin-top: -1px; background: #060606; pointer-events: none; z-index: 2;
+}
+
+/* 数字变化：轻微上浮 + 淡入 */
+.flip-card.flip > span { animation: flipIn 0.3s var(--ease); }
+@keyframes flipIn {
+  0% { opacity: 0.3; transform: translateY(0) translateY(-3%); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* 下方状态文字：极小极暗 */
+.imm-hint {
+  margin: 0; max-width: 70vw;
+  font-size: clamp(10.5px, 0.9vw, 12px); letter-spacing: 0.4px;
+  color: #383838; text-align: center;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.pomo-imm-ring { position: relative; width: min(52vh, 440px); height: min(52vh, 440px); flex: none; }
-.pomo-imm-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.pomo-imm-ring .track { stroke: var(--border-strong); stroke-width: 1.5; }
-.pomo-imm-ring .prog { transition: stroke-dashoffset 0.5s linear; }
-.pomo-imm-time {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-size: clamp(52px, 10vh, 100px); font-weight: 300; letter-spacing: 2px;
-  font-variant-numeric: tabular-nums; color: var(--text);
+
+/* 操作按钮：小、矮、圆角 */
+.imm-acts { display: flex; align-items: center; gap: 8px; }
+.imm-btn {
+  height: clamp(24px, 2.5vh, 30px); padding: 0 clamp(12px, 1.4vw, 20px);
+  border-radius: 7px; font-size: clamp(10.5px, 0.88vw, 12px);
+  background: #1e1e20; color: #6e6e6e;
+  transition: background 0.15s, color 0.15s;
 }
-.pomo-imm-acts { display: flex; align-items: center; gap: 12px; }
-.pomo-imm-btn {
-  height: 42px; padding: 0 22px; border-radius: 21px;
-  background: var(--bg-input); color: var(--text); font-size: 13.5px;
+.imm-btn:hover { background: #2a2a2c; color: #c0c0c0; }
+.imm-btn.primary { background: #2f6bf6; color: #fff; }
+.imm-btn.primary:hover { background: #3f79ff; }
+
+/* 窄屏：卡片缩到能并排放下 */
+@media (max-width: 560px) {
+  .imm-clock { --cw: 32vw; gap: 3vw; }
+  .flip-card > span { font-size: calc(var(--cw) * 0.66); }
 }
-.pomo-imm-btn:hover { background: var(--bg-hover); }
-.pomo-imm-btn.primary { min-width: 132px; background: var(--accent); color: #fff; }
-.pomo-imm-btn.primary:hover { background: var(--accent-hover); }
-.pomo-imm-foot { padding: 0 20px 20px; text-align: center; font-size: 12.5px; color: var(--text-3); }
 
 /* 新建行 · 日期快捷按钮 */
 .qa-date {

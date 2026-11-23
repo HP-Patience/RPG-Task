@@ -461,15 +461,24 @@ function toggleRun(ctx) {
   ctx.refreshList();
 }
 
-/* ------------------------------ 沉浸模式 ------------------------------ */
+/* ------------------------------ 沉浸模式（翻页时钟） ------------------------------ */
 let immEl = null;
 
 function immSync() {
   if (!immEl) return;
   const btn = immEl.querySelector('[data-imm-toggle]');
   if (btn) btn.textContent = P.running ? '暂停' : P.kind === 'pomodoro' && P.remaining <= 0 ? '再来一轮' : '开始';
-  const kind = immEl.querySelector('.pomo-imm-kind');
-  if (kind) kind.textContent = P.kind === 'pomodoro' ? '番茄计时' : '正计时';
+  const hint = immEl.querySelector('[data-imm-hint]');
+  if (hint) hint.textContent = immHint();
+}
+
+function immHint() {
+  const task = P.taskId ? S.task(P.taskId) : null;
+  const habit = P.habitId ? (S.state.habits || []).find((h) => h.id === P.habitId) : null;
+  const name = task ? task.title : habit ? habit.name : '';
+  const kind = P.kind === 'pomodoro' ? '番茄计时' : '正计时';
+  if (!P.running) return name ? `${kind} · ${name}` : `${kind} · 按开始进入专注`;
+  return name ? `专注中 · ${name}` : '专注中';
 }
 
 export function closeImmersive() {
@@ -483,44 +492,39 @@ export function closeImmersive() {
 
 function immKey(e) {
   if (e.key === 'Escape') closeImmersive();
+  if (e.code === 'Space' && e.target === document.body) {
+    e.preventDefault();
+    document.querySelector('[data-imm-toggle]')?.click();
+  }
+}
+
+/* 一张卡片：整块背景 + 居中数字 + 中线 + 下半区压暗（见 CSS） */
+function flipCardHtml(id) {
+  return `<div class="flip-card">
+      <span data-flip="${id}">00</span>
+      <i class="flip-line"></i>
+    </div>`;
 }
 
 function openImmersive(ctx) {
   if (immEl) return;
-  const task = P.taskId ? S.task(P.taskId) : null;
-  const habit = P.habitId ? (S.state.habits || []).find((h) => h.id === P.habitId) : null;
-  const boundName = task ? task.title : habit ? habit.name : '自由专注';
-  const todayRecs = (S.state.pomodoros || [])
-    .filter((p) => p.type === 'focus' || !p.type)
-    .filter((p) => isSameDay(p.startTime, new Date()));
-  const todayMin = todayRecs.reduce((n, p) => n + (p.duration || 0), 0);
+  const secs = P.kind === 'pomodoro' ? P.remaining : P.elapsed;
 
   immEl = document.createElement('div');
   immEl.className = 'pomo-imm';
-  immEl.innerHTML = `<div class="pomo-imm-top">
-      <span class="pomo-imm-kind">${P.kind === 'pomodoro' ? '番茄计时' : '正计时'}</span>
-      <span class="spacer"></span>
-      <button class="icon-btn" data-imm-exit title="退出沉浸（Esc）">${icon('close', 18)}</button>
-    </div>
-    <div class="pomo-imm-mid">
-      <div class="pomo-imm-bound">${esc(boundName)}</div>
-      <div class="pomo-imm-ring">
-        <svg viewBox="0 0 440 440">
-          <circle class="track" cx="220" cy="220" r="210" fill="none" stroke-width="1.5"/>
-          <circle class="prog" data-imm-ring cx="220" cy="220" r="210" fill="none" stroke="var(--accent)" stroke-width="2.5"
-                  stroke-linecap="round" ${P.kind === 'stopwatch' ? 'style="display:none"' : ''}/>
-        </svg>
-        <div class="pomo-imm-time" data-pomo-time>${pad(Math.floor((P.kind === 'pomodoro' ? P.remaining : P.elapsed) / 60))}:${pad(
-          (P.kind === 'pomodoro' ? P.remaining : P.elapsed) % 60
-        )}</div>
+  immEl.innerHTML = `<button class="imm-exit" data-imm-exit title="退出（Esc）">${icon('close', 18)}</button>
+    <div class="imm-stage">
+      <div class="imm-clock">
+        ${flipCardHtml('m')}
+        ${flipCardHtml('s')}
       </div>
-      <div class="pomo-imm-acts">
-        <button class="pomo-imm-btn" data-imm-reset>重置</button>
-        <button class="pomo-imm-btn primary" data-imm-toggle>${P.running ? '暂停' : '开始'}</button>
-        <button class="pomo-imm-btn" data-imm-done>结束并记录</button>
+      <p class="imm-hint" data-imm-hint>${esc(immHint())}</p>
+      <div class="imm-acts">
+        <button class="imm-btn primary" data-imm-toggle>${P.running ? '暂停' : '开始'}</button>
+        <button class="imm-btn" data-imm-reset>重置</button>
+        <button class="imm-btn" data-imm-done>结束并记录</button>
       </div>
-    </div>
-    <div class="pomo-imm-foot">今日 ${todayRecs.length} 个番茄 · ${todayMin} 分钟</div>`;
+    </div>`;
 
   document.body.appendChild(immEl);
   requestAnimationFrame(() => immEl && immEl.classList.add('in'));
@@ -541,7 +545,7 @@ function openImmersive(ctx) {
   immEl.querySelector('[data-imm-done]').addEventListener('click', () => finish(ctx, false));
   document.addEventListener('keydown', immKey);
 
-  paintTime(P.kind === 'pomodoro' ? P.remaining : P.elapsed);
+  paintTime(secs, true);
 }
 
 function dayTitle(k) {
@@ -574,6 +578,22 @@ function paintTime(secs) {
   document.querySelectorAll('[data-pomo-time]').forEach((n) => {
     n.textContent = text;
   });
+
+  // 沉浸模式的翻页卡片：分钟/秒各两位
+  const mm = pad(Math.floor(secs / 60));
+  const ss = pad(secs % 60);
+  for (const [id, val] of [['m', mm], ['s', ss]]) {
+    const node = document.querySelector(`[data-flip="${id}"]`);
+    if (!node || node.textContent === val) continue;
+    node.textContent = val;
+    const card = node.closest('.flip-card');
+    if (card) {
+      card.classList.remove('flip');
+      void card.offsetWidth;
+      card.classList.add('flip');
+    }
+  }
+
   const ring = document.querySelector('[data-imm-ring]');
   if (ring && P.kind === 'pomodoro') {
     const r = Number(ring.getAttribute('r')) || 210;
