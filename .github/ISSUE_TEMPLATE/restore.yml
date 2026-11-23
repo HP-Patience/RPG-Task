@@ -1,4 +1,4 @@
-name: 界面还原差异
+name: 1. 界面还原差异
 description: 和滴答清单桌面版长得不一样、交互不一致
 title: "[还原] "
 labels: ["bug", "ui"]

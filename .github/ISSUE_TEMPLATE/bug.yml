@@ -1,4 +1,4 @@
-name: Bug 报告
+name: 3. Bug 报告
 description: 某个功能的表现和预期不一致
 title: "[Bug] "
 labels: ["bug"]
