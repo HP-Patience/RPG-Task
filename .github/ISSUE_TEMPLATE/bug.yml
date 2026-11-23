@@ -1,0 +1,66 @@
+name: Bug 报告
+description: 某个功能的表现和预期不一致
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **一个 issue 只写一个问题。** 好几处都不对就分开提，这样能单独修、单独关。
+
+        截图直接拖进下面的输入框，或者按 Ctrl+V 粘贴。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 问题是什么
+      description: 一句话说清哪里不对
+      placeholder: 例：习惯页点第 8 天的格子，勾选状态没有保存
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从打开应用开始，一步步写到问题出现
+      placeholder: |
+        1. 打开应用，进入「习惯」
+        2. 切到「近 30 天」
+        3. 点最后一个格子
+        4. 刷新页面，勾选消失了
+    validations:
+      required: true
+  - type: textarea
+    id: shot-now
+    attributes:
+      label: 当前截图
+      description: 把出错时的界面截下来拖进来
+      placeholder: 拖图片到这里
+    validations:
+      required: true
+  - type: textarea
+    id: expect
+    attributes:
+      label: 期望的效果
+      description: 你希望它变成什么样
+      placeholder: 例：刷新后勾选还在，并且计入连续天数
+    validations:
+      required: true
+  - type: textarea
+    id: shot-expect
+    attributes:
+      label: 期望效果截图
+      description: 有参考图最好（别的软件截图、手绘草图都行）；实在画不出来就写「无」
+      placeholder: 拖图片到这里
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 运行环境
+      placeholder: Windows 11 · Chrome 141 · Node 22
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+      description: 控制台报错、相关文件位置、从什么时候开始的
+      placeholder: 可选

@@ -1,0 +1,53 @@
+name: 界面还原差异
+description: 和滴答清单桌面版长得不一样、交互不一致
+title: "[还原] "
+labels: ["bug", "ui"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这个项目的界面是照着滴答清单桌面版重做的，所以「不像」也算 bug。
+
+        **一个 issue 只写一处差异。** 间距、颜色、圆角分开提，改起来才好定位。
+
+        截图直接拖进下面的输入框，或者按 Ctrl+V 粘贴。
+  - type: textarea
+    id: where
+    attributes:
+      label: 差异在哪
+      description: 哪个视图、哪个元素
+      placeholder: 例：今天视图 · 任务行右侧的日期文字
+    validations:
+      required: true
+  - type: textarea
+    id: diff
+    attributes:
+      label: 差在哪
+      description: 具体到数值或感觉，越具体越好
+      placeholder: |
+        例：原版日期是 12px 灰色，我这里是 13px 深灰；
+        原版日期和优先级旗之间留 8px，我这里贴着。
+    validations:
+      required: true
+  - type: textarea
+    id: shot-now
+    attributes:
+      label: 当前截图
+      description: 我们现在的样子
+      placeholder: 拖图片到这里
+    validations:
+      required: true
+  - type: textarea
+    id: shot-expect
+    attributes:
+      label: 期望效果截图
+      description: 原版的截图，或者画出的目标效果
+      placeholder: 拖图片到这里
+    validations:
+      required: true
+  - type: textarea
+    id: measure
+    attributes:
+      label: 量到的数值
+      description: 如果能量到原版的字号、间距、色值，写在这里，省一轮来回
+      placeholder: 可选。例：字号 12px、色值 #8C8C8C、行高 36px

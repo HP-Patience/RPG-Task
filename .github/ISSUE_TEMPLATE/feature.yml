@@ -1,0 +1,59 @@
+name: 功能建议
+description: 想要一个现在没有的功能，或者想把现有的做得更好
+title: "[建议] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **一个 issue 只写一个功能。** 想要五样东西就提五个，方便逐个评估。
+
+        截图直接拖进下面的输入框，或者按 Ctrl+V 粘贴。
+  - type: textarea
+    id: want
+    attributes:
+      label: 想要什么
+      description: 一句话说清这个功能是干嘛的
+      placeholder: 例：任务列表支持按标签分组显示
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 为什么需要
+      description: 说清现在的痛点。是做不到，还是太麻烦？
+      placeholder: |
+        例：现在标签只能在详情里看到，我想快速看「重要」这件事下有哪些任务，
+        得一个个点开确认，几十个任务就要点几十次。
+    validations:
+      required: true
+  - type: textarea
+    id: shot-now
+    attributes:
+      label: 当前截图
+      description: 现在的样子，标出让你难受的地方
+      placeholder: 拖图片到这里
+    validations:
+      required: true
+  - type: textarea
+    id: expect
+    attributes:
+      label: 期望的效果
+      description: 描述理想状态下的操作和结果
+      placeholder: 例：左侧清单面板下面加一组标签，点「重要」就只显示带该标签的任务
+    validations:
+      required: true
+  - type: textarea
+    id: shot-expect
+    attributes:
+      label: 期望效果截图
+      description: 参考图、草图、别的软件截图都行；实在画不出来就写「无」
+      placeholder: 拖图片到这里
+    validations:
+      required: true
+  - type: textarea
+    id: alt
+    attributes:
+      label: 有没有别的实现方式
+      description: 你觉得次优但也能接受的方案
+      placeholder: 可选
