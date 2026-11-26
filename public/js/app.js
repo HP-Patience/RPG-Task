@@ -1,6 +1,6 @@
 // 主程序：图标导航、清单面板、顶栏、路由、快捷键、设置
 import { S } from './store.js';
-import { icon } from './icons.js';
+import { datedCalendarIcon, icon } from './icons.js';
 import {
   esc, startOfDay, addDays, dayKey, fmtDateTime, WEEK_CN, PROJECT_COLORS, beep
 } from './util.js';
@@ -8,7 +8,7 @@ import { menu, toast, modal, confirmDialog, promptDialog, datePicker, closeMenu 
 import { parseQuickAdd, describeParse } from './nlp.js';
 import { renderList, collectTasks } from './views/list.js';
 import { renderKanban } from './views/kanban.js';
-import { renderCalendar } from './views/calendar.js';
+import { renderCalendar, openCalendarMenu } from './views/calendar.js';
 import { renderMatrix, openMatrixSettings } from './views/matrix.js';
 import { renderPomodoro, startFocusOn, closeImmersive } from './views/pomodoro.js';
 import { renderHabits } from './views/habits.js';
@@ -211,22 +211,19 @@ function renderPanel() {
   const row = (key, name, opts = {}) => {
     const active = k === key;
     return `<div class="p-item${active ? ' active' : ''}" data-view="${key}">
-      ${opts.ico ? `<span class="p-ico">${icon(opts.ico, 18)}</span>` : opts.dot ? `<span class="p-dot" style="background:${opts.dot}"></span>` : opts.emoji ? `<span class="p-emoji">${opts.emoji}</span>` : ''}
+      ${opts.calendarLabel ? `<span class="p-ico">${datedCalendarIcon(opts.calendarLabel)}</span>` : opts.ico ? `<span class="p-ico">${icon(opts.ico, 18)}</span>` : ''}
       <span class="p-name">${esc(name)}</span>
       ${opts.count ? `<span class="p-count">${opts.count}</span>` : ''}
       ${opts.more ? `<button class="p-more" data-more="${opts.more}">${icon('more', 15)}</button>` : ''}
     </div>`;
   };
 
-  const emojiOf = (name) => {
-    const m = String(name).match(/^(\p{Extended_Pictographic}[\uFE0F]?)/u);
-    return m ? m[1] : '';
-  };
   const nameOf = (name) => String(name).replace(/^\p{Extended_Pictographic}[\uFE0F]?\s*/u, '');
 
+  const today = new Date();
   panelNav.innerHTML = `
-    ${row('smart:today', '今天', { ico: 'today', count: S.todayTasks().length })}
-    ${row('smart:week', '最近7天', { ico: 'week', count: S.weekTasks().length })}
+    ${row('smart:today', '今天', { calendarLabel: today.getDate(), count: S.todayTasks().length })}
+    ${row('smart:week', '最近7天', { calendarLabel: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][today.getDay()], count: S.weekTasks().length })}
     ${row('smart:inbox', '收集箱', { ico: 'inbox', count: S.byProject(S.inboxId()).length })}
 
     <div class="p-group">
@@ -235,8 +232,7 @@ function renderPanel() {
       ${projects
         .map((p) =>
           row('project:' + p.id, nameOf(p.name), {
-            emoji: emojiOf(p.name) || undefined,
-            dot: emojiOf(p.name) ? undefined : p.color || '#4772FA',
+            ico: 'list',
             count: S.byProject(p.id).length,
             more: p.id
           })
@@ -432,6 +428,7 @@ function openSortMenu(anchor) {
 }
 
 function openViewMenu(anchor) {
+  if (view.type === 'smart' && view.id === 'calendar') return openCalendarMenu(anchor, ctx);
   const items = [];
   const isList = !(view.type === 'smart' && FULL_WIDTH.includes(view.id));
   if (isList) {

@@ -175,6 +175,10 @@ export function icon(name, size = 18, cls = '') {
   return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 }
 
+export function datedCalendarIcon(label) {
+  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">${P.calendar}<text x="12" y="17.7" text-anchor="middle" fill="currentColor" stroke="none" font-size="8" font-weight="600">${label}</text></svg>`;
+}
+
 export function checkIcon(size = 11) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
 }

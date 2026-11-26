@@ -120,13 +120,6 @@ export function renderDetail(card, ctx) {
     ctx.refreshList();
   });
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ta.blur(); } });
-  ta.addEventListener('blur', () => {
-    if (!ta.value.trim()) {
-      S.removeTask(t.id);
-      ctx.closeTask();
-      ctx.refreshAll();
-    }
-  });
 
   /* 完成 */
   card.querySelector('[data-check]').addEventListener('click', () => {
@@ -223,7 +216,9 @@ export function renderDetail(card, ctx) {
     card.dataset.font = S.settings.detailFont || 'm';
   };
   applyFont();
-  card.querySelector('[data-act="more"]').onclick = (e) => detailMoreMenu(e.currentTarget, t, ctx);
+  card.querySelectorAll('[data-act="more"]').forEach((button) => {
+    button.onclick = (e) => detailMoreMenu(e.currentTarget, t, ctx);
+  });
   card.querySelector('[data-act="close"]').onclick = () => ctx.closeTask();
 }
 

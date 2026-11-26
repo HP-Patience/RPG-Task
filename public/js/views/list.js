@@ -133,12 +133,12 @@ export function renderList(container, ctx) {
     if (!isCompleted && !isTrash && done.length && S.settings.showCompleted) {
       const k = 'completed';
       inner.innerHTML += `<div class="list-section" data-group="${k}">
-        <div class="section-head ${collapsed.has(k) ? 'collapsed' : ''}" data-section="${k}" style="cursor:pointer">
+        <div class="section-head ${collapsed.has(k) ? '' : 'collapsed'}">
           <span class="caret">${icon('chevronDown', 14)}</span>
           <span>已完成</span><span class="s-count">${done.length}</span>
-          <span class="s-line"></span>
+          <button type="button" class="btn ghost s-more" aria-expanded="${collapsed.has(k)}">${collapsed.has(k) ? '收起' : '查看更多'}</button>
         </div>
-        <div class="rows" ${collapsed.has(k) ? 'style="display:none"' : ''}>
+        <div class="rows" ${collapsed.has(k) ? '' : 'hidden'}>
           ${done.slice(0, 100).map((t) => taskRowHtml(t, { selected: ctx.selectedTaskId === t.id })).join('')}
         </div>
       </div>`;
@@ -149,6 +149,19 @@ export function renderList(container, ctx) {
   container.appendChild(inner);
 
   bindRows(inner, ctx);
+
+  const doneToggle = inner.querySelector('.s-more');
+  doneToggle?.addEventListener('click', () => {
+    const rows = doneToggle.parentElement.nextElementSibling;
+    const expand = rows.hidden;
+    if (expand) collapsed.add('completed');
+    else collapsed.delete('completed');
+    ctx.collapsedSections = collapsed;
+    rows.hidden = !expand;
+    doneToggle.parentElement.classList.toggle('collapsed', !expand);
+    doneToggle.setAttribute('aria-expanded', String(expand));
+    doneToggle.textContent = expand ? '收起' : '查看更多';
+  });
 
   // 分组折叠
   inner.querySelectorAll('[data-section]').forEach((head) => {

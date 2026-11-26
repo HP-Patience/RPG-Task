@@ -1,6 +1,7 @@
 // 日历：年 / 月 / 周 / 日 / 日程 / 多日 / 多周
 import { icon } from '../icons.js';
 import { S } from '../store.js';
+import { menu, modal } from '../ui.js';
 import {
   esc, startOfDay, addDays, addMonths, isSameDay, dayKey, weekStartDate, WEEK_CN, hexToRgba, fmtTime, pad
 } from '../util.js';
@@ -8,6 +9,7 @@ import {
 let cursor = null;
 let mode = 'month';
 let range = 3; // 多日视图的天数 / 多周视图的周数
+let showCompleted = false;
 
 const MODES = [
   ['year', '年视图'],
@@ -22,7 +24,7 @@ const MODES = [
 function tasksFor(view) {
   if (view.type === 'project') return S.byProject(view.id);
   if (view.type === 'tag') return S.tasksWithTag(view.id);
-  return S.rootTasks();
+  return S.rootTasks(showCompleted);
 }
 
 function colorOf(t) {
@@ -100,7 +102,7 @@ function calHead(title, showNav) {
     <button class="ch-btn" data-today>今天</button>
     <button class="ch-btn" data-add>${icon('plus', 15)}</button>
     ${showNav ? `<button class="ch-btn" data-nav="1">${icon('chevronRight', 16)}</button>` : ''}
-    <button class="ch-btn" data-cmore>${icon('more', 16)}</button>
+    <button class="ch-btn" data-cmore title="更多" aria-label="更多">${icon('more', 16)}</button>
   </div>`;
 }
 
@@ -146,7 +148,7 @@ function monthBody(byDay, today) {
           const list = byDay.get(k) || [];
           const other = d.getMonth() !== cursor.getMonth();
           return `<div class="cal-cell${other ? ' other' : ''}${isSameDay(d, today) ? ' today' : ''}" data-day="${k}" data-ts="${d.getTime()}">
-            <div class="cal-date">${d.getDate()}</div>
+            <div class="cal-date">${other ? `${d.getMonth() + 1}月${d.getDate()}日` : d.getDate()}</div>
             ${list.slice(0, 3).map((t) => pill(t)).join('')}
             ${list.length > 3 ? `<div class="cal-more">+${list.length - 3} 更多</div>` : ''}
           </div>`;
@@ -221,7 +223,9 @@ function timeGrid(byDay, today, dayCount) {
           const laid = layoutOf(list);
           const maxCol = laid.reduce((m, x) => Math.max(m, x.col), 0) + 1;
           return `<div class="wk2-col${isSameDay(d, today) ? ' today' : ''}" data-ts="${d.getTime()}" style="height:${HOUR * 24}px">
-            ${Array.from({ length: 24 }, () => `<div class="wk2-slot" style="height:${HOUR}px"></div>`).join('')}
+            ${Array.from({ length: 24 }, (_, h) => dayCount === 1
+              ? `<button type="button" class="wk2-slot" data-hour="${h}" aria-label="${pad(h)}:00 新建日程" style="height:${HOUR}px"></button>`
+              : `<div class="wk2-slot" style="height:${HOUR}px"></div>`).join('')}
             ${laid
               .map(({ t, s, col }) => {
                 const c = colorOf(t);
@@ -347,11 +351,7 @@ function bind(container, ctx, byDay) {
     ctx.refreshAll();
     ctx.openTask(t.id, { focusTitle: true });
   });
-  container.querySelector('[data-cmore]')?.addEventListener('click', (e) =>
-    ctx.menu
-      ? null
-      : null
-  );
+  container.querySelector('[data-cmore]')?.addEventListener('click', (e) => openCalendarMenu(e.currentTarget, ctx));
   container.querySelectorAll('[data-mode]').forEach((b) =>
     b.addEventListener('click', () => {
       mode = b.dataset.mode;
@@ -390,12 +390,84 @@ function bind(container, ctx, byDay) {
   });
 
   container.querySelectorAll('.wk2-col').forEach((col) => {
+    col.querySelectorAll('[data-hour]').forEach((slot) => {
+      slot.addEventListener('click', (e) => {
+        const date = new Date(+col.dataset.ts);
+        const half = e.detail && e.clientY - slot.getBoundingClientRect().top >= slot.clientHeight / 2 ? 30 : 0;
+        date.setHours(+slot.dataset.hour, half, 0, 0);
+        openCalendarEvent(date, ctx);
+      });
+    });
     col.addEventListener('dragover', (e) => e.preventDefault());
     col.addEventListener('drop', (e) => {
       e.preventDefault();
       moveTask(e.dataTransfer.getData('text/task'), +col.dataset.ts, ctx);
     });
   });
+}
+
+export function openCalendarMenu(anchor, ctx) {
+  menu(anchor, [
+    { label: '显示设置', icon: 'settings', onClick: () => {
+      const dialog = modal({ title: '日历显示设置', width: 360,
+        body: `<label><input type="checkbox"${showCompleted ? ' checked' : ''}> 显示已完成</label>` });
+      dialog.box.querySelector('input').onchange = (e) => { showCompleted = e.target.checked; ctx.refreshList(); };
+    } },
+    { label: '安排任务', icon: 'calendar', onClick: () => openSchedule(ctx) },
+    { label: '日历订阅', icon: 'calendar', onClick: () => {
+      const dialog = modal({ title: '日历订阅', width: 440,
+        body: `<label>本机订阅地址 <input class="input" readonly value="${esc(location.origin + '/api/calendar.ics')}"></label>` });
+      dialog.box.querySelector('input').select();
+    } },
+    { label: '打印', icon: 'printer', sub: [{ label: '打印当前视图', icon: 'printer', onClick: () => window.print() }] }
+  ], { align: 'right' });
+}
+
+function openSchedule(ctx) {
+  const tasks = S.rootTasks().filter((task) => !task.dueDate);
+  const dialog = modal({ title: '安排任务', width: 420,
+    body: tasks.length ? `<form id="calendar-schedule-form" class="calendar-form">
+      <label>任务 <select class="input" name="task">${tasks.map((task) => `<option value="${esc(task.id)}">${esc(task.title)}</option>`).join('')}</select></label>
+      <label>日期 <input class="input" name="date" type="date" value="${dayKey(cursor)}" required></label>
+      </form>` : '<p>没有待安排的任务</p>',
+    footer: tasks.length ? '<button class="btn primary" type="submit" form="calendar-schedule-form">保存</button>' : '' });
+  const form = dialog.box.querySelector('form');
+  if (!form) return;
+  form.elements.task.focus();
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const date = new Date(form.elements.date.value + 'T00:00:00');
+    if (!Number.isFinite(date.getTime())) return;
+    S.updateTask(form.elements.task.value, { dueDate: date.getTime(), allDay: true });
+    cursor = date;
+    dialog.close();
+    ctx.refreshAll();
+  };
+}
+
+function openCalendarEvent(date, ctx) {
+  const end = new Date(date.getTime() + 3600000);
+  const dialog = modal({
+    title: '新建日程', width: 420,
+    body: `<form id="calendar-event-form" class="calendar-form">
+      <p>${fmtTime(date)}–${fmtTime(end)}</p>
+      <label>标题 <input class="input" name="title" required></label>
+      <label>清单 <select class="input" name="project">${S.projects().map((p) =>
+        `<option value="${esc(p.id)}"${p.id === S.inboxId() ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+    </form>`,
+    footer: '<button type="button" class="btn" data-cancel>取消</button><button class="btn primary" type="submit" form="calendar-event-form">保存</button>'
+  });
+  const form = dialog.box.querySelector('form');
+  form.elements.title.focus();
+  dialog.box.querySelector('[data-cancel]').onclick = dialog.close;
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const title = form.elements.title.value.trim();
+    if (!title) return;
+    S.addTask({ title, projectId: form.elements.project.value || S.inboxId(), dueDate: date.getTime(), allDay: false });
+    dialog.close();
+    ctx.refreshAll();
+  };
 }
 
 function moveTask(id, ts, ctx) {

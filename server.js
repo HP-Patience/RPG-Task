@@ -11,6 +11,7 @@ const rpg = require('./lib/rpg.cjs');
 const shop = require('./lib/shop.cjs');
 const review = require('./lib/review.cjs');
 const achievements = require('./lib/achievements.cjs');
+const { calendarFeed } = require('./lib/calendar-feed.cjs');
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
@@ -114,6 +115,14 @@ const server = http.createServer(async (req, res) => {
   const p = url.pathname;
 
   try {
+    if (p === '/api/calendar.ics' && req.method === 'GET') {
+      if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/i.test(req.headers.host || '')) {
+        return sendJson(res, 403, { error: '仅支持本机日历订阅' });
+      }
+      res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(calendarFeed(readStore().tasks));
+    }
+
     if (p === '/api/state' && req.method === 'GET') {
       return sendJson(res, 200, readStore());
     }

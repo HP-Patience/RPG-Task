@@ -13,8 +13,7 @@ export function dateLabel(task) {
   else if (diff === 1) text = '明天';
   else if (diff === 2) text = '后天';
   else if (diff === -1) text = '昨天';
-  else if (diff > 2 && diff < 7) text = '周' + WEEK_CN[d.getDay()];
-  else if (diff < -1 && diff > -7) text = '周' + WEEK_CN[d.getDay()];
+  else if ((diff > 2 && diff < 7) || (diff < -1 && diff > -7)) text = `周${WEEK_CN[d.getDay()]} · ${d.getMonth() + 1}月${d.getDate()}日`;
   else if (d.getFullYear() === new Date().getFullYear()) text = `${d.getMonth() + 1}月${d.getDate()}日`;
   else text = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
   if (!task.allDay) text += ' ' + fmtTime(d);
