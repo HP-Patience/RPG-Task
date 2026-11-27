@@ -302,14 +302,22 @@ with sync_playwright() as playwright:
         page.evaluate('''async () => {
             const {menu} = await import('/js/ui.js');
             menu({x: 100, y: 100}, [
-                {label: 'First branch', sub: [{label: 'Destination'}]},
+                {label: 'First branch', sub: Array.from({length: 6}, (_, i) => ({label: `Destination ${i}`}))},
                 {label: 'Another branch', sub: [{label: 'Elsewhere'}]}
             ]);
         }''')
         page.get_by_text('First branch', exact=True).hover()
-        expect(page.get_by_text('Destination', exact=True)).to_be_visible()
+        destination = page.get_by_text('Destination 4', exact=True)
+        expect(destination).to_be_visible()
+        branch = page.get_by_text('Another branch', exact=True).locator('..').bounding_box()
+        page.mouse.move(branch['x'] + branch['width'] * .7, branch['y'] + branch['height'] / 2)
+        page.evaluate('() => new Promise(resolve => setTimeout(resolve, 300))')
+        expect(destination).to_be_visible()
+        expect(page.get_by_text('Elsewhere', exact=True)).to_have_count(0)
+        destination.hover()
+        expect(destination).to_be_visible()
         page.keyboard.press('Escape')
-        expect(page.get_by_text('Destination', exact=True)).to_have_count(0)
+        expect(destination).to_have_count(0)
         page.evaluate('''() => {
             DIDA.S.settings.viewModes = {'project:p_work': 'kanban'};
             DIDA.S.addTask({id: 'motion-a', projectId: 'p_work', title: 'Drag example'});
@@ -326,19 +334,38 @@ with sync_playwright() as playwright:
             page.mouse.move(a['x'] + 45, a['y'] + 12)
             page.mouse.down()
             page.mouse.move(b['x'] + 45, b['y'] + 4, steps=12)
-            expect(page.locator('.kb-slot')).to_be_visible()
+            expect(page.locator('.task-drag-slot')).to_be_visible()
+            if cancel:
+                ghost = page.locator('.task-drag-ghost')
+                page.wait_for_function('''() => {
+                    const el = document.querySelector('.task-drag-ghost');
+                    return el && Math.abs(new DOMMatrix(getComputedStyle(el).transform).b) > .025;
+                }''', polling='raf')
+                page.wait_for_function('''() => {
+                    const el = document.querySelector('.task-drag-ghost');
+                    return el && Math.abs(new DOMMatrix(getComputedStyle(el).transform).b) < .005;
+                }''', polling='raf')
+                expect(ghost).to_have_css('opacity', '1')
             assert page.evaluate("DIDA.S.task('motion-a').priority") == 0
             if cancel:
                 page.keyboard.press('Escape')
             page.mouse.up()
-            expect(page.locator('.kb-slot')).to_have_count(0)
-            expect(page.locator('.kb-drag-ghost')).to_have_count(0)
+            if not cancel:
+                assert page.locator('.task-drag-ghost').evaluate('''el => {
+                    const xs = el.getAnimations()[0].effect.getKeyframes()
+                        .map(frame => new DOMMatrix(frame.transform).m41);
+                    const final = xs.at(-1);
+                    return xs.some(x => (x - final) * (xs[0] - final) < -1);
+                }'''), 'The floating card should overshoot its landing point before settling'
+            expect(page.locator('.task-drag-slot')).to_have_count(0)
+            expect(page.locator('.task-drag-ghost')).to_have_count(0)
             if cancel:
                 assert page.evaluate("DIDA.S.task('motion-a').priority") == 0
         assert page.evaluate("DIDA.S.task('motion-a').priority") == 3
         assert page.evaluate("DIDA.S.task('motion-a').sortOrder < DIDA.S.task('motion-b').sortOrder")
         source.locator('[data-check]').click()
         expect(page.locator('.task-exit[data-effect="plume"]')).to_have_count(1)
+        expect(page.locator('.task-fire-plume .task-fire-spark')).to_have_count(12)
         assert page.evaluate("DIDA.S.task('motion-a').status") == 2
         expect(page.locator('.task-exit')).to_have_count(0)
         target.click(button='right')
@@ -365,8 +392,58 @@ with sync_playwright() as playwright:
         assert page.evaluate("!!DIDA.S.task('motion-d')")
         page.locator('.modal').get_by_role('button', name='删除', exact=True).click()
         expect(page.locator('.task-exit[data-effect="burn"]')).to_have_count(1)
+        expect(page.locator('.task-fire-burn .task-fire-front')).to_have_count(1)
         assert page.evaluate("DIDA.S.task('motion-d') === null")
         expect(page.locator('.task-exit')).to_have_count(0)
+        expect(page.locator('.task-fire')).to_have_count(0)
+    elif ISSUE == 'shared-task-drag':
+        page.set_viewport_size({'width': 1500, 'height': 900})
+        page.emulate_media(reduced_motion='no-preference')
+        page.evaluate('''() => {
+            DIDA.S.state.tasks = [];
+            DIDA.S.settings.sortMode = 'manual';
+            DIDA.S.settings.matrix = {};
+            DIDA.S.addTask({id: 'shared-a', title: 'Shared source', priority: 3,
+                dueDate: new Date(2026, 10, 18, 10, 30).getTime(), allDay: false});
+            DIDA.S.addTask({id: 'shared-b', title: 'Shared peer'});
+            DIDA.setView({type: 'smart', id: 'inbox'});
+        }''')
+
+        def drag_to(source, target, fx=.5, fy=.8):
+            a, b = source.bounding_box(), target.bounding_box()
+            page.mouse.move(a['x'] + min(75, a['width'] / 2), a['y'] + a['height'] / 2)
+            page.mouse.down()
+            page.mouse.move(b['x'] + b['width'] * fx, b['y'] + b['height'] * fy, steps=12)
+            expect(page.locator('.task-drag-ghost')).to_be_visible()
+
+        def finish_drag():
+            page.mouse.up()
+            expect(page.locator('.task-drag-slot')).to_have_count(0)
+            expect(page.locator('.task-drag-ghost')).to_have_count(0)
+
+        drag_to(page.locator('.task-row[data-id="shared-a"]'), page.locator('.task-row[data-id="shared-b"]'))
+        expect(page.locator('.rows > .task-drag-slot')).to_be_visible()
+        assert page.evaluate("DIDA.S.task('shared-a').sortOrder < DIDA.S.task('shared-b').sortOrder")
+        finish_drag()
+        expect(page.locator('#content .task-title')).to_have_text(['Shared peer', 'Shared source'])
+
+        page.evaluate("DIDA.setView({type: 'smart', id: 'matrix'})")
+        quad = page.locator('.mx-quad[data-q="1"]')
+        drag_to(page.locator('.mx-task[data-id="shared-a"]'), quad)
+        expect(quad.locator('.task-drag-slot')).to_be_visible()
+        assert page.evaluate("DIDA.S.task('shared-a').priority") == 3
+        finish_drag()
+        expect(quad.locator('.mx-task[data-id="shared-a"]')).to_be_visible()
+        assert page.evaluate("DIDA.S.task('shared-a').priority") == 2
+
+        page.evaluate("DIDA.setView({type: 'smart', id: 'calendar'})")
+        day = page.locator('.cal-cell[data-day="2026-11-19"]')
+        drag_to(page.locator('.cal-task[data-id="shared-a"]'), day)
+        expect(day).to_have_class('cal-cell drop')
+        finish_drag()
+        expect(day.locator('.cal-task[data-id="shared-a"]')).to_be_visible()
+        assert page.evaluate("new Date(DIDA.S.task('shared-a').dueDate).getHours()") == 10
+        assert page.evaluate("new Date(DIDA.S.task('shared-a').dueDate).getMinutes()") == 30
     elif ISSUE == 'motion':
         page.evaluate('''async () => {
             const {menu, toast, modal} = await import('/js/ui.js');

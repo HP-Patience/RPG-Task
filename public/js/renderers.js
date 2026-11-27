@@ -2,6 +2,7 @@
 import { icon, checkIcon } from './icons.js';
 import { esc, startOfDay, addDays, fmtTime, WEEK_CN } from './util.js';
 import { S, repeatText } from './store.js';
+import { bindTaskDrag } from './task-drag.js';
 
 export function dateLabel(task) {
   if (!task.dueDate) return null;
@@ -61,9 +62,7 @@ export function sublineHtml(task) {
 
 export function taskRowHtml(task, opts = {}) {
   const done = task.status === 2;
-  return `<div class="task-row${done ? ' done' : ''}${opts.selected ? ' selected' : ''}" data-id="${task.id}" ${
-    opts.draggable === false ? '' : 'draggable="true"'
-  }>
+  return `<div class="task-row${done ? ' done' : ''}${opts.selected ? ' selected' : ''}" data-id="${task.id}">
     <div class="check${task.priority ? ' p' + task.priority : ''}" data-check>${checkIcon(11)}</div>
     <div class="task-main">
       <div class="task-line">
@@ -126,31 +125,13 @@ export function bindRows(root, ctx, opts = {}) {
       ctx.taskMenu(id, { getBoundingClientRect: () => new DOMRect(e.clientX, e.clientY, 0, 0) });
     });
 
-    if (opts.draggable !== false) {
-      row.addEventListener('dragstart', (e) => {
-        e.dataTransfer.setData('text/task', id);
-        e.dataTransfer.effectAllowed = 'move';
-        row.classList.add('dragging');
-      });
-      row.addEventListener('dragend', () => row.classList.remove('dragging'));
-      row.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        const r = row.getBoundingClientRect();
-        const after = e.clientY > r.top + r.height / 2;
-        row.classList.toggle('drop-above', !after);
-        row.classList.toggle('drop-below', after);
-      });
-      row.addEventListener('dragleave', () => row.classList.remove('drop-above', 'drop-below'));
-      row.addEventListener('drop', (e) => {
-        e.preventDefault();
-        row.classList.remove('drop-above', 'drop-below');
-        const dragId = e.dataTransfer.getData('text/task');
-        if (!dragId || dragId === id) return;
-        const r = row.getBoundingClientRect();
-        const after = e.clientY > r.top + r.height / 2;
-        S.reorder(dragId, id, after);
-        ctx.refresh();
-      });
+  });
+  if (opts.draggable !== false) bindTaskDrag(root, {
+    item: '.task-row', zone: '.rows', list: rows => rows,
+    commit(id, zone, source, target, after) {
+      if (!target) return;
+      S.reorder(id, target, after);
+      ctx.refresh();
     }
   });
 }

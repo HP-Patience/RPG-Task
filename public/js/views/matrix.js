@@ -5,6 +5,7 @@ import { icon } from '../icons.js';
 import { S } from '../store.js';
 import { esc, startOfDay, addDays, endOfDay, isSameDay, fmtTime } from '../util.js';
 import { menu, modal, toast, confirmDialog } from '../ui.js';
+import { bindTaskDrag } from '../task-drag.js';
 
 /* 官方四象限顺序与配色（computed style 实测） */
 const QUADS = [
@@ -172,7 +173,7 @@ function rowHtml(t, q, m) {
     tips.push(`<span class="mx-tip mx-tip-date${over ? ' over' : ''}">${d.getMonth() + 1}月${d.getDate()}日${t.allDay ? '' : ' ' + fmtTime(d)}</span>`);
   }
   if (t.priority) tips.push(`<span class="mx-tip mx-flag p${t.priority}">${icon('flag', 13)}</span>`);
-  return `<div class="mx-task${done ? ' done' : ''}" data-id="${t.id}" draggable="true">
+  return `<div class="mx-task${done ? ' done' : ''}" data-id="${t.id}">
     <span class="mx-check" data-check>
       <span class="mx-cb">${icon('checkbox', 17)}</span>
       <span class="mx-cb-hover">${icon('hover-checkbox', 17)}</span>
@@ -267,12 +268,6 @@ export function renderMatrix(container, ctx) {
       if (ctx.selectedTaskId !== id) ctx.openTask(id);
       ctx.taskMenu(id, { getBoundingClientRect: () => new DOMRect(e.clientX, e.clientY, 0, 0) });
     });
-    node.addEventListener('dragstart', (e) => {
-      e.dataTransfer.setData('text/task', id);
-      e.dataTransfer.effectAllowed = 'move';
-      node.classList.add('dragging');
-    });
-    node.addEventListener('dragend', () => node.classList.remove('dragging'));
   });
 
   // 分组折叠
@@ -304,23 +299,13 @@ export function renderMatrix(container, ctx) {
   );
 
   // 拖拽到象限
-  container.querySelectorAll('.mx-quad').forEach((q) => {
-    q.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      q.classList.add('drop');
-    });
-    q.addEventListener('dragleave', (e) => {
-      if (!q.contains(e.relatedTarget)) q.classList.remove('drop');
-    });
-    q.addEventListener('drop', (e) => {
-      e.preventDefault();
-      q.classList.remove('drop');
-      const id = e.dataTransfer.getData('text/task');
-      if (!id) return;
+  bindTaskDrag(container.querySelector('.matrix'), {
+    item: '.mx-task', zone: '.mx-quad',
+    list: (quad, hit) => hit.closest('.mx-grows') || quad.querySelector('.mx-grows:not(.hidden, [hidden])') || quad.querySelector('.mx-body'),
+    commit(id, q, source) {
       const t = S.task(id);
-      if (!t) return;
-      applyQuadrant(t, +q.dataset.q, ctx);
-    });
+      if (t && q !== source) applyQuadrant(t, +q.dataset.q, ctx);
+    }
   });
 }
 

@@ -4,7 +4,7 @@ import { S } from '../store.js';
 import { esc, dayKey, addDays, startOfDay, isSameDay } from '../util.js';
 import { dateLabel, metaHtml } from '../renderers.js';
 import { collectTasks } from './list.js';
-import { animateTaskPositions, taskGhost, taskPositions } from '../task-motion.js';
+import { bindTaskDrag } from '../task-drag.js';
 
 const groupByMap = {};
 function gbKey(view) {
@@ -154,91 +154,15 @@ export function renderKanban(container, ctx) {
       });
     });
   });
-  bindBoardDrag(container.querySelector('.kanban'), (id, col, sourceCol, target, after) => {
-    if (col !== sourceCol) applyDrop(id, col, groupBy);
-    if (target) S.reorderBoardTask(id, target, after);
-    ctx.refreshAll();
-  });
-}
-
-function bindBoardDrag(board, commit) {
-  let drag, suppressClick = false;
-  board.tabIndex = -1;
-  board.addEventListener('click', (e) => {
-    if (suppressClick) { e.stopPropagation(); suppressClick = false; }
-  }, true);
-  board.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary || e.button !== 0 || drag) return;
-    suppressClick = false;
-    const card = e.target.closest('.kb-card');
-    if (!card || e.target.closest('[data-check], button, input')) return;
-    drag = { card, sourceCol: card.closest('.kb-col').dataset.col, pointer: e.pointerId, x: e.clientX, y: e.clientY };
-    card.setPointerCapture(e.pointerId);
-  });
-  board.addEventListener('pointermove', (e) => {
-    if (drag?.pointer !== e.pointerId) return;
-    const { card, x, y } = drag;
-    const dx = e.clientX - x, dy = e.clientY - y;
-    if (!drag.ghost) {
-      if (Math.hypot(dx, dy) < 5) return;
-      board.focus({ preventScroll: true });
-      board.setPointerCapture(e.pointerId);
-      drag.ghost = taskGhost(card);
-      drag.ghost.classList.add('kb-drag-ghost');
-      drag.slot = Object.assign(document.createElement('div'), { className: 'kb-slot' });
-      drag.slot.style.height = `${card.offsetHeight}px`;
-      card.before(drag.slot);
-      card.classList.add('kb-source');
-      suppressClick = true;
+  bindTaskDrag(container.querySelector('.kanban'), {
+    item: '.kb-card', zone: '.kb-col',
+    list: (col) => col.querySelector('.kb-cards'),
+    commit(id, col, source, target, after) {
+      if (col !== source) applyDrop(id, col.dataset.col, groupBy);
+      if (target) S.reorderBoardTask(id, target, after);
+      ctx.refreshAll();
     }
-    drag.ghost.style.transform = `translate(${dx}px, ${dy}px)`;
-    const hit = document.elementFromPoint(e.clientX, e.clientY);
-    const col = hit?.closest('.kb-col');
-    drag.col = col;
-    if (!col || hit.closest('.kb-slot')) return;
-    const list = col.querySelector('.kb-cards');
-    const next = [...list.querySelectorAll('.kb-card:not(.kb-source)')].find(el => {
-      const rect = el.getBoundingClientRect();
-      return e.clientY < rect.top + rect.height / 2;
-    }) || null;
-    if (drag.slot.parentNode === list && drag.slot.nextElementSibling === next) return;
-    const before = taskPositions(board);
-    list.insertBefore(drag.slot, next);
-    animateTaskPositions(board, before);
   });
-  const finish = (drop) => {
-    const current = drag;
-    if (!current) return;
-    drag = null;
-    if (board.hasPointerCapture(current.pointer)) board.releasePointerCapture(current.pointer);
-    const { card, slot, ghost, col } = current;
-    if (!ghost) return;
-    const next = slot.nextElementSibling;
-    const prev = slot.previousElementSibling;
-    const target = [next, prev].find(el => el?.matches('.kb-card:not(.kb-source)'));
-    const rect = ghost.getBoundingClientRect();
-    slot.remove();
-    card.classList.remove('kb-source');
-    const id = card.dataset.id;
-    const root = board.closest('#content');
-    if (drop && col && board.contains(col)) commit(id, col.dataset.col, current.sourceCol, target?.dataset.id, target === prev);
-    const dest = root?.querySelector(`.kb-card[data-id="${CSS.escape(id)}"]`);
-    if (!dest || matchMedia('(prefers-reduced-motion: reduce)').matches) return ghost.remove();
-    const end = dest.getBoundingClientRect();
-    dest.animate([{ opacity: 0 }, { opacity: 0, offset: .9 }, { opacity: 1 }], 230);
-    ghost.style.left = `${rect.left}px`;
-    ghost.style.top = `${rect.top}px`;
-    ghost.style.transform = 'none';
-    ghost.animate([{ transform: 'none' }, { transform: `translate(${end.left - rect.left}px, ${end.top - rect.top}px)` }], {
-      duration: 230, easing: CSS.supports('animation-timing-function', 'linear(0, 1.04, 1)') ? 'linear(0, .45, .85, 1.04, 1.02, 1)' : 'ease-out', fill: 'forwards'
-    }).finished.then(() => ghost.remove(), () => ghost.remove());
-  };
-  board.addEventListener('pointerup', e => { if (drag?.pointer === e.pointerId) finish(true); });
-  board.addEventListener('lostpointercapture', e => {
-    if (e.target === board && drag?.pointer === e.pointerId) finish(false);
-  });
-  board.addEventListener('pointercancel', e => { if (drag?.pointer === e.pointerId) finish(false); });
-  board.addEventListener('keydown', e => { if (e.key === 'Escape' && drag) { e.stopPropagation(); finish(false); } });
 }
 
 function applyDrop(taskId, colKey, groupBy) {

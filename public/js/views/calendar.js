@@ -2,6 +2,7 @@
 import { icon } from '../icons.js';
 import { S } from '../store.js';
 import { menu, modal } from '../ui.js';
+import { bindTaskDrag } from '../task-drag.js';
 import {
   esc, startOfDay, addDays, addMonths, isSameDay, dayKey, weekStartDate, WEEK_CN, hexToRgba, fmtTime, pad
 } from '../util.js';
@@ -159,7 +160,7 @@ function monthBody(byDay, today) {
 
 function pill(t) {
   const c = colorOf(t);
-  return `<div class="cal-task${t.status === 2 ? ' done' : ''}" draggable="true" data-id="${t.id}" title="${esc(t.title)}" style="background:${hexToRgba(c, 0.16)}">
+  return `<div class="cal-task${t.status === 2 ? ' done' : ''}" data-id="${t.id}" title="${esc(t.title)}" style="background:${hexToRgba(c, 0.16)}">
     <span class="cal-bullet" style="background:${c}"></span>
     <span class="cal-title">${esc(t.title)}</span>
     ${t.allDay ? '' : `<span class="cal-time">${fmtTime(t.dueDate)}</span>`}
@@ -204,7 +205,7 @@ function timeGrid(byDay, today, dayCount) {
     ${allDay.some((x) => x.length)
       ? `<div class="wk2-allday"><div class="wk2-gutter">全天</div>${allDay
           .map(
-            (list) => `<div class="wk2-adc">${list
+            (list, i) => `<div class="wk2-adc" data-ts="${days[i].getTime()}">${list
               .map((t) => {
                 const c = colorOf(t);
                 return `<div class="wk-ad" data-id="${t.id}" style="background:${hexToRgba(c, 0.18)}"><span class="cal-bullet" style="background:${c}"></span>${esc(t.title)}</div>`;
@@ -365,12 +366,6 @@ function bind(container, ctx, byDay) {
       e.stopPropagation();
       ctx.openTask(node.dataset.id);
     });
-    if (node.classList.contains('ag-row')) return;
-    node.addEventListener('dragstart', (e) => {
-      e.dataTransfer.setData('text/task', node.dataset.id);
-      node.style.opacity = '0.4';
-    });
-    node.addEventListener('dragend', () => (node.style.opacity = ''));
   });
 
   container.querySelectorAll('.cal-cell, .mw-cell').forEach((cell) => {
@@ -379,13 +374,6 @@ function bind(container, ctx, byDay) {
       const t = S.addTask({ title: '', projectId: ctx.view.type === 'project' ? ctx.view.id : S.inboxId(), dueDate: +cell.dataset.ts, allDay: true, draft: true });
       ctx.refreshAll();
       ctx.openTask(t.id, { focusTitle: true });
-    });
-    cell.addEventListener('dragover', (e) => { e.preventDefault(); cell.classList.add('drop'); });
-    cell.addEventListener('dragleave', () => cell.classList.remove('drop'));
-    cell.addEventListener('drop', (e) => {
-      e.preventDefault();
-      cell.classList.remove('drop');
-      moveTask(e.dataTransfer.getData('text/task'), +cell.dataset.ts, ctx);
     });
   });
 
@@ -398,11 +386,11 @@ function bind(container, ctx, byDay) {
         openCalendarEvent(date, ctx);
       });
     });
-    col.addEventListener('dragover', (e) => e.preventDefault());
-    col.addEventListener('drop', (e) => {
-      e.preventDefault();
-      moveTask(e.dataTransfer.getData('text/task'), +col.dataset.ts, ctx);
-    });
+  });
+  bindTaskDrag(container.querySelector('.cal-wrap2'), {
+    item: '.cal-task, .wk-ad, .wk2-ev, .mw-ev',
+    zone: '.cal-cell, .mw-cell, .wk2-col, .wk2-adc',
+    commit(id, cell, source) { if (cell !== source) moveTask(id, +cell.dataset.ts, ctx); }
   });
 }
 

@@ -588,17 +588,26 @@ body[data-mode="list"] .detail-card:not(.popover) {
 .kb-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .kanban { display: flex; gap: 12px; padding: 4px 24px 24px; overflow-x: auto; flex: 1; align-items: stretch; min-height: 0; }
 .kb-col { width: 186px; min-width: 186px; flex: none; display: flex; flex-direction: column; max-height: 100%; }
-.kb-col.drop { outline: 2px dashed var(--accent); outline-offset: -2px; border-radius: 10px; }
 .kb-col-head { display: flex; align-items: center; gap: 6px; padding: 4px 6px 10px; font-size: 13.5px; font-weight: 600; overflow: hidden; white-space: nowrap; }
 .kb-col-head .cnt { color: var(--text-3); font-weight: 400; font-size: 13px; }
 .kb-col-head .spacer { flex: 1; }
 .kb-cards { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 20px; padding-bottom: 4px; }
 .kb-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; cursor: pointer; display: flex; gap: 9px; align-items: flex-start; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); }
 .kb-card:hover { border-color: var(--border-strong); }
-.kanban .kb-card { touch-action: none; }
-.kanban .kb-source { display: none; }
-.kb-slot { flex: none; border: 1px dashed var(--accent); border-radius: 8px; background: var(--bg-sel); }
-.kb-drag-ghost { box-shadow: var(--shadow); }
+.task-drag-surface :is(.kb-card, .task-row, .mx-task, .cal-task, .wk-ad, .wk2-ev, .mw-ev) { touch-action: none; }
+.task-drag-surface .task-drag-source { display: none; }
+.task-drag-hidden { visibility: hidden; }
+.task-drag-slot { flex: none; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-sel); }
+.task-drag-ghost { border-radius: 8px; box-shadow: var(--shadow-lg); will-change: transform; }
+:is(.mw-cell, .wk2-col, .wk2-adc).drop { background: var(--accent-soft); }
+.mx-body:has(.task-drag-slot) > .mx-empty { display: none; }
+.task-fire { position: fixed; z-index: 161; pointer-events: none; }
+.task-fire-front, .task-fire-spark { position: absolute; }
+.task-fire-burn .task-fire-front { top: 0; bottom: 0; right: -4px; width: 9px; }
+.task-fire-plume .task-fire-front { left: 0; right: 0; bottom: -4px; height: 9px; }
+.task-fire-front { border-radius: 50%; background: #ffb254; filter: blur(2px); box-shadow: 0 0 12px 3px #f7662b; }
+.task-fire-plume .task-fire-front { background: #ffd9a6; box-shadow: 0 0 12px 3px #ef9175; }
+.task-fire-spark { width: 3px; height: 3px; background: #ffb254; box-shadow: 0 0 4px #f7662b; }
 .kb-card .kb-title { font-size: 13.5px; line-height: 20px; min-width: 0; overflow-wrap: anywhere; flex: 1; }
 .kb-card.done .kb-title { text-decoration: line-through; color: var(--text-3); }
 .kb-meta { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-size: 12px; color: var(--text-3); }
