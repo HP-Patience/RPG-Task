@@ -35,7 +35,7 @@ export function renderDetail(card, ctx) {
         <div class="dc-date${dateClass(t)}" data-prop="date">${icon('calendar', 15)}${esc(dateChipText(t))}</div>
       </div>
       <span class="spacer"></span>
-      <button class="icon-btn" data-prop="priority" title="优先级" style="${t.priority ? `color:${PRIO_COLOR[t.priority]}` : ''}">${icon('flag', 18)}</button>
+      <button class="icon-btn" data-prop="priority" title="优先级" style="${t.priority ? `color:${PRIO_COLOR[t.priority]}` : ''}">${icon('flagSolid', 22)}</button>
       <button class="icon-btn" data-prop="reminder" title="${t.reminders && t.reminders.length ? esc(reminderText(t)) : '提醒'}" style="${t.reminders && t.reminders.length ? 'color:var(--accent)' : ''}">${icon('bell', 18)}</button>
       <button class="icon-btn" data-act="more" title="更多">${icon('more', 18)}</button>
       <button class="icon-btn dc-x" data-act="close" title="关闭">${icon('close', 17)}</button>
@@ -123,9 +123,8 @@ export function renderDetail(card, ctx) {
 
   /* 完成 */
   card.querySelector('[data-check]').addEventListener('click', () => {
-    const res = S.toggleTask(t.id);
+    const res = ctx.toggleTask(t.id);
     if (res && res.repeated) toast('已完成，下次：' + fmtFullDate(res.next));
-    ctx.refreshAll();
   });
 
   /* 属性 */
@@ -227,7 +226,7 @@ function detailMoreMenu(anchor, t, ctx) {
   const items = [
     { label: '添加子任务', icon: 'list', onClick: () => cardFocusSub(ctx) },
     { label: t.pinnedTime ? '取消置顶' : '置顶', icon: 'arrowUp', onClick: () => { S.updateTask(t.id, { pinnedTime: t.pinnedTime ? null : Date.now() }); ctx.refreshAll(); } },
-    { label: '放弃', icon: 'close', onClick: () => { S.removeTask(t.id); ctx.closeTask(); ctx.refreshAll(); } },
+    { label: '放弃', icon: 'close', onClick: () => ctx.exitTask(t.id, 'blocks', () => S.removeTask(t.id), true) },
     { label: '标签', icon: 'tag', sub: true, onClick: (a) => openTags(a, t, ctx) },
     { label: '上传附件', icon: 'folder', onClick: () => toast('本地版不支持附件') },
     { label: '开始专注', icon: 'timer', sub: true, onClick: () => { S.settings.pomodoroTaskId = t.id; ctx.setView({ type: 'smart', id: 'pomodoro' }); } },
@@ -244,7 +243,7 @@ function detailMoreMenu(anchor, t, ctx) {
     { sep: true },
     { label: '删除', icon: 'trash', danger: true, onClick: async () => {
       if (await confirmDialog({ title: '删除任务', message: `确定删除「${t.title}」？可以在垃圾桶中找回。`, okText: '删除', danger: true })) {
-        S.removeTask(t.id); ctx.closeTask(); ctx.refreshAll();
+        ctx.deleteTask(t.id);
       }
     } }
   ];

@@ -20,6 +20,7 @@ import { renderReward } from './views/reward.js';
 import { ensurePlayer, progress, avatarHtml } from './rpg.js';
 import { renderDetail } from './detail.js';
 import { taskMenuItems, dateLabel } from './renderers.js';
+import { animateTaskExit, cancelTaskExit } from './task-motion.js';
 
 /* ------------------------------- 元素引用 ------------------------------- */
 const railTop = document.getElementById('rail-top');
@@ -111,6 +112,10 @@ const ctx = {
   pickDateFor: (id) => openQuickDate(id),
   duplicateTask: (id) => duplicateTask(id),
   purgeTask: (id) => purgeTask(id),
+  deleteTask: (id) => exitTask(id, 'peel', () => S.removeTask(id), true),
+  restoreTask: (id) => { cancelTaskExit(id); S.restoreTask(id); refreshAll(); },
+  toggleTask: (id) => exitTask(id, 'plume', () => S.toggleTask(id)),
+  exitTask,
   tagMenuItems: (id) => tagMenuItems(id),
   startFocus: (id, minutes) => startFocus(id, minutes),
   copyLink: (id) => copyLink(id),
@@ -211,14 +216,12 @@ function renderPanel() {
   const row = (key, name, opts = {}) => {
     const active = k === key;
     return `<div class="p-item${active ? ' active' : ''}" data-view="${key}">
-      ${opts.calendarLabel ? `<span class="p-ico">${datedCalendarIcon(opts.calendarLabel)}</span>` : opts.ico ? `<span class="p-ico">${icon(opts.ico, 18)}</span>` : ''}
+      ${opts.calendarLabel ? `<span class="p-ico">${datedCalendarIcon(opts.calendarLabel)}</span>` : opts.emoji ? `<span class="p-emoji" aria-hidden="true">${esc(opts.emoji)}</span>` : opts.ico ? `<span class="p-ico">${icon(opts.ico, 18)}</span>` : ''}
       <span class="p-name">${esc(name)}</span>
       ${opts.count ? `<span class="p-count">${opts.count}</span>` : ''}
       ${opts.more ? `<button class="p-more" data-more="${opts.more}">${icon('more', 15)}</button>` : ''}
     </div>`;
   };
-
-  const nameOf = (name) => String(name).replace(/^\p{Extended_Pictographic}[\uFE0F]?\s*/u, '');
 
   const today = new Date();
   panelNav.innerHTML = `
@@ -231,7 +234,8 @@ function renderPanel() {
         <button class="icon-btn" data-act="add-project">${icon('plus', 15)}</button></div>
       ${projects
         .map((p) =>
-          row('project:' + p.id, nameOf(p.name), {
+          row('project:' + p.id, nameOfProject(p.name), {
+            emoji: emojiOfName(p.name),
             ico: 'list',
             count: S.byProject(p.id).length,
             more: p.id
@@ -267,6 +271,11 @@ function renderPanel() {
     ${row('smart:trash', '垃圾桶', { ico: 'trash' })}`;
 
   panelEl.querySelectorAll('.p-item[data-view]').forEach((node) => {
+    const name = node.querySelector('.p-name');
+    name.addEventListener('mouseenter', () => {
+      if (name.scrollWidth > name.clientWidth) name.title = name.textContent;
+      else name.removeAttribute('title');
+    });
     node.addEventListener('click', (e) => {
       if (e.target.closest('[data-more]')) return;
       const [type, ...rest] = node.dataset.view.split(':');
@@ -752,11 +761,19 @@ function duplicateTask(id) {
   refreshAll();
   toast('已复制任务');
 }
+function exitTask(id, effect, commit, close = false) {
+  let result;
+  animateTaskExit(contentEl, id, effect, () => {
+    result = commit();
+    if (close && selectedTaskId === id) closeTask();
+    refreshAll();
+  });
+  return result;
+}
+
 async function purgeTask(id) {
   if (await confirmDialog({ title: '彻底删除', message: '该任务将被永久删除，无法恢复。', danger: true, okText: '删除' })) {
-    S.purgeTask(id);
-    if (selectedTaskId === id) closeTask();
-    refreshAll();
+    exitTask(id, 'burn', () => S.purgeTask(id), true);
   }
 }
 
@@ -973,7 +990,7 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'q') { addbarWrap.classList.remove('hidden'); qaInput.focus(); }
   else if (k === '/') { e.preventDefault(); openSearch(); }
   else if (k === 'delete' || k === 'backspace') {
-    if (selectedTaskId) { S.removeTask(selectedTaskId); closeTask(); refreshAll(); }
+    if (selectedTaskId) ctx.deleteTask(selectedTaskId);
   }
 });
 

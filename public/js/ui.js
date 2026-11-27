@@ -10,17 +10,21 @@ export function toast(msg, ico = 'check', ms = 2200) {
   node.innerHTML = `${icon(ico, 15)}<span>${esc(msg)}</span>`;
   root.appendChild(node);
   setTimeout(() => {
-    node.style.transition = 'opacity .25s, transform .25s';
-    node.style.opacity = '0';
-    node.style.transform = 'translateY(6px)';
-    setTimeout(() => node.remove(), 260);
+    node.classList.add('leaving');
+    const exit = node.getAnimations().find((animation) => animation.animationName === 'toastOut' || animation.animationName === 'fadeOut');
+    if (exit) exit.finished.then(() => node.remove(), () => node.remove());
+    else node.remove();
   }, ms);
 }
 
 /* -------------------------------- 菜单 -------------------------------- */
 let openMenuEl = null;
 let openSubEl = null;
+let hoverTimer;
+let closeTimer;
 export function closeMenu() {
+  clearTimeout(hoverTimer);
+  clearTimeout(closeTimer);
   if (openSubEl) { openSubEl.remove(); openSubEl = null; }
   if (openMenuEl) {
     openMenuEl.remove();
@@ -32,6 +36,52 @@ export function menu(anchor, items, opts = {}) {
   closeMenu();
   const box = document.createElement('div');
   box.className = 'menu';
+  const cascade = items.some(it => typeof it?.sub === 'function' || Array.isArray(it?.sub));
+  const branches = new Map();
+  let activeRow, origin, hovered;
+  const activate = (row, click = false) => {
+    clearTimeout(hoverTimer);
+    if (activeRow === row && openSubEl) return;
+    openSubEl?.remove();
+    openSubEl = null;
+    activeRow?.classList.remove('active');
+    activeRow = row;
+    row?.classList.add('active');
+    const branch = branches.get(row);
+    const list = typeof branch === 'function' ? branch(row) : branch;
+    if (list?.length) {
+      const child = subMenu(row.getBoundingClientRect(), list);
+      child.onpointerenter = () => { clearTimeout(hoverTimer); clearTimeout(closeTimer); hovered = null; };
+      child.onpointerleave = leave;
+    } else if (click && branch) toast('暂无可选项', 'info');
+  };
+  const leave = (e) => {
+    clearTimeout(hoverTimer);
+    hovered = null;
+    if (e.pointerType !== 'mouse' || box.contains(e.relatedTarget) || openSubEl?.contains(e.relatedTarget)) return;
+    closeTimer = setTimeout(closeMenu, 360);
+  };
+  if (cascade) {
+    box.classList.add('menu-cascade');
+    box.onpointerleave = leave;
+    box.onpointerenter = () => clearTimeout(closeTimer);
+    box.onpointermove = (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const row = e.target.closest('.menu-item');
+      if (row === activeRow || !origin) origin = { x: e.clientX, y: e.clientY };
+      if (row === hovered) return;
+      hovered = row;
+      clearTimeout(hoverTimer);
+      if (row === activeRow) return;
+      const rect = openSubEl?.getBoundingClientRect();
+      const edge = rect && (rect.left > origin.x ? rect.left : rect.right);
+      const ratio = edge == null ? 0 : (e.clientX - origin.x) / (edge - origin.x);
+      const safe = ratio > 0 && ratio <= 1 &&
+        e.clientY >= origin.y + (rect.top - 6 - origin.y) * ratio &&
+        e.clientY <= origin.y + (rect.bottom + 6 - origin.y) * ratio;
+      hoverTimer = setTimeout(() => activate(row), safe ? 1200 : branches.has(row) ? 220 : 0);
+    };
+  }
   if (opts.width) box.style.minWidth = opts.width + 'px';
   for (const it of items) {
     if (!it) continue;
@@ -65,6 +115,7 @@ export function menu(anchor, items, opts = {}) {
     }
     const row = document.createElement('div');
     row.className = 'menu-item' + (it.danger ? ' danger' : '');
+    if (typeof it.sub === 'function' || Array.isArray(it.sub)) branches.set(row, it.sub);
     row.innerHTML = `${it.icon ? icon(it.icon, 16) : '<span style="width:16px"></span>'}<span>${esc(it.label)}</span>${
       it.checked
         ? `<span class="m-check">${icon('check', 15)}</span>`
@@ -73,16 +124,12 @@ export function menu(anchor, items, opts = {}) {
     row.addEventListener('click', (e) => {
       e.stopPropagation();
       // 二级菜单：贴着右侧再开一层
-      if (it.sub) {
-        const list = typeof it.sub === 'function' ? it.sub(row) : it.sub;
-        if (!list || !list.length) {
-          toast('暂无可选项', 'info');
-          return;
-        }
-        const rr = row.getBoundingClientRect();
-        subMenu(rr, list);
+      if (branches.has(row)) {
+        origin = { x: e.clientX, y: e.clientY };
+        activate(row, true);
         return;
       }
+      if (it.sub === true) { it.onClick?.(row); return; }
       closeMenu();
       it.onClick && it.onClick();
     });
@@ -142,6 +189,7 @@ function subMenu(rect, items) {
   if (top + bh > window.innerHeight - 8) top = Math.max(8, window.innerHeight - bh - 8);
   box.style.left = left + 'px';
   box.style.top = top + 'px';
+  return box;
 }
 
 function closeAllMenus() {
@@ -151,9 +199,11 @@ function closeAllMenus() {
 
 document.addEventListener('mousedown', (e) => {
   if (openSubEl && openSubEl.contains(e.target)) return;
-  if (openSubEl) { openSubEl.remove(); openSubEl = null; }
   if (openMenuEl && !openMenuEl.contains(e.target)) closeMenu();
 });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && openMenuEl) { closeMenu(); e.stopImmediatePropagation(); }
+}, true);
 window.addEventListener('resize', closeMenu);
 document.addEventListener('scroll', closeMenu, true);
 // 供外部（如详情面板）在关闭前判断菜单归属
@@ -163,6 +213,7 @@ export function isMenuOpen() {
 
 /* -------------------------------- 弹窗 -------------------------------- */
 export function modal({ title, body, footer, width, onMount, className = '' }) {
+  closeMenu();
   const overlay = document.getElementById('overlay');
   overlay.classList.remove('hidden');
   const root = document.getElementById('modal-root');

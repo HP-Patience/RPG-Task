@@ -354,6 +354,10 @@ export const S = {
     this.touch();
     this._rpgFor(t, 1);
     this._doneSound();
+    const parent = t.parentId && this.task(t.parentId);
+    if (parent && !parent.deleted && parent.status !== 2 && this.children(parent.id).every((child) => child.status === 2)) {
+      this.toggleTask(parent.id);
+    }
     return { repeated: false };
   },
 
@@ -429,6 +433,21 @@ export const S = {
     list.splice(after ? idx + 1 : idx, 0, drag);
     list.forEach((t, i) => (t.sortOrder = (i + 1) * 1000));
     drag.modifiedTime = Date.now();
+    this.touch();
+  },
+
+  reorderBoardTask(id, targetId, after) {
+    const task = this.task(id);
+    const ordered = this.rootTasks().filter(t => t.id !== id)
+      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+    const index = ordered.findIndex(t => t.id === targetId);
+    if (!task || index < 0) return;
+    ordered.splice(index + Number(after), 0, task);
+    const now = Date.now();
+    ordered.forEach((t, i) => {
+      const order = (i + 1) * 1000;
+      if (t.sortOrder !== order) Object.assign(t, { sortOrder: order, modifiedTime: now });
+    });
     this.touch();
   },
 

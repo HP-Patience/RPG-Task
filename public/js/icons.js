@@ -25,6 +25,7 @@ const P = {
   trash: '<path d="M4 7h16M9 7V5h6v2M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7"/><path d="M10 11v6M14 11v6"/>',
   note: '<path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14.5 3.5V8H19M9 12h7M9 15.5h5"/>',
   flag: '<path d="M6 20.8V3.4"/><path d="M6 4.2h11.4l-2 3.9 2 3.9H6z" fill="currentColor" stroke="none"/>',
+  flagSolid: '<path d="M5 22a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h14a1 1 0 0 1 .8 1.6L17 8l2.8 3.4A1 1 0 0 1 19 13H6v8a1 1 0 0 1-1 1Z" fill="currentColor" stroke="none"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   repeat: '<path d="M4 9V7.5A2.5 2.5 0 0 1 6.5 5H18M18 5l-3-3M18 5l-3 3"/><path d="M20 15v1.5a2.5 2.5 0 0 1-2.5 2.5H6M6 19l3 3M6 19l3-3"/>',
   bell: '<path d="M18 9a6 6 0 1 0-12 0c0 4-1.5 5.5-1.5 5.5h15S18 13 18 9Z"/><path d="M10 18.5a2 2 0 0 0 4 0"/>',
