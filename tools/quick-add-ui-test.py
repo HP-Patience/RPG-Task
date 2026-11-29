@@ -25,12 +25,33 @@ with tempfile.TemporaryDirectory(prefix='dida-quick-') as data, socket.socket() 
         url = f'http://127.0.0.1:{actual_port}/'
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=os.getenv('CHROME_PATH'))
-            page = browser.new_page(viewport={'width': 680, 'height': 76})
+            page = browser.new_page(viewport={'width': 680, 'height': 88})
             page.goto(url + '?mode=quick-add')
             page.wait_for_function('window.DIDA !== undefined')
             field = page.locator('#quick-input')
             assert page.locator('#app').is_hidden()
             assert field.evaluate('(el) => el === document.activeElement')
+            for width in (680, 320):
+                page.set_viewport_size({'width': width, 'height': 88})
+                assert page.locator('.quick-add-shell').evaluate('''shell => {
+                    const frame = shell.parentElement;
+                    const outer = frame.getBoundingClientRect();
+                    const inner = shell.getBoundingClientRect();
+                    const radii = [frame, shell].map(el => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+                    const insets = [inner.left - outer.left, inner.top - outer.top,
+                                    outer.right - inner.right, outer.bottom - inner.bottom];
+                    return getComputedStyle(document.body).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+                        insets.every(inset => inset === 8) && radii[0] - radii[1] === 8 &&
+                        outer.left > 0 && outer.top > 0 && outer.right < innerWidth && outer.bottom < innerHeight &&
+                        (!CSS.supports('corner-shape: superellipse(1.25)') ||
+                         [frame, shell].every(el => getComputedStyle(el).cornerTopLeftShape === 'superellipse(1.25)'));
+                }'''), '浮窗内外圆角应等距，且不裁切焦点边框'
+                shell = page.locator('.quick-add-shell')
+                focused_color = shell.evaluate('el => getComputedStyle(el).borderTopColor')
+                field.blur()
+                assert shell.evaluate('el => getComputedStyle(el).borderTopColor') != focused_color
+                field.focus()
+            page.set_viewport_size({'width': 680, 'height': 88})
 
             field.press('Enter')
             assert not (Path(data) / 'store.json').exists()

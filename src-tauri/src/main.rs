@@ -121,10 +121,12 @@ fn create_windows(
 
     let quick_window = WebviewWindowBuilder::new(app, "quick-add", WebviewUrl::External(quick))
         .title("快速添加任务")
-        .inner_size(680.0, 76.0)
+        .inner_size(680.0, 88.0)
         .resizable(false)
         .always_on_top(true)
         .decorations(false)
+        .transparent(true)
+        .shadow(false)
         .skip_taskbar(true)
         .visible(false)
         .focused(false)

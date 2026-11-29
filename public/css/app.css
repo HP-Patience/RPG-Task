@@ -117,17 +117,29 @@ input, textarea, .selectable { user-select: text; }
 svg { display: block; flex: none; }
 .hidden { display: none !important; }
 
-html[data-quick-mode], html[data-quick-mode] body { width: 100%; height: 100%; overflow: hidden; }
+html[data-quick-mode], html[data-quick-mode] body {
+  width: 100%; height: 100%; overflow: hidden; background: transparent;
+}
 html[data-quick-mode] #app { display: none; }
 #quick-add-app { display: none; }
 html[data-quick-mode] #quick-add-app {
   display: flex; width: 100%; height: 100%; align-items: center; justify-content: center;
-  padding: 10px; background: var(--bg);
+  padding: 8px;
+}
+.quick-add-frame {
+  --quick-frame-radius: 20px;
+  --quick-frame-inset: 8px;
+  width: 100%; max-width: 664px; padding: var(--quick-frame-inset);
+  border-radius: var(--quick-frame-radius); background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--border), 0 2px 5px rgba(0, 0, 0, .22);
 }
 .quick-add-shell {
-  display: flex; align-items: center; gap: 10px; width: 100%; height: 56px;
+  display: flex; align-items: center; gap: 8px; width: 100%; height: 56px;
   padding: 0 16px; background: var(--bg-input); border: 1px solid var(--border-strong);
-  border-radius: 12px; box-shadow: var(--shadow-lg);
+  border-radius: calc(var(--quick-frame-radius) - var(--quick-frame-inset));
+}
+@supports (corner-shape: superellipse(1.25)) {
+  .quick-add-frame, .quick-add-shell { corner-shape: superellipse(1.25); }
 }
 .quick-add-shell:focus-within { background: var(--bg); border-color: var(--accent); }
 #quick-input { flex: 1; min-width: 0; height: 42px; font-size: 16px; }
