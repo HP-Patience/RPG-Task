@@ -117,6 +117,23 @@ input, textarea, .selectable { user-select: text; }
 svg { display: block; flex: none; }
 .hidden { display: none !important; }
 
+html[data-quick-mode], html[data-quick-mode] body { width: 100%; height: 100%; overflow: hidden; }
+html[data-quick-mode] #app { display: none; }
+#quick-add-app { display: none; }
+html[data-quick-mode] #quick-add-app {
+  display: flex; width: 100%; height: 100%; align-items: center; justify-content: center;
+  padding: 10px; background: var(--bg);
+}
+.quick-add-shell {
+  display: flex; align-items: center; gap: 10px; width: 100%; height: 56px;
+  padding: 0 16px; background: var(--bg-input); border: 1px solid var(--border-strong);
+  border-radius: 12px; box-shadow: var(--shadow-lg);
+}
+.quick-add-shell:focus-within { background: var(--bg); border-color: var(--accent); }
+#quick-input { flex: 1; min-width: 0; height: 42px; font-size: 16px; }
+#quick-input::placeholder { color: var(--text-3); }
+#quick-hint { max-width: 42%; }
+
 :is(h1, h2, h3, .task-title, .kb-title) { text-wrap: balance; }
 :is(p, li, .sub-title) { text-wrap: pretty; }
 :is(.task-title, .kb-title, .sub-title, .p-name, .md-view):lang(zh) {

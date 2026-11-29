@@ -1,0 +1,18 @@
+[package]
+name = "dida-personal"
+version = "1.0.0"
+description = "滴答清单个人版桌面应用"
+authors = ["Dida Personal"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+dunce = "1"
+tauri = { version = "2", features = [] }
+tauri-plugin-global-shortcut = "2"
+url = "2"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

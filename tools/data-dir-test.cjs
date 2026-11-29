@@ -5,6 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const assert = require('node:assert/strict');
 
 const ROOT = path.join(__dirname, '..');
 const CLI = path.join(ROOT, 'bin', 'dida.cjs');
@@ -31,6 +32,19 @@ try {
   if (!saved.tasks.some((task) => task.title === '隔离数据目录测试')) {
     throw new Error('任务未写入隔离数据目录');
   }
+
+  execFileSync(process.execPath, ['-e', `
+    const assert = require('node:assert/strict');
+    const fs = require('node:fs');
+    const store = require('./lib/store.cjs');
+    (async () => {
+      fs.mkdirSync(store.STORE_FILE + '.tmp');
+      await assert.rejects(store.writeStore(store.readStore()));
+      fs.rmdirSync(store.STORE_FILE + '.tmp');
+      await store.writeStore(store.readStore());
+    })().catch(err => { console.error(err); process.exitCode = 1; });
+  `], { cwd: ROOT, env });
+  assert.ok(JSON.parse(fs.readFileSync(expected, 'utf8')).rev > saved.rev);
 
   console.log('DIDA_DATA_DIR data isolation: PASS');
 } finally {

@@ -17,6 +17,7 @@ const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const STORE_FILE = store.STORE_FILE;
 const DATA_DIR = store.DATA_DIR;
+const DESKTOP_CHILD = process.env.DIDA_DESKTOP_CHILD === '1';
 
 store.ensureDirs();
 
@@ -266,27 +267,39 @@ const server = http.createServer(async (req, res) => {
 const PREFERRED_PORT = Number(process.env.DIDA_PORT || 7799);
 
 function listen(port, attempt = 0) {
-  server.once('error', (err) => {
+  function onError(err) {
+    server.removeListener('listening', onListening);
     if (err.code === 'EADDRINUSE' && attempt < 20) {
       listen(port + 1, attempt + 1);
     } else {
       console.error('启动失败：', err.message);
       process.exit(1);
     }
-  });
-  server.listen(port, '127.0.0.1', () => {
-    const addr = `http://127.0.0.1:${port}/`;
-    console.log('');
-    console.log('  滴答清单 · 个人版已启动');
-    console.log('  ' + addr);
-    console.log('  数据文件：' + STORE_FILE);
-    console.log('  关闭此窗口即可退出');
-    console.log('');
-    try {
-      fs.writeFileSync(path.join(DATA_DIR, 'port.txt'), String(port), 'utf8');
-    } catch (_) {}
-    if (process.env.DIDA_OPEN === '1') openBrowser(addr);
-  });
+  }
+  function onListening() {
+    server.removeListener('error', onError);
+    ready(server.address().port);
+  }
+  server.once('error', onError);
+  server.listen(port, '127.0.0.1', onListening);
+}
+
+function ready(port) {
+  try {
+    fs.writeFileSync(path.join(DATA_DIR, 'port.txt'), String(port), 'utf8');
+  } catch (_) {}
+  if (DESKTOP_CHILD) {
+    console.log(port);
+    return;
+  }
+  const addr = `http://127.0.0.1:${port}/`;
+  console.log('');
+  console.log('  滴答清单 · 个人版已启动');
+  console.log('  ' + addr);
+  console.log('  数据文件：' + STORE_FILE);
+  console.log('  关闭此窗口即可退出');
+  console.log('');
+  if (process.env.DIDA_OPEN === '1') openBrowser(addr);
 }
 
 function openBrowser(url) {
@@ -304,4 +317,8 @@ function openBrowser(url) {
   }
 }
 
+if (DESKTOP_CHILD) {
+  process.stdin.on('end', () => process.exit(0));
+  process.stdin.resume();
+}
 listen(PREFERRED_PORT);

@@ -99,6 +99,28 @@ Windows 上更省事：双击 **`启动滴答.cmd`**，它会起服务并用 Edg
 
 想固定到任务栏：在应用窗口里点「…」→「应用」→「将此站点作为应用安装」。
 
+### Tauri 桌面版
+
+需要 Node.js 18+、Rust MSVC 工具链、Visual Studio C++ 生成工具和 WebView2。安装 npm 依赖后运行：
+
+```powershell
+npm install
+npm run tauri:dev
+```
+
+桌面版会自己启动本地任务服务。即使当前焦点在其他 Windows 软件中，也可以按
+`Shift + Ctrl + Space` 唤起横向快速输入框。输入 `明天下午3点开会 #工作 !!` 并回车，即可按下方的规则创建任务；按 `Esc` 取消。未指定 `@清单` 时，默认写入当前清单或收集箱。退出桌面版后，全局快捷键不再生效。
+
+桌面版默认使用 `%APPDATA%\com.dida.personal\data\store.json`。从源码首次运行时，如果该文件不存在，会复制项目已有的 `data/store.json`，不会覆盖原文件；安装版可通过设置中的数据导入迁移。原来的 `启动滴答.cmd`、浏览器访问和 CLI 默认仍使用项目的 `data/`。若要让 CLI 访问桌面版数据，可在终端设置 `$env:DIDA_DATA_DIR = "$env:APPDATA\com.dida.personal\data"`。
+
+生成 Windows 安装包：
+
+```powershell
+npm run tauri:build
+```
+
+第一版打包仍需要运行环境能找到 Node.js；将 Node.js 一起打进安装包属于后续发布工作。
+
 首次启动是空库。想先看看填满数据的样子，可以生成一份示例清单：
 
 ```powershell
@@ -152,6 +174,7 @@ dida server status
 | 操作 | 按键 |
 | --- | --- |
 | 快速添加任务 | `Alt + Shift + A` |
+| 桌面版全局快速添加 | `Shift + Ctrl + Space` |
 | 指令菜单 | `Ctrl + K` |
 | 搜索 | `Ctrl + F` 或 `/` |
 | 今天 / 收集箱 / 最近 7 天 / 日历 | `T` / `I` / `W` / `C` |

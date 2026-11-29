@@ -9,6 +9,8 @@
   },
   "scripts": {
     "start": "node server.js",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
     "cli": "node bin/dida.cjs",
     "import": "node tools/import-ticktick.js",
     "test": "node tools/cli-test.cjs",
@@ -16,5 +18,8 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
   }
 }

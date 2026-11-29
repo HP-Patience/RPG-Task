@@ -39,6 +39,10 @@ const addbarEl = document.getElementById('addbar');
 const qaInput = document.getElementById('qa-input');
 const qaHint = document.getElementById('qa-hint');
 const qaDateBtn = document.getElementById('qa-date');
+const quickMode = new URLSearchParams(location.search).get('mode') === 'quick-add';
+const quickApp = document.getElementById('quick-add-app');
+const quickInput = document.getElementById('quick-input');
+const quickHint = document.getElementById('quick-hint');
 
 const FULL_WIDTH = ['calendar', 'matrix', 'pomodoro', 'habits', 'stats', 'countdown', 'assistant', 'player', 'reward'];
 
@@ -881,6 +885,38 @@ function currentProjectId() {
   return view.type === 'project' ? view.id : S.inboxId();
 }
 
+function tauriWindow() {
+  return window.__TAURI__?.window?.getCurrentWindow?.() || null;
+}
+
+async function hideQuickWindow() {
+  const current = tauriWindow();
+  if (current) await current.hide();
+  else quickApp?.classList.add('hidden');
+}
+
+function clearQuickInput(input, hint) {
+  input.value = '';
+  hint.innerHTML = '';
+}
+
+function addQuickTask(text, opts = {}) {
+  const p = parseQuickAdd(text);
+  let projectId = opts.projectId || currentProjectId();
+  if (p.projectName) {
+    const found = S.projects().find((x) => x.name === p.projectName || x.name.includes(p.projectName));
+    if (found) projectId = found.id;
+  }
+  let dueDate = p.dueDate;
+  if (dueDate == null && opts.dueDate) dueDate = opts.dueDate.ts;
+  if (!dueDate && !quickMode && view.type === 'smart' && (view.id === 'today' || view.id === 'week')) {
+    dueDate = startOfDay().getTime();
+  }
+  const allDay = p.dueDate != null ? p.allDay : opts.dueDate ? opts.dueDate.allDay : p.allDay;
+  for (const g of p.tags) S.addTag(g);
+  return S.addTask({ title: p.title || text, projectId, priority: p.priority, dueDate, allDay, repeat: p.repeat, tags: p.tags, startDate: dueDate });
+}
+
 /* 新建行上的日期：只作用于下一次添加；文字里显式写了日期以文字为准 */
 let qaDue = null;
 
@@ -927,6 +963,7 @@ qaInput.addEventListener('input', () => {
 });
 
 qaInput.addEventListener('keydown', (e) => {
+  if (e.isComposing || e.keyCode === 229) return;
   if (e.key === 'Escape') {
     qaInput.value = '';
     qaHint.innerHTML = '';
@@ -938,33 +975,103 @@ qaInput.addEventListener('keydown', (e) => {
     e.preventDefault();
     const raw = qaInput.value.trim();
     if (!raw) return;
-    const p = parseQuickAdd(raw);
-    let projectId = currentProjectId();
-    if (p.projectName) {
-      const found = S.projects().find((x) => x.name === p.projectName || x.name.includes(p.projectName));
-      if (found) projectId = found.id;
-    }
-    let dueDate = p.dueDate;
-    if (dueDate == null && qaDue) dueDate = qaDue.ts;
-    if (!dueDate && view.type === 'smart' && (view.id === 'today' || view.id === 'week')) dueDate = startOfDay().getTime();
-    const allDay = p.dueDate != null ? p.allDay : qaDue ? qaDue.allDay : p.allDay;
-    for (const g of p.tags) S.addTag(g);
-    const t = S.addTask({ title: p.title || raw, projectId, priority: p.priority, dueDate, allDay, repeat: p.repeat, tags: p.tags, startDate: dueDate });
-    qaInput.value = '';
-    qaHint.innerHTML = '';
+    const t = addQuickTask(raw, { dueDate: qaDue });
+    clearQuickInput(qaInput, qaHint);
     resetQaDue();
     refreshAll();
-    if (e.ctrlKey || e.metaKey) openTask(t.id, { focusTitle: true });
+    if (t && (e.ctrlKey || e.metaKey)) openTask(t.id, { focusTitle: true });
     qaInput.focus();
   }
 });
+
+async function bindQuickMode() {
+  if (!quickInput || !quickHint) return;
+  document.querySelector('#quick-add-app .qa-plus').innerHTML = icon('plus', 18);
+  const updateHint = () => {
+    const bits = describeParse(parseQuickAdd(quickInput.value));
+    quickHint.innerHTML = bits.map((b) => `<span class="chip ${b.cls}">${esc(b.text)}</span>`).join('');
+  };
+  let saving = false;
+  const toggle = () => {
+    quickApp.classList.remove('hidden');
+    quickInput.focus();
+  };
+  quickInput.addEventListener('input', updateHint);
+  quickApp.addEventListener('mousedown', (e) => {
+    if (e.target === quickApp && !saving) hideQuickWindow().catch(console.error);
+  });
+  quickInput.addEventListener('keydown', async (e) => {
+    if (e.isComposing || e.keyCode === 229 || saving) return;
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      clearQuickInput(quickInput, quickHint);
+      await hideQuickWindow().catch(console.error);
+      return;
+    }
+    if (e.key !== 'Enter' || !quickInput.value.trim()) return;
+    e.preventDefault();
+    saving = true;
+    quickInput.readOnly = true;
+    try {
+      await S.init();
+      const lastView = tauriWindow() ? loadView() : null;
+      const projectId = lastView?.type === 'project' && S.project(lastView.id) ? lastView.id : S.inboxId();
+      const task = addQuickTask(quickInput.value.trim(), { projectId });
+      if (!(await S.save())) throw new Error('任务未保存');
+      clearQuickInput(quickInput, quickHint);
+      const tags = S.state.tags.filter((tag) => task.tags.includes(tag.name));
+      window.__TAURI__?.event?.emitTo('main', 'quick-add-saved', { task, tags }).catch(console.error);
+      await hideQuickWindow().catch(console.error);
+    } catch (err) {
+      console.error(err);
+      quickHint.textContent = '保存失败，请重试';
+    } finally {
+      quickInput.readOnly = false;
+      saving = false;
+    }
+  });
+  if (window.__TAURI__?.event?.listen) {
+    await window.__TAURI__.event.listen('quick-add-toggle', toggle);
+  }
+  window.addEventListener('focus', toggle);
+  toggle();
+}
+
+async function bindMainTauriEvents() {
+  if (!window.__TAURI__?.event?.listen) return;
+  let closing = false;
+  await tauriWindow().onCloseRequested(async (event) => {
+    if (closing) return event.preventDefault();
+    closing = true;
+    if (!(await S.save())) {
+      event.preventDefault();
+      closing = false;
+    }
+  });
+  await window.__TAURI__.event.listen('quick-add-saved', ({ payload: { task, tags } }) => {
+    if (!S.task(task.id)) {
+      S.state.tasks.push(task);
+      S.base.tasks.push({ ...task });
+    }
+    for (const tag of tags) {
+      if (S.state.tags.some((item) => item.id === tag.id)) continue;
+      S.state.tags.push(tag);
+      S.base.tags.push({ ...tag });
+    }
+    renderPanel();
+    ctx.refreshList();
+    toast('任务已添加');
+  });
+}
 
 /* ------------------------------ 快捷键 ------------------------------ */
 const isTyping = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
 
 document.addEventListener('keydown', (e) => {
+  if (quickMode) return;
   const mod = e.ctrlKey || e.metaKey;
-  if (e.altKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+  if ((e.altKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) ||
+      (!tauriWindow() && e.ctrlKey && e.shiftKey && e.code === 'Space')) {
     e.preventDefault();
     addbarWrap.classList.remove('hidden');
     qaInput.focus();
@@ -1599,13 +1706,21 @@ function bindRpgFeedback() {
 async function boot() {
   await S.init();
   applyTheme();
+  if (quickMode) {
+    document.body.dataset.mode = 'quick-add';
+    await bindQuickMode();
+    window.DIDA = { S, refreshAll, get view() { return view; } };
+    return;
+  }
   bindRpgFeedback();
+  await bindMainTauriEvents();
   // 支持 ?v=smart:player 这类深链，直接打开指定视图（也方便截图与演示）
   const deepView = new URLSearchParams(location.search).get('v');
   if (deepView && deepView.includes(':')) {
     const [type, ...rest] = deepView.split(':');
     if (['smart', 'project', 'tag'].includes(type) && rest.length) view = { type, id: rest.join(':') };
   }
+  if (tauriWindow()) saveView();
   document.querySelector('.qa-plus').innerHTML = icon('plus', 16);
   refreshAll();
 
@@ -1630,7 +1745,7 @@ async function boot() {
 
   window.addEventListener('beforeunload', () => S.flush());
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') S.flush();
+    if (document.visibilityState === 'hidden' && !tauriWindow()) S.flush();
   });
   S.on('save-error', () => toast('保存失败，请检查本地服务是否在运行', 'info'));
 

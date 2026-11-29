@@ -11,23 +11,20 @@ const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const CLI = path.join(ROOT, 'bin', 'dida.cjs');
-const REAL_STORE = path.join(ROOT, 'data', 'store.json');
 
 const results = [];
 const ok = (name, cond, extra = '') => results.push({ name, pass: !!cond, extra: String(extra).slice(0, 120) });
 
-/* 备份真实数据，测试完还原 */
+/* 每次测试使用独立目录 */
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dida-cli-test-'));
 const tmpStore = path.join(tmpDir, 'store.json');
-const hadReal = fs.existsSync(REAL_STORE);
-if (hadReal) fs.copyFileSync(REAL_STORE, tmpStore);
 
 function run(args, opts = {}) {
   try {
     const out = execFileSync(process.execPath, [CLI, ...args], {
       cwd: ROOT,
       encoding: 'utf8',
-      env: Object.assign({}, process.env, { NO_COLOR: '1', COLUMNS: '120' }, opts.env || {}),
+      env: Object.assign({}, process.env, { NO_COLOR: '1', COLUMNS: '120' }, opts.env || {}, { DIDA_DATA_DIR: tmpDir }),
       stdio: ['ignore', 'pipe', 'pipe']
     });
     return { ok: true, out: out, code: 0 };
@@ -46,7 +43,7 @@ function runJson(args) {
 }
 
 function readState() {
-  return JSON.parse(fs.readFileSync(REAL_STORE, 'utf8'));
+  return JSON.parse(fs.readFileSync(tmpStore, 'utf8'));
 }
 
 (async () => {
@@ -174,8 +171,6 @@ function readState() {
     results.push({ name: 'EXCEPTION', pass: false, extra: err.message });
   }
 
-  /* 还原真实数据 */
-  if (hadReal) fs.copyFileSync(tmpStore, REAL_STORE);
   fs.rmSync(tmpDir, { recursive: true, force: true });
 
   const fails = results.filter((r) => !r.pass);

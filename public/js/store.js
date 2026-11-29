@@ -67,6 +67,7 @@ export const S = {
 
   /* ------------------------------- 持久化 ----------------------------- */
   _saveTimer: null,
+  _saving: null,
   _dirty: false,
 
   touch(reason = 'change') {
@@ -78,30 +79,40 @@ export const S = {
   },
 
   async save() {
-    if (!this._dirty) return;
+    while (this._saving) await this._saving;
+    if (!this._dirty) return true;
+    clearTimeout(this._saveTimer);
     this._dirty = false;
+    this._saving = this._write();
+    try {
+      return await this._saving;
+    } finally {
+      this._saving = null;
+    }
+  },
+
+  async _write() {
+    const submitted = this.snapshotBase();
     try {
       const res = await fetch(API, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ state: this.state, base: this.base || null })
       });
-      if (res.ok) {
-        const j = await res.json().catch(() => null);
-        // 服务端做了三路合并（别的入口写过数据），但不回推状态给界面，
-        // 否则会把用户正在编辑的详情面板整个重渲染。下次打开时自然就是合并后的数据。
-        if (j && j.merged) this.emit('external-change');
-        // player 的权威值在服务端（自动结算 + 商店），用它校正本地的乐观更新
-        if (j && j.player) this.applyPlayer(j.player, true);
-        if (j && Array.isArray(j.achievements) && j.achievements.length) this.emit('achievements', j.achievements);
-        // 保存成功后更新基线：否则「本次会话里新增后又删除」的条目，服务端会当成没删过
-        this.base = this.snapshotBase();
-      }
+      if (!res.ok) throw new Error(`保存失败（${res.status}）`);
+      const j = await res.json().catch(() => null);
+      // 基线是刚发出去的快照，不包含请求途中发生的编辑。
+      this.base = submitted;
+      if (j && j.merged) this.emit('external-change');
+      if (j && j.player) this.applyPlayer(j.player, true);
+      if (j && Array.isArray(j.achievements) && j.achievements.length) this.emit('achievements', j.achievements);
       this.emit('saved');
+      return true;
     } catch (err) {
       this._dirty = true;
       console.error('保存失败', err);
       this.emit('save-error', err);
+      return false;
     }
   },
 
