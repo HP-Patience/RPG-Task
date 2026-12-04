@@ -9,6 +9,9 @@ import { rewardForTask, taskContext } from './rpg.js';
 const PRIO_LABEL = { 0: '无优先级', 1: '低优先级', 2: '中优先级', 3: '高优先级' };
 const PRIO_COLOR = { 0: 'var(--text-3)', 1: 'var(--p3)', 2: 'var(--p2)', 3: 'var(--p1)' };
 
+/* 详情面板的「进场淡入」只播一次；之后开关多少次都不再淡 */
+let enteredOnce = false;
+
 export function renderDetail(card, ctx) {
   const t = S.task(ctx.selectedTaskId);
   if (!t || t.deleted) {
@@ -16,7 +19,17 @@ export function renderDetail(card, ctx) {
     card.innerHTML = '';
     return;
   }
+  // 只有「这一次会话里第一次打开」才淡入；之后开关多少次都直接出现，
+  // 切换任务更不该再淡一遍——面板本来就一直开着。
+  const wasHidden = card.classList.contains('hidden');
   card.classList.remove('hidden');
+  if (wasHidden && !enteredOnce) {
+    enteredOnce = true;
+    card.classList.add('enter');
+    const clear = () => card.classList.remove('enter');
+    card.addEventListener('animationend', clear, { once: true });
+    setTimeout(clear, 400);
+  }
   const done = t.status === 2;
   const proj = S.project(t.projectId);
   const kids = S.children(t.id);
