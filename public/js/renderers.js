@@ -128,9 +128,13 @@ export function bindRows(root, ctx, opts = {}) {
   });
   if (opts.draggable !== false) bindTaskDrag(root, {
     item: '.task-row', zone: '.rows', list: rows => rows,
-    commit(id, zone, source, target, after) {
+    commit(id, zone, source, target, after, order) {
       if (!target) return;
-      S.reorder(id, target, after);
+      // 完成区是跨项目混排的，按 projectId 分组算不出正确顺序，
+      // 直接照拖完的 DOM 顺序写 doneOrder；其余分区仍按项目内 sortOrder 排。
+      const isDone = (el) => !!el?.querySelector('.task-row.done');
+      if (isDone(zone) && order?.length) S.applyDisplayOrder(order);
+      else S.reorder(id, target, after);
       ctx.refresh();
     }
   });

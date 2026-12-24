@@ -498,11 +498,128 @@ function immKey(e) {
   }
 }
 
-/* 一张卡片：整块背景 + 居中数字 + 中线 + 下半区压暗（见 CSS） */
+/* ---------------------- 翻页时钟（canvas 逐帧绘制） ---------------------- */
+/* 为什么用 canvas：CSS 里翻页要么靠 3D 翻面（90° 附近两面都判为背面，闪一帧），
+   要么靠 clip-path（3D 变换下每帧重算裁剪，同样闪）。canvas 每帧自己画，
+   角度、投影高度、阴影全在手算，不经过合成层，所以既不会闪，也能画出纸的弯折感。 */
+
+function flipCards() {
+  return immEl ? [...immEl.querySelectorAll('canvas.flip-canvas')] : [];
+}
+
+function fitFlipCanvases() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  for (const cv of flipCards()) {
+    const r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    cv.width = Math.round(r.width * dpr);
+    cv.height = Math.round(r.height * dpr);
+    cv._dpr = dpr;
+    cv._font = `700 ${Math.round(cv.height * 0.62)}px ${getComputedStyle(document.body).fontFamily || 'system-ui'}`;
+  }
+}
+
+/* p: 0 → 1，纸从平放转到翻下去的整段进度 */
+function drawFlip(cv, previous, current, p) {
+  const ctx = cv.getContext('2d');
+  const w = cv.width, h = cv.height, dpr = cv._dpr || 1;
+  const mid = h / 2;
+  ctx.clearRect(0, 0, w, h);
+  ctx.font = cv._font;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // 卡面底色（与 CSS 里 .flip-card 一致）
+  ctx.fillStyle = '#1a1a1c';
+  ctx.fillRect(0, 0, w, h);
+
+  const text = (str, from, to) => {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, from, w, to - from); ctx.clip();
+    ctx.fillStyle = '#cfcfcf';
+    ctx.fillText(str, w / 2, mid);
+    ctx.restore();
+  };
+
+  const theta = Math.min(1, Math.max(0, p)) * Math.PI; // 0 → 180°
+  const cos = Math.cos(theta);
+  const front = theta < Math.PI / 2;                    // 正面还在：上半是旧值
+
+  // 底层永远铺满「翻完之后的样子」——不管纸转到哪儿，卡面都不会露出空白。
+  text(current, 0, h);
+
+  if (front) {
+    // 下半：旧值还盖着，等纸落下来
+    text(previous, mid, h);
+    // 上半：这一块是「纸」——先铺比卡面亮一档的纸面，纸才看得见；
+    // 只压数字不压纸面，看着就是数字被拉扁，不像一张纸在动。
+    const hh = Math.max(0.6, mid * cos);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, mid - hh, w, hh); ctx.clip();
+    ctx.fillStyle = '#2b2b30';
+    ctx.fillRect(0, mid - hh, w, hh);
+    // 纸上的数字：按 cos 压缩
+    ctx.save();
+    ctx.translate(0, mid - hh);
+    ctx.scale(1, Math.max(0.001, cos));
+    ctx.fillStyle = '#d6d6d6';
+    ctx.fillText(previous, w / 2, mid);
+    ctx.restore();
+    // 纸越立，整面越背光
+    const dim = (1 - cos) * 0.58;
+    if (dim > 0.004) {
+      const g = ctx.createLinearGradient(0, mid - hh, 0, mid);
+      g.addColorStop(0, `rgba(0,0,0,${(dim * 0.20).toFixed(3)})`);
+      g.addColorStop(1, `rgba(0,0,0,${dim.toFixed(3)})`);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, mid - hh, w, hh);
+    }
+    // 纸张上沿：一道细高光，翻起来时这是它的「边」
+    ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    ctx.fillRect(0, mid - hh, w, Math.max(1, dpr));
+    ctx.restore();
+    // 纸张厚度：贴中线一条深色边，翻到哪儿这条边就走到哪儿
+    ctx.fillStyle = 'rgba(0,0,0,0.92)';
+    ctx.fillRect(0, mid - Math.max(1.5 * dpr, hh * 0.02), w, Math.max(1.5 * dpr, hh * 0.02));
+  } else {
+    // 纸已经落到背面：新值下半从中线往下「展开」。
+    // 阴影只在落下的过程中有，落定（|cos|→1）必须归零——否则静止时下半永远比上半暗，
+    // 看起来就像两个数字叠着。
+    const hh = Math.max(1, mid * Math.abs(cos));
+    const shade = 0.36 * (1 - Math.abs(cos));
+    if (shade > 0.004) {
+      const g2 = ctx.createLinearGradient(0, mid, 0, mid + hh);
+      g2.addColorStop(0, `rgba(0,0,0,${shade.toFixed(3)})`);
+      g2.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, mid, w, hh);
+    }
+  }
+
+  // 中线那道缝：翻动时最深，静止时是一条细线
+  const lineDepth = 0.55 + 0.25 * (1 - Math.abs(cos));
+  ctx.fillStyle = `rgba(0,0,0,${lineDepth.toFixed(3)})`;
+  ctx.fillRect(0, mid - dpr, w, dpr * 2);
+}
+
+function animateFlip(cv, previous, current) {
+  const start = performance.now();
+  const dur = 400;
+  const step = (now) => {
+    const p = Math.min(1, (now - start) / dur);
+    // 先慢、中段快、末尾压住：纸自己落下去的手感
+    const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    drawFlip(cv, previous, current, e);
+    if (p < 1) cv._raf = requestAnimationFrame(step);
+    else { cv._raf = 0; drawFlip(cv, current, current, 1); }
+  };
+  cancelAnimationFrame(cv._raf || 0);
+  cv._raf = requestAnimationFrame(step);
+}
+
 function flipCardHtml(id) {
-  return `<div class="flip-card">
-      <span data-flip="${id}">00</span>
-      <i class="flip-line"></i>
+  return `<div class="flip-card" data-flip="${id}">
+      <canvas class="flip-canvas" aria-hidden="true"></canvas>
     </div>`;
 }
 
@@ -545,7 +662,11 @@ function openImmersive(ctx) {
   immEl.querySelector('[data-imm-done]').addEventListener('click', () => finish(ctx, false));
   document.addEventListener('keydown', immKey);
 
-  paintTime(secs, true);
+  // canvas 要等布局算完才有尺寸，所以在下一帧量尺寸、画首帧
+  requestAnimationFrame(() => {
+    fitFlipCanvases();
+    paintTime(secs, true);
+  });
 }
 
 function dayTitle(k) {
@@ -582,16 +703,21 @@ function paintTime(secs) {
   // 沉浸模式的翻页卡片：分钟/秒各两位
   const mm = pad(Math.floor(secs / 60));
   const ss = pad(secs % 60);
-  for (const [id, val] of [['m', mm], ['s', ss]]) {
-    const node = document.querySelector(`[data-flip="${id}"]`);
-    if (!node || node.textContent === val) continue;
-    node.textContent = val;
-    const card = node.closest('.flip-card');
-    if (card) {
-      card.classList.remove('flip');
-      void card.offsetWidth;
-      card.classList.add('flip');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const [id, value] of [['m', mm], ['s', ss]]) {
+    const card = immEl?.querySelector(`[data-flip="${id}"]`);
+    if (!card || card.dataset.value === value) continue;
+    const previous = card.dataset.value || value;
+    const cv = card.querySelector('canvas.flip-canvas');
+    card.dataset.value = value;
+    card.setAttribute('aria-label', value);
+    if (!cv) continue;
+    if (!cv._font || cv.width === 0) fitFlipCanvases();
+    if (initial || reduced) {
+      drawFlip(cv, value, value, 1);
+      continue;
     }
+    animateFlip(cv, previous, value);
   }
 
   const ring = document.querySelector('[data-imm-ring]');

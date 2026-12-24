@@ -30,7 +30,10 @@ export function bindTaskDrag(surface, { item, zone, list, commit }) {
     if (!e.isPrimary || e.button !== 0 || drag) return;
     suppressClick = false;
     const card = e.target.closest(item);
-    if (!card || e.target.closest('[data-check], button, input, textarea, a, .task-children')) return;
+    // 只有复选框例外：按住它起手也能拖排序，松手没动就当作一次勾选。
+    // 其余按钮 / 输入框 / 链接 / 子任务区一律不起拖。
+    const fromCheck = !!card && !!e.target.closest('[data-check]');
+    if (!card || (!fromCheck && e.target.closest('[data-check], button, input, textarea, a, .task-children'))) return;
     landing?.cancel();
     drag = { card, source: card.closest(zone), pointer: e.pointerId, x: e.clientX, y: e.clientY };
     card.setPointerCapture(e.pointerId);
@@ -111,7 +114,19 @@ export function bindTaskDrag(surface, { item, zone, list, commit }) {
     if (!list) d.zone?.classList.remove('drop');
     if (!surface.isConnected) { ghost.remove(); return; }
     const id = card.dataset.id;
-    if (drop && d.zone) commit(id, d.zone, d.source, (next || prev)?.dataset.id, !!prev);
+    if (drop && d.zone) {
+      // slot 才是真正被挪动的东西，card 被 display:none 藏起来、DOM 位置没变，
+      // 所以 querySelectorAll 读出来永远是拖动前的顺序。这里按 slot 的落点重建：
+      // 同行行里除被拖那行外的顺序已经是对的，只需把它插到 slot 所在的位置。
+      const peerIds = siblings
+        .filter((el) => el !== slot && el !== card && el.matches?.(item))
+        .map((el) => el.dataset.id).filter(Boolean);
+      const insertAt = siblings
+        .slice(0, siblings.indexOf(slot))
+        .filter((el) => el !== card && el.matches?.(item)).length;
+      const order = [...peerIds.slice(0, insertAt), id, ...peerIds.slice(insertAt)];
+      commit(id, d.zone, d.source, (next || prev)?.dataset.id, !!prev, order);
+    }
     const dest = root.querySelector(`:is(${item})[data-id="${CSS.escape(id)}"]`);
     const end = dest?.getBoundingClientRect();
     if (before) {

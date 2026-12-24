@@ -96,15 +96,25 @@ export function renderList(container, ctx) {
 
   const groups = groupsFor(view, tasks, ctx);
   const total = groups.reduce((n, g) => n + g.tasks.length, 0);
-  const done = isCompleted || isTrash ? [] : sortTasks(
-    (view.type === 'smart' && view.id === 'today'
+  const doneRaw = isCompleted || isTrash ? [] : (
+    view.type === 'smart' && view.id === 'today'
       ? S.todayTasks(true).filter((t) => t.status === 2)
       : view.type === 'project'
         ? S.byProject(view.id, true).filter((t) => t.status === 2)
         : view.type === 'tag'
           ? S.tasksWithTag(view.id, true).filter((t) => t.status === 2)
           : []
-    ), 'created');
+  );
+  // 完成区：拖过（有 doneOrder）的按拖出来的顺序排，其余按原来的 created 倒序垫后。
+  // 再走 sortTasks(...,'created') 会把拖拽结果整个冲掉。
+  const done = doneRaw.length && doneRaw.some((t) => typeof t.doneOrder === 'number')
+    ? (() => {
+        const byCreated = sortTasks(doneRaw, 'created');
+        const dragged = byCreated.filter((t) => typeof t.doneOrder === 'number')
+          .sort((a, b) => a.doneOrder - b.doneOrder);
+        return [...dragged, ...byCreated.filter((t) => typeof t.doneOrder !== 'number')];
+      })()
+    : sortTasks(doneRaw, 'created');
 
   const collapsed = ctx.collapsedSections || new Set();
   const inner = document.createElement('div');

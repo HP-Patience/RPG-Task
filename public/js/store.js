@@ -229,7 +229,21 @@ export const S = {
   completedTasks() {
     return this.state.tasks
       .filter((t) => !t.deleted && t.status === 2 && !t.parentId && String(t.title || '').trim())
-      .sort((a, b) => (b.completedTime || 0) - (a.completedTime || 0));
+      // 拖过的一行会拿到 doneOrder（跨项目唯一的显示序号）。只要有一行拖过，
+      // 整个完成区就按 doneOrder 排；没拖过的行用 completedTime 倒序折算成序号垫在后面。
+      // 不这样做，拖完必被 completedTime 重排覆盖，看起来就是「弹回去」。
+      .map((t, i) => ({ t, i }))
+      .sort((a, b) => {
+        const ao = typeof a.t.doneOrder === 'number' ? a.t.doneOrder : null;
+        const bo = typeof b.t.doneOrder === 'number' ? b.t.doneOrder : null;
+        if (ao !== null || bo !== null) {
+          if (ao !== null && bo !== null) return ao - bo;
+          if (ao !== null) return -1;
+          return 1;
+        }
+        return (b.t.completedTime || 0) - (a.t.completedTime || 0) || a.i - b.i;
+      })
+      .map((x) => x.t);
   },
 
   trashTasks() {
@@ -443,7 +457,26 @@ export const S = {
     drag.parentId = target.parentId || null;
     list.splice(after ? idx + 1 : idx, 0, drag);
     list.forEach((t, i) => (t.sortOrder = (i + 1) * 1000));
+    // 已完成的行走另一套显示顺序（completedTasks 按 doneOrder 排），
+    // 只写 sortOrder 显示层根本不理，所以这里要按拖完的实际列表整体重编 doneOrder。
+    if (list.some((t) => t.status === 2)) {
+      list.forEach((t, i) => {
+        if (t.status === 2) t.doneOrder = (i + 1) * 1000;
+        else delete t.doneOrder;
+      });
+    }
     drag.modifiedTime = Date.now();
+    this.touch();
+  },
+
+  // 已完成分区是跨项目混排，不能走按 projectId 分组的 reorder。
+  // 这里直接接收「当前分区拖动后的 id 顺序」，只给这个分区写 doneOrder，
+  // 不去碰其它视图里没参与这次拖动的行。
+  applyDisplayOrder(ids) {
+    ids.forEach((tid, i) => {
+      const t = this.task(tid);
+      if (t) t.doneOrder = (i + 1) * 1000;
+    });
     this.touch();
   },
 
